@@ -472,6 +472,8 @@ label.field input, label.field select {
 .panel-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .panel-toggle span { display: inline-flex; }
 .panel-toggle .flip { transform: rotate(180deg); }
+/* The map toolbar wraps onto more lines on narrow screens instead of squeezing its buttons */
+.map-card .card-head { flex-wrap: wrap; }
 .side-panel { min-width: 0; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 2px; }
 @media (max-width: 1100px) {
   .live-layout { grid-template-columns: minmax(0, 1fr); }
