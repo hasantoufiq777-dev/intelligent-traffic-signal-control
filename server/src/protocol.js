@@ -12,7 +12,7 @@ export const OPTIONS = {
   eco_select: ['data', 'random'],
   networks: ['single', 'grid2x2', 'grid2x2_zone', 'grid2x2_city'],
   defaults: { scenario: 'congested', controller: 'level_vanet', nav: 'none', relay: 'off', ev_routing: 'off', network: 'grid2x2',
-    seed: 1, penetration: 1, loss: 0.0, eco_fraction: 0.0, eco_select: 'data', eco_commit: 0, eco_routing: 'off', demand: 1.0 },
+    seed: 1, penetration: 0.5, loss: 0.0, eco_fraction: 0.0, eco_select: 'data', eco_commit: 0, eco_routing: 'off', demand: 1.0 },
   // Traffic demand factor: every flow of the scenario multiplied by this (vehicle count)
   demand: { min: 0.25, max: 2.0, step: 0.25 },
 };
@@ -130,6 +130,15 @@ export function parseLine(line) {
   }
   return msg;
 }
+
+// ---- incident reports from users (POST /api/reports, approve, reject) ---------------------------
+export const ReportSchema = z.object({
+  edge: z.string().regex(/^[A-Za-z0-9_.\-]{1,64}$/),
+  type: z.enum(['closure', 'stop']),
+  description: z.string().trim().max(200).default(''),
+}).strict();
+export const ApproveSchema = z.object({ duration_s: z.number().int().min(30).max(900).default(180) }).strict();
+export const RejectSchema = z.object({ note: z.string().trim().max(200).default('') }).strict();
 
 /** Command-line arguments for sim/main.py or sim/mock_sim.py (args array, never a shell string). */
 export function buildSimArgs(entry, runId, cfg, opts = {}) {

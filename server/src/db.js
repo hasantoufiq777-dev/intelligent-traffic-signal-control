@@ -133,6 +133,28 @@ const MIGRATIONS = [
     const cols = db.prepare('PRAGMA table_info(runs)').all().map((c) => c.name);
     if (!cols.includes('demand')) db.exec('ALTER TABLE runs ADD COLUMN demand REAL DEFAULT 1');
   } },
+  { version: 6, name: 'driver_trips.user_id, incident reports from users', up: (db) => {
+    const cols = db.prepare('PRAGMA table_info(driver_trips)').all().map((c) => c.name);
+    if (!cols.includes('user_id')) db.exec('ALTER TABLE driver_trips ADD COLUMN user_id INTEGER');
+    db.exec(`CREATE TABLE IF NOT EXISTS incident_reports (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id     INTEGER NOT NULL,
+      user_name   TEXT,
+      edge        TEXT NOT NULL,
+      type        TEXT NOT NULL CHECK (type IN ('closure', 'stop')),
+      description TEXT NOT NULL DEFAULT '',
+      status      TEXT NOT NULL DEFAULT 'pending',  -- pending | approved | rejected | ended
+      duration_s  INTEGER,
+      run_id      TEXT,                             -- the run it was put on the road in
+      note        TEXT,                             -- the operator's answer
+      decided_by  TEXT,
+      created_at  TEXT NOT NULL,
+      decided_at  TEXT,
+      ended_at    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_reports_user ON incident_reports(user_id, id);
+    CREATE INDEX IF NOT EXISTS idx_reports_status ON incident_reports(status, id);`);
+  } },
 ];
 
 export function migrate(db) {
@@ -178,7 +200,21 @@ export function openDatabase(dbPath) {
     getEvents: db.prepare(`SELECT t, kind, tls, detail FROM events WHERE run_id = ? ORDER BY id LIMIT ?`),
     countSamples: db.prepare(`SELECT COUNT(*) AS n FROM state_samples WHERE run_id = ?`),
     getSamples: db.prepare(`SELECT payload FROM state_samples WHERE run_id = ? ORDER BY t LIMIT ?`),
-    insertTrip: db.prepare(`INSERT INTO driver_trips (run_id, from_edge, to_edge, status, started_at) VALUES (?, ?, ?, 'driving', ?)`),
+    insertTrip: db.prepare(`INSERT INTO driver_trips (run_id, from_edge, to_edge, status, started_at, user_id) VALUES (?, ?, ?, 'driving', ?, ?)`),
+    userTrips: db.prepare(`SELECT * FROM driver_trips WHERE user_id = ? ORDER BY id DESC LIMIT ?`),
+    allTrips: db.prepare(`SELECT t.*, u.name AS user_name FROM driver_trips t LEFT JOIN users u ON u.id = t.user_id
+      ORDER BY t.id DESC LIMIT ?`),
+    // ---- incident reports
+    insertReport: db.prepare(`INSERT INTO incident_reports (user_id, user_name, edge, type, description, created_at)
+      VALUES (@user_id, @user_name, @edge, @type, @description, @at)`),
+    reportById: db.prepare('SELECT * FROM incident_reports WHERE id = ?'),
+    userReports: db.prepare('SELECT * FROM incident_reports WHERE user_id = ? ORDER BY id DESC LIMIT ?'),
+    allReports: db.prepare(`SELECT * FROM incident_reports ORDER BY (status = 'pending') DESC, (status = 'approved') DESC, id DESC LIMIT ?`),
+    pendingCount: db.prepare("SELECT COUNT(*) AS n FROM incident_reports WHERE user_id = ? AND status = 'pending'"),
+    decideReport: db.prepare(`UPDATE incident_reports SET status = @status, duration_s = @duration_s, run_id = @run_id,
+      note = @note, decided_by = @decided_by, decided_at = @at WHERE id = @id AND status = 'pending'`),
+    endReport: db.prepare("UPDATE incident_reports SET status = 'ended', ended_at = ? WHERE id = ? AND status = 'approved'"),
+    endAllReports: db.prepare("UPDATE incident_reports SET status = 'ended', ended_at = ? WHERE status = 'approved'"),
     endTrip: db.prepare(`UPDATE driver_trips SET status = @status, reason = COALESCE(reason, @reason), vid = COALESCE(@vid, vid),
       report = COALESCE(@report, report), ended_at = COALESCE(ended_at, @ended_at) WHERE id = @id`),
     listTrips: db.prepare(`SELECT * FROM driver_trips ORDER BY id DESC LIMIT ?`),
@@ -258,11 +294,25 @@ export function openDatabase(dbPath) {
       };
     },
     /** One-driver mode trips: insert when a viewer takes a car, update when it ends (report from Python). */
-    insertDriverTrip: (runId, from, to) => Number(stmts.insertTrip.run(runId, from, to, now()).lastInsertRowid),
+    insertDriverTrip: (runId, from, to, userId = null) => Number(stmts.insertTrip.run(runId, from, to, now(), userId).lastInsertRowid),
     endDriverTrip: (id, { status, reason = null, vid = null, report = null }) =>
       stmts.endTrip.run({ id, status, reason, vid, report: report ? JSON.stringify(report) : null, ended_at: now() }).changes,
     listDriverTrips: (limit = 20) =>
-      stmts.listTrips.all(limit).map((r) => ({ ...r, report: r.report ? JSON.parse(r.report) : null })),
+      stmts.listTrips.all(limit).map(({ user_id: _u, ...r }) => ({ ...r, report: r.report ? JSON.parse(r.report) : null })),
+    /** One user's trips, or (userId null) everyone's with the driver's name, newest first. */
+    listTripsOf: (userId, limit = 100) => (userId === null ? stmts.allTrips.all(limit) : stmts.userTrips.all(userId, limit))
+      .map(({ user_id: _u, ...r }) => ({ ...r, report: r.report ? JSON.parse(r.report) : null })),
+
+    // ---- incident reports from users
+    createReport: (r) => Number(stmts.insertReport.run({ ...r, at: now() }).lastInsertRowid),
+    getReport: (id) => stmts.reportById.get(id) ?? null,
+    listReports: (userId = null, limit = 100) => (userId === null ? stmts.allReports.all(limit) : stmts.userReports.all(userId, limit)),
+    pendingReports: (userId) => stmts.pendingCount.get(userId).n,
+    /** Approve or reject a pending report. Returns false if somebody already decided it. */
+    decideReport: (id, { status, duration_s = null, run_id = null, note = null, decided_by }) =>
+      stmts.decideReport.run({ id, status, duration_s, run_id, note, decided_by, at: now() }).changes === 1,
+    endReport: (id) => stmts.endReport.run(now(), id).changes === 1,
+    endAllReports: () => stmts.endAllReports.run(now()).changes,
     countRuns: () => stmts.countRuns.get().n,
     /** Retention of high-volume telemetry: delete state samples stored before the given time. */
     pruneSamples: (beforeIso) => stmts.pruneSamples.run(beforeIso).changes,

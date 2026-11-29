@@ -60,6 +60,12 @@ Request bodies are JSON (at most 10 KB) and are validated; unknown keys are reje
 | GET | `/api/runs?limit=&offset=` | session | Stored runs, newest first, with `total` |
 | GET | `/api/runs/:id?samples=N` | session | Run, result, events (up to 500), state-sample count, optional samples |
 | GET | `/api/driver` | session | Driver seat and the last 20 drives with their trip reports |
+| GET | `/api/driver/trips` | session | The caller's own drives with trip reports (`eco_pct`); `?all=1` everyone's (ADMIN) |
+| GET | `/api/reports` | session | Incident reports: administrators and researchers all of them, others their own; `running` |
+| POST | `/api/reports` | session | `{edge, type: closure\|stop, description?}`; at most 3 pending per user |
+| POST | `/api/reports/:id/approve` | ADMIN, RESEARCHER | `{duration_s: 30-900}`: blocks the road in the live run; 409 without a run |
+| POST | `/api/reports/:id/reject` | ADMIN, RESEARCHER | `{note?}` |
+| POST | `/api/reports/:id/clear` | ADMIN, RESEARCHER | Removes an approved blockage early |
 | GET | `/api/sumo/gui` | session | `{available, enabled, mock, running}`; `available` only for administrators with the real simulation |
 | POST | `/api/live/start` | ADMIN, RESEARCHER | Body `{scenario, controller, nav?, seed?, penetration?, loss?, relay?, eco_fraction?, ev_routing?, demand?, network?, label?}` (`demand` 0.25–2: every traffic flow of the scenario multiplied by it, default 1); unknown keys are rejected. 202 `{run_id}`; 409 `busy` while another start/stop is in progress, 409 `in_use` for a researcher when another user's run is active |
 | POST | `/api/live/stop` | ADMIN, RESEARCHER (own run) | Stops the run and pauses the playlist until the next start |

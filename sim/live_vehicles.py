@@ -133,6 +133,15 @@ class LiveVehicleTracker:
                     "fuel_ml": self.fuel_mg.get(vid, 0.0) / PETROL_MG_PER_ML, "stops": self.stops.get(vid, 0)}
         return self.finished.get(vid)
 
+    def eco_score(self, vid: str, category: str) -> Optional[Dict[str, Any]]:
+        """Measured fuel of a car against its HBEFA4 reference (live or finished), or None."""
+        if vid in self.co2_mg:
+            acc = {"dist_m": self.odo_m.get(vid, 0.0), "moving_s": self.moving_s.get(vid, 0.0),
+                   "fuel_mg": self.fuel_mg.get(vid, 0.0), "co2_mg": self.co2_mg[vid]}
+        else:
+            acc = self.finished.get(vid)
+        return compare_car(category, acc) if acc else None
+
     def step(self, vehicle_ids: List[str], t: Optional[float] = None) -> None:
         """Integrate emissions, distance and stops over the last 1 s step; close departed trips."""
         alive = set(vehicle_ids)
@@ -146,6 +155,9 @@ class LiveVehicleTracker:
                         "travel_s": float(t) - self.depart_t[vid], "dist_m": self.odo_m.get(vid, 0.0),
                         "co2_g": self.co2_mg[vid] / 1000.0, "fuel_ml": self.fuel_mg.get(vid, 0.0) / PETROL_MG_PER_ML,
                         "stops": self.stops.get(vid, 0),
+                        # For the eco score of a finished trip (driver reports)
+                        "moving_s": self.moving_s.get(vid, 0.0), "fuel_mg": self.fuel_mg.get(vid, 0.0),
+                        "co2_mg": self.co2_mg[vid],
                     }
                     while len(self.finished) > MAX_FINISHED:
                         self.finished.popitem(last=False)

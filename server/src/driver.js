@@ -99,7 +99,7 @@ export class DriverSeat {
     const runId = live.current.run_id;
     this.seat = {
       socketId: socket.id, key: crypto.randomBytes(16).toString('hex'), from, to, since: now, runId, vid: null,
-      tripId: this.db.insertDriverTrip(runId, from, to), tokens: this._burst(), refillAt: now, timers: {},
+      tripId: this.db.insertDriverTrip(runId, from, to, socket.data?.user?.id ?? null), tokens: this._burst(), refillAt: now, timers: {},
     };
     this.state = null;
     this.pending.push(this.seat.tripId);

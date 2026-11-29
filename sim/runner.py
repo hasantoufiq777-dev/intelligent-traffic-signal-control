@@ -569,6 +569,10 @@ def run_simulation(
             t += 1.0
             if incident_mgr is not None:
                 incident_mgr.step(t)
+            # User reports the operator approved: known to the TMC (and so to signals and routing) at once
+            operator_reports = incident_mgr.reported() if incident_mgr is not None else {}
+            if vanet_net is not None:
+                vanet_net.tmc.set_operator_reports(operator_reports)
             provider.update(t)
             if is_vanet_controller:
                 oracle_provider.update(t)
@@ -709,6 +713,8 @@ def run_simulation(
             observed_speeds = speed_map  # as sensed, before incident overrides (shown on the live map)
             closed_edges: Optional[set] = None
             tmc_incidents = vanet_net.get_incidents() if (vanet_net is not None and incident_detection_on) else {}
+            if operator_reports:
+                tmc_incidents = {**tmc_incidents, **operator_reports}
             if tmc_incidents:
                 # Module 10: TMC incident map -> edge costs (closure = infinite, lane block = very slow)
                 speed_map = dict(speed_map)
@@ -750,6 +756,23 @@ def run_simulation(
                 for cmd in playback.split(driver_commands.poll(), t):
                     if cmd.get("cmd") == "ambulance" and dispatcher is not None:
                         dispatcher.handle(cmd, t)
+                    elif cmd.get("cmd") in ("incident", "incident_clear"):
+                        # A user's incident report, approved by the operator on the dashboard
+                        if incident_mgr is None:
+                            from sim.scenarios.incident import IncidentManager
+
+                            incident_mgr = IncidentManager(sumo_api, {"local_detour": True})
+                            oracle_provider.set_incident_source(incident_mgr.get_true_incidents)
+                        rid = str(cmd.get("id") or "")[:12]
+                        if cmd.get("cmd") == "incident_clear":
+                            incident_mgr.clear_reported(rid, t)
+                        else:
+                            why = incident_mgr.add_reported(rid, str(cmd.get("edge") or ""), str(cmd.get("type") or ""),
+                                                            max(30.0, min(900.0, float(cmd.get("duration") or 180.0))), t)
+                            if why:
+                                emit_json_line(protocol_event(
+                                    {"kind": "report_rejected", "detail": f"Reported incident #{rid} not applied: {why}"},
+                                    run_id, t))
                     elif cmd.get("cmd") == "routes":
                         # Route explorer: A* alternatives on the same costs navigation uses right now
                         from sim.navigation.route_explorer import explore

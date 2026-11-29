@@ -91,6 +91,12 @@ class IncidentState:
     detected_at: Optional[float] = None
     detected_kind: Optional[str] = None
     cleared_at: Optional[float] = None
+    # Set for an incident a user reported and the operator approved (live runs only)
+    report_id: str = ""
+
+    @property
+    def label(self) -> str:
+        return f"Reported incident #{self.report_id}" if self.report_id else "Incident"
 
 
 def parse_incident_config(cfg: Optional[Dict[str, Any]]) -> List[IncidentSpec]:
@@ -206,7 +212,7 @@ class IncidentManager:
         self.events_queue.append({
             "kind": "incident_start",
             "tls": st.tls,
-            "detail": f"Incident on {spec.edge}: {what} at {pos:.0f} m for {spec.duration:.0f}s",
+            "detail": f"{st.label} on {spec.edge}: {what} at {pos:.0f} m for {spec.duration:.0f}s",
         })
         logger.info("Incident %d started on %s (%s) at t=%.0f", spec.index, spec.edge, spec.type, sim_time)
 
@@ -249,7 +255,7 @@ class IncidentManager:
         self.events_queue.append({
             "kind": "incident_end",
             "tls": st.tls,
-            "detail": f"Incident on {st.spec.edge} cleared; edge reopened",
+            "detail": f"{st.label} on {st.spec.edge} cleared; edge reopened",
         })
         logger.info("Incident %d ended on %s at t=%.0f", st.spec.index, st.spec.edge, sim_time)
 
@@ -313,6 +319,45 @@ class IncidentManager:
             closed = {st.spec.edge for st in self.states if st.active and st.spec.type == "closure"}
             if closed:
                 self._apply_local_detours(closed)
+
+    # ------------------------------------------------------- reported by users
+    def add_reported(self, report_id: str, edge: str, kind: str, duration: float, sim_time: float) -> Optional[str]:
+        """Put an operator-approved user report on the road now. Returns why it was refused, or None.
+
+        kind "closure" blocks every lane, "stop" one lane (a broken-down vehicle). The operator has
+        confirmed it, so the TMC learns of it at once (see reported()); no VANET detection is needed.
+        """
+        if kind not in ("closure", "stop"):
+            return f"unknown incident type '{kind}'"
+        try:
+            known = edge in set(self.sumo_api.edge.getIDList())
+        except Exception:
+            known = False
+        if not known or edge.startswith(":"):
+            return f"unknown road {edge or '(none)'}"
+        if any(s.active and s.report_id and s.spec.edge == edge for s in self.states):
+            return f"there is already a reported incident on {edge}"
+        spec = IncidentSpec(index=len(self.states), type=kind, edge=edge, lane=0, position=None, position_frac=0.5,
+                            start_time=float(sim_time), duration=float(duration), expect_detection=False)
+        st = IncidentState(spec=spec, report_id=str(report_id), tls=self._downstream_tls(edge))
+        try:
+            self._start(st, sim_time)
+        except Exception as e:
+            return f"SUMO did not accept the blockage ({e})"
+        self.states.append(st)
+        return None
+
+    def clear_reported(self, report_id: str, sim_time: float) -> bool:
+        """Remove a reported incident early (the operator says the road is clear)."""
+        for st in self.states:
+            if st.active and st.report_id == str(report_id):
+                self._end(st, sim_time)
+                return True
+        return False
+
+    def reported(self) -> Dict[str, str]:
+        """Edge -> kind of the active reported incidents: what the TMC operator knows."""
+        return {s.spec.edge: s.spec.kind for s in self.states if s.active and s.report_id}
 
     # -------------------------------------------------------------- detection
     def observe_tmc_changes(self, changes: List[Dict[str, Any]], sim_time: float) -> None:
@@ -379,10 +424,11 @@ class IncidentManager:
         return nav, non_nav
 
     def get_metrics(self) -> Dict[str, Any]:
-        """Detection and impact metrics for the results dict."""
-        if not self.states:
+        """Detection and impact metrics for the results dict (the scenario's incidents only)."""
+        own = [st for st in self.states if not st.report_id]
+        if not own:
             return {}
-        scored = [st for st in self.states if st.spec.expect_detection] or self.states
+        scored = [st for st in own if st.spec.expect_detection] or own
         delays = [st.detected_at - st.spec.start_time for st in scored if st.detected_at is not None]
         first = scored[0]
         return {

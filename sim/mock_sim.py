@@ -351,6 +351,12 @@ def main() -> None:
                 for cmd in playback.split(commands.poll(), t):
                     if cmd.get("cmd") == "ambulance":
                         amb_events += ambulances.handle(cmd, t)
+                    elif cmd.get("cmd") in ("incident", "incident_clear"):
+                        start = cmd.get("cmd") == "incident"
+                        emit_json({"type": "event", "run_id": args.run_id, "t": t,
+                                   "kind": "incident_start" if start else "incident_end", "tls": "",
+                                   "detail": f"Reported incident #{cmd.get('id')} "
+                                             + (f"on {cmd.get('edge')} (mock)" if start else "cleared (mock)")})
                     elif cmd.get("cmd") == "routes":
                         # No road graph in the mock: one direct "route", marked as mock data
                         emit_json({"type": "routes", "run_id": args.run_id, "t": t, "qid": str(cmd.get("qid", "")),

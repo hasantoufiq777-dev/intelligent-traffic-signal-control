@@ -578,6 +578,11 @@ class DriverManager:
             "amb_warnings": len(self.amb_warned),
             "compare": self._compare(),
         }
+        # Eco score of this drive: the HBEFA4 reference for the same distance at the same average speed
+        score = self.tracker.eco_score(self.vid, self.kind) if hasattr(self.tracker, "eco_score") else None
+        report["eco_pct"] = score["eco_pct"] if score else None
+        report["eco_rating"] = score["rating"] if score else None
+        report["kind"] = self.kind
         return report
 
     def _compare(self) -> Optional[Dict[str, Any]]:
