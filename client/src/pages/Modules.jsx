@@ -1,5 +1,7 @@
 // Live module pages. Each one reads the shared live stream (useLive) and shows one aspect of the
 // running simulation. A value the simulation did not send is shown as a dash, never invented.
+import { phaseName } from '../lib/labels.js';
+import { eventTitle, readableText } from '../lib/labels.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -51,7 +53,7 @@ function EventTable({ events, kinds, title, empty }) {
             <thead><tr><th>Time</th><th>Where</th><th>Event</th><th>Detail</th></tr></thead>
             <tbody>
               {list.map((e, i) => (
-                <tr key={`${e.t}-${i}`}><td className="num">{e.t} s</td><td>{e.tls || '–'}</td><td>{e.kind.replaceAll('_', ' ')}</td><td className="wrap">{e.detail}</td></tr>
+                <tr key={`${e.t}-${i}`}><td className="num">{e.t} s</td><td>{e.tls || '–'}</td><td>{eventTitle(e.kind)}</td><td className="wrap">{readableText(e.detail)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -86,10 +88,10 @@ function PhaseStrip({ id, states }) {
   return (
     <div className="phase-row">
       <span className="phase-id">{id}</span>
-      <div className="phase-strip" role="img" aria-label={`Phase history of ${id}: ${segs.slice(-6).map((s) => s.phase).join(', ')}`}>
+      <div className="phase-strip" role="img" aria-label={`Phase history of ${id}: ${segs.slice(-6).map((s) => phaseName(s.phase)).join(', ')}`}>
         {segs.map((s, i) => (
           <span key={i} style={{ width: `${(s.n / total) * 100}%`, background: PHASE_COLOR[s.phase] || 'var(--text-muted)' }}
-            title={`${s.phase} from t = ${s.t} s for about ${s.n} s`} />
+            title={`${phaseName(s.phase)} from t = ${s.t} s for about ${s.n} s`} />
         ))}
       </div>
     </div>
@@ -179,7 +181,7 @@ export function Signals() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [live.states, ids.join()]);
   return (
-    <Shell lead="By default the signals level the queues: the road with the most cars gets the green only until it is down to the second-longest queue. The level roads then take turns (facing roads go together), and any cars left are freed. Every change goes green → yellow (from the road's speed) → all red until the junction is empty → green.">
+    <Shell lead="Live signal states, queues and the reasoning behind each change.">
       <div className={`module-grid${ids.some((id) => tls[id]?.dynamic) ? ' wide-cards' : ''}`}>
         {ids.map((id) => <JunctionPanel key={id} ids={[id]} selected={id} onSelect={noop} tlsState={tls} ev={live.latest?.ev} controller={controller} />)}
       </div>
@@ -216,7 +218,7 @@ export function Vanet() {
   }, [live.events]);
   const used = Boolean(comm?.sent);
   return (
-    <Shell lead="Cars with a radio send a beacon every second; ambulances send alerts every 0.5 s. A message reaches a roadside unit (RSU) only within range, and may be lost or delayed on the emulated channel.">
+    <Shell lead="Car-to-roadside messages: delivery, delay and loss.">
       <div className="tiles">
         <Tile k="Radio range" v={vanet ? `${fmt(vanet.range_m, 0)} m` : '–'} />
         <Tile k="Cars with a radio" v={isNum(comm?.penetration) ? `${fmt(comm.penetration * 100, 0)} %` : vanet ? `${fmt(vanet.penetration * 100, 0)} %` : '–'} />
@@ -244,7 +246,7 @@ export function Vanet() {
                     const hasEst = tls[id].queues_est && used;
                     const est = hasEst ? DIRS.reduce((a, d) => a + (tls[id].queues_est?.[d] ?? 0), 0) : null;
                     return (
-                      <tr key={id}><td>{id}</td><td>{q}</td><td>{est ?? '–'}</td><td>{est == null ? '–' : Math.abs(est - q)}</td><td>{tls[id].phase}</td></tr>
+                      <tr key={id}><td>{id}</td><td>{q}</td><td>{est ?? '–'}</td><td>{est == null ? '–' : Math.abs(est - q)}</td><td>{phaseName(tls[id].phase)}</td></tr>
                     );
                   })}
                   {!ids.length && <tr><td colSpan={5} className="muted">No data yet.</td></tr>}
@@ -276,7 +278,7 @@ export function Emergency() {
   const ids = junctionIds(tls);
   const routes = latest?.ev_routes || {};
   return (
-    <Shell lead="An ambulance broadcasts its position and route. A junction it will reach within 18 s switches, through yellow and all red, to green for its approach only, then returns to normal control.">
+    <Shell lead="Ambulances get a safe green at every junction on their way.">
       {latest && !latest.ev?.length && <div className="notice">No ambulance is on the road right now. The emergency scenarios send one in after about two simulated minutes.</div>}
       <AmbulanceList ev={latest?.ev} routes={routes} onFollow={live.follow} />
       {Object.entries(routes).map(([id, route]) => (
@@ -296,7 +298,7 @@ export function Emergency() {
                 const pre = /^EV/.test(tls[id].phase || '');
                 return (
                   <tr key={id}>
-                    <td>{id}</td><td>{pre ? <strong className="bad">{tls[id].phase}</strong> : tls[id].phase}</td>
+                    <td>{id}</td><td>{pre ? <strong className="bad">{phaseName(tls[id].phase)}</strong> : phaseName(tls[id].phase)}</td>
                     <td>{e?.id ?? '–'}</td><td className="num">{e ? `${fmt(e.eta)} s` : '–'}</td><td className="num">{e ? `${fmt(e.dist, 0)} m` : '–'}</td>
                     <td>{e ? FROM[e.approach] ?? '–' : '–'}</td>
                   </tr>
@@ -354,7 +356,7 @@ export function Navigation() {
   const nav = live.latest?.nav;
   const off = !nav || nav.mode === 'none';
   return (
-    <Shell lead="Navigating cars ask for the fastest route about every 30 s. A* returns the single best route; ant colony optimisation (ACO) finds up to three and spreads cars over them.">
+    <Shell lead="Route guidance with A* search and ant colony optimisation.">
       {live.latest && off && <div className="notice">Navigation is off in this run. The scenarios “navigation” and “incident” with A* or ACO show it.</div>}
       <div className="module-grid">
         <NavPanel nav={nav} states={live.states} />
@@ -388,7 +390,7 @@ export function Incidents() {
   }, [live.events]);
   const t = live.latest?.t;
   return (
-    <Shell lead="A crash is detected when a connected car has been stopped on a road for 30 s away from the stop line. The roadside unit reports it to the traffic centre, navigation avoids the road, and signals stop giving green to an approach that cannot move.">
+    <Shell lead="Detection of crashes from vehicle beacons, and how traffic reroutes.">
       <div className="module-grid">
         <IncidentList incidents={inc} zone={live.latest?.zone} />
         <section className="card stack" aria-labelledby="clr-h">
@@ -426,7 +428,7 @@ export function WorkZone() {
   }, []);
   const cell = (c, m, digits = 1) => (c?.[m] ? `${fmt(c[m].mean, digits)}${isNum(c[m].improvement_pct) && c[m].improvement_pct !== 0 ? ` (${c[m].improvement_pct > 0 ? '−' : '+'}${fmt(Math.abs(c[m].improvement_pct), 1)} %)` : ''}` : '–');
   return (
-    <Shell lead="When a crash blocks one side of the J2–J3 road, the open lane on the other side carries both directions, one at a time, with automatic signals at both ends.">
+    <Shell lead="One-lane alternating traffic past a crash, with temporary signals.">
       {live.latest && !zone && <div className="notice">The current run has no accident zone. Start the scenario “accident_zone” (or wait for it in the playlist) to see alternating one-way traffic.</div>}
       <div className="module-grid">
         <div className="stack">
@@ -490,7 +492,7 @@ export function EcoDriving() {
     live.follow(car.finished ? null : car.id);
   };
   return (
-    <Shell lead="Eco cars receive each light's timing over the VANET and adjust their speed to arrive on green. Select a car in the table to see how close it is to the SUMO HBEFA4 fuel reference, why it is an eco car, and the advice it is getting.">
+    <Shell lead="Fuel use of every car compared with SUMO's HBEFA4 model.">
       {selectedId
         ? <EcoCarDetails id={selectedId} detail={live.followed} source={source} showRegular />
         : <div className="notice" role="status">Select a car below to see its eco details. Use the <strong>Eco cars</strong> filter to list only eco cars.</div>}
@@ -508,7 +510,7 @@ export function Glosa() {
   const eco = live.latest?.eco;
   const detail = live.followed;
   return (
-    <Shell lead="Each roadside unit broadcasts its signal timing (SPaT). An eco car works out when it will reach the stop line and gets advice: GO, SLOW (arrive as the light turns green), STOP, or none when the timing is not predictable.">
+    <Shell lead="Speed advice from each light's timing: go, slow down, or stop.">
       <p className="small" style={{ margin: 0 }}>Each car's eco score and details are on the <Link to="/eco">Eco driving</Link> page.</p>
       {eco && ((eco.eco_fraction || 0) > 0 || (eco.eco_active ?? 0) > 0) && (
         <div className="tiles">

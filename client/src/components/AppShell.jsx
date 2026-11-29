@@ -91,6 +91,12 @@ function UserMenu() {
 /** Navigation, grouped; items the role may not use are left out (the gateway enforces access). */
 export function navGroups({ isAdmin, canControl }) {
   return [
+    // What every signed-in user does themselves, next to watching
+    { title: 'My space', items: [
+      { to: '/drive', icon: 'route', label: 'My drive' },
+      { to: '/trips', icon: 'list', label: 'My trips' },
+      { to: '/report', icon: 'flag', label: canControl ? 'Reports' : 'Report' },
+    ] },
     { title: 'Monitor', items: [
       { to: '/', end: true, icon: 'map', label: 'Live traffic' },
       { to: '/live', icon: 'gauge', label: 'Live overview' },

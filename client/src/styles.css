@@ -1,30 +1,30 @@
 /* ---------- Tokens (light) ---------- */
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface-1: #fcfcfb;
-  --surface-2: #f2f1ed;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #6f6d68;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.1);
+  --page: #f5f7fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f7;
+  --text-primary: #101828;
+  --text-secondary: #344054;
+  --text-muted: #5d6b82;
+  --grid: #e4e7ec;
+  --axis: #d0d5dd;
+  --border: #e4e7ec;
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
   --series-4: #eda100;
   --series-5: #e87ba4;
-  --good-text: #006300;
-  --bad-text: #a8261f;
+  --good-text: #05603a;
+  --bad-text: #b42318;
   /* Traffic-signal and status colours are fixed in both themes and always paired with a letter or label */
   --sig-green: #0ca30c;
   --sig-yellow: #fab219;
   --sig-red: #d03b3b;
-  --road: #8f8d86;
-  --road-edge: #6f6d68;
-  --junction: #7b7973;
-  --map-bg: #e9e8e2;
+  --road: #98a2b3;
+  --road-edge: #667085;
+  --junction: #7f8a9c;
+  --map-bg: #eef1f6;
   --car: #57554f;
   --car-outline: rgba(0, 0, 0, 0.5);
   --zone: #f0a020;       /* accident zone: shared lane */
@@ -34,16 +34,24 @@
   --bus-lane: #c0392b;   /* bus lane marking */
   --road-res: #8c8f94;   /* residential street (narrow, no trucks or buses) */
   --road-centre: #f2c94c; /* centre line between the two directions (city map) */
-  --accent: #1668c7;
-  --link: #1668c7;
-  --border-strong: rgba(11, 11, 11, 0.3);
+  --accent: #1d4ed8;
+  --link: #1d4ed8;
+  --border-strong: #98a2b3;
   --warn-text: #8a5a00;
-  --road-line: #fcfcfb;
+  --road-line: #ffffff;
   --rsu: #0b7f9c;
   --ev-route: #c2187a;
   --radius: 10px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+  /* Surfaces that differ between the themes */
+  --nav-active-bg: #eff4ff;
+  --nav-active-text: #1d4ed8;
+  --tile-bg: #f9fafb;
+  --tile-border: #e4e7ec;
+  --head-bg: #f9fafb;
+  --row-hover: #f5f8ff;
+  font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,6 +91,12 @@
     --rsu: #35c9e8;
     --ev-route: #ff5fa8;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --nav-active-bg: #1a2740;
+    --nav-active-text: #e9eff9;
+    --tile-bg: #1a2740;
+    --tile-border: transparent;
+    --head-bg: transparent;
+    --row-hover: #17223a;
   }
 }
 
@@ -122,6 +136,12 @@
   --rsu: #35c9e8;
   --ev-route: #ff5fa8;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --nav-active-bg: #1a2740;
+  --nav-active-text: #e9eff9;
+  --tile-bg: #1a2740;
+  --tile-border: transparent;
+  --head-bg: transparent;
+  --row-hover: #17223a;
 }
 
 /* ---------- Base ---------- */
@@ -445,6 +465,13 @@ label.field input, label.field select {
 .tile .v.warn { color: var(--warn-text); }
 .live-layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
 .map-card { padding: 12px; }
+/* Details panel put away: the map takes the whole width and as much of the window's height as it can */
+.live-layout.wide { grid-template-columns: minmax(0, 1fr); }
+.live-layout.wide .map-svg { height: calc(100vh - 150px); max-height: none; }
+.live-layout.wide .driver-view { aspect-ratio: auto; height: calc(100vh - 150px); }
+.panel-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.panel-toggle span { display: inline-flex; }
+.panel-toggle .flip { transform: rotate(180deg); }
 .side-panel { min-width: 0; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 2px; }
 @media (max-width: 1100px) {
   .live-layout { grid-template-columns: minmax(0, 1fr); }
@@ -602,3 +629,61 @@ a.btn { text-decoration: none; color: var(--text-primary); display: inline-flex;
   .vh-sm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- My drive: one-hand driving view for phones -------------------------------------------- */
+.drive-screen { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.drive-screen:fullscreen { max-width: none; background: var(--page); padding: 16px; overflow: auto; }
+.drive-big { text-align: center; padding: 20px 12px; }
+.drive-big .speed { font-size: clamp(4rem, 24vw, 7rem); font-weight: 700; line-height: 1; }
+.drive-advice { text-align: center; padding: 18px 12px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--surface-2); }
+.drive-advice .headline { display: block; font-size: clamp(1.5rem, 7vw, 2.1rem); font-weight: 700; }
+.drive-advice.go { border-color: #0ca30c; }
+.drive-advice.slow { border-color: #fab219; }
+.drive-advice.stop { border-color: #d03b3b; }
+.drive-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drive-pad .btn { min-height: 64px; font-size: 1.15rem; justify-content: center; }
+.drive-pad .wide { grid-column: 1 / -1; }
+.report-item { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--border); }
+.report-item:first-of-type { border-top: 0; }
+.eco-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+.eco-bars span { flex: 1; max-width: 28px; background: var(--eco); border-radius: 4px 4px 0 0; min-height: 2px; }
+
+/* ---- Professional finish (colours come from the tokens above, so both themes stay consistent) ---- */
+h2 { letter-spacing: -0.005em; }
+.page-title { font-size: 18px; letter-spacing: -0.01em; }
+.page-lead { color: var(--text-muted); margin: 0 0 16px; }
+.card { padding: 18px; border-radius: 12px; }
+.map-card { padding: 12px; }
+.card-head { align-items: center; margin-bottom: 12px; }
+
+.nav-title { font-weight: 600; letter-spacing: 0.08em; }
+.nav-item.active { background: var(--nav-active-bg); color: var(--nav-active-text); box-shadow: none; }
+
+.btn { font-weight: 500; border-color: var(--axis); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); transition: background 0.12s, border-color 0.12s; }
+.btn.primary, .btn.danger { border-color: transparent; }
+.field input, .field select, label.field input, label.field select { border-color: var(--axis); transition: border-color 0.12s, box-shadow 0.12s; }
+.field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+
+.chip { font-weight: 500; border: 1px solid var(--tile-border); }
+.tile { background: var(--tile-bg); border: 1px solid var(--tile-border); }
+.status-strip .tile { background: var(--surface-1); border-color: var(--border); box-shadow: var(--shadow); }
+.tile .k { font-weight: 500; }
+
+/* Tables: aligned left like a report, quiet header, hover to follow a row */
+table.data th, table.data td { text-align: left; padding: 9px 12px; }
+table.data th { background: var(--head-bg); color: var(--text-muted); font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em; }
+table.data tbody tr:hover td { background: var(--row-hover); }
+table.data td.num, table.data th.num { font-variant-numeric: tabular-nums; }
+
+.events li { align-items: start; }
+.event-icon { display: inline-flex; color: var(--text-muted); padding-top: 1px; }
+.event-icon.incident, .event-icon.sim { color: var(--warn-text); }
+.event-icon.preempt, .event-icon.ambulance, .event-icon.ev { color: var(--bad-text); }
+.drive-alert svg { vertical-align: -3px; }
+
+.auth-card { padding: 28px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.08); }
+.auth-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+details > summary { cursor: pointer; }
+select { border: 1px solid var(--axis); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); padding: 5px 8px; min-height: 34px; }
+.form-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }

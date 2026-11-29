@@ -12,6 +12,9 @@ const Results = lazy(() => import('./pages/Results.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 const Administration = lazy(() => import('./pages/Administration.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
+const MyDrive = lazy(() => import('./pages/MyDrive.jsx'));
+const MyTrips = lazy(() => import('./pages/MyTrips.jsx'));
+const ReportIncident = lazy(() => import('./pages/ReportIncident.jsx'));
 const Docs = lazy(() => import('./pages/Docs.jsx'));
 const Demo = lazy(() => import('./pages/Demo.jsx'));
 const modulePage = (name) => lazy(() => import('./pages/Modules.jsx').then((m) => ({ default: m[name] })));
@@ -59,6 +62,9 @@ function SignedIn() {
             <Route path="/admin" element={<Restricted allow={canControl}><Admin /></Restricted>} />
             <Route path="/administration" element={<Restricted allow={isAdmin}><Administration /></Restricted>} />
             <Route path="/account" element={<Account />} />
+            <Route path="/drive" element={<MyDrive />} />
+            <Route path="/trips" element={<MyTrips />} />
+            <Route path="/report" element={<ReportIncident />} />
             {['/login', '/register', '/forgot-password', '/reset-password'].map((p) => (
               <Route key={p} path={p} element={<Navigate to="/" replace />} />
             ))}

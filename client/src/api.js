@@ -94,6 +94,14 @@ export const api = {
   setDriver: (enabled) => post('/api/driver', { enabled }),
   releaseDriver: () => post('/api/driver/release'),
 
+  // incident reports from users, and driving trips
+  reports: (mine) => request(`/api/reports${mine ? '?mine=1' : ''}`),
+  createReport: (report) => post('/api/reports', report),
+  approveReport: (id, duration_s) => post(`/api/reports/${id}/approve`, { duration_s }),
+  rejectReport: (id, note) => post(`/api/reports/${id}/reject`, { note }),
+  clearReport: (id) => post(`/api/reports/${id}/clear`, {}),
+  myTrips: (all) => request(`/api/driver/trips${all ? '?all=1' : ''}`),
+
   // administration
   users: (limit = 50, offset = 0) => request(`/api/users${q({ limit, offset })}`),
   createUser: (user) => post('/api/users', user),

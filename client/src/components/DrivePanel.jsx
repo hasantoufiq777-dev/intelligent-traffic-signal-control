@@ -3,6 +3,7 @@
 // warnings, and get a trip report at the end. One viewer drives at a time; the others can follow.
 // Every input only sets the vehicle's target speed: SUMO still caps it at the speed limit, keeps safe
 // gaps, brakes within limits and stops at red lights.
+import Icon from './Icon.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fmt, isNum, seconds } from '../lib/format.js';
 import { normalise } from '../lib/following.js';
@@ -101,7 +102,7 @@ function EcoSpeed({ eco, onUse }) {
   );
 }
 
-const ENDED_TEXT = {
+export const ENDED_TEXT = {
   released: 'You handed the car back. It finishes its trip as normal traffic.',
   idle: 'No input for a while, so the car was handed back to the simulation.',
   left: 'You left the page, so the car was handed back.',
@@ -113,7 +114,7 @@ const ENDED_TEXT = {
 };
 
 
-function adviceText(a, hasLight) {
+export function adviceText(a, hasLight) {
   if (!a) return { cls: 'none', head: 'Waiting for data…' };
   if (a.queue_ahead) return { cls: 'none', head: 'Queue ahead: follow the car in front' };
   if (a.advice === 'slow') return { cls: 'slow', head: `Ease off to ${fmt(a.speed_kmh, 0)} km/h`, sub: `You arrive as it turns green${isNum(a.green_in) ? ` (in ${seconds(a.green_in)})` : ''} instead of stopping.` };
@@ -300,7 +301,7 @@ export default function DrivePanel({ live }) {
         {head}
         {s?.amb && (
           <div className="drive-alert" role="alert">
-            <span aria-hidden="true">🚑</span> {s.amb.text}
+            <Icon name="ambulance" /> {s.amb.text}
           </div>
         )}
         {waiting ? (

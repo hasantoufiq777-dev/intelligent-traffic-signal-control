@@ -120,8 +120,8 @@ await step('researcher sees run control but not administration', async () => {
 let researcherRun = null;
 await step('researcher starts a run from run control and it plays', async () => {
   await rp.goto(`${url}/admin`);
-  await rp.getByLabel(/^scenario/).selectOption('emergency');
-  await rp.getByLabel(/^controller/).selectOption('adaptive_ev_vanet');
+  await rp.getByLabel(/^Scenario/).selectOption('emergency');
+  await rp.getByLabel(/^Signal control/).selectOption('adaptive_ev_vanet');
   await rp.getByRole('button', { name: 'Start live run' }).click();
   await rp.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
   researcherRun = (await call(rp, 'GET', '/api/live/status')).body.entry;

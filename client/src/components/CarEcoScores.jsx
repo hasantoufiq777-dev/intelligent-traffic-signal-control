@@ -1,4 +1,5 @@
 // How close each car of the run comes to its SUMO HBEFA4 fuel reference, as an eco percentage.
+import { controllerName, scenarioName } from '../lib/labels.js';
 import { useMemo } from 'react';
 import { useEcoCars } from '../hooks/useEcoCars.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
@@ -52,14 +53,13 @@ export default function CarEcoScores({ onFollow, onSelect, selectedId, source })
     <section className="card stack" aria-labelledby="carscore-h">
       <div className="card-head">
         <h2 id="carscore-h">Eco score of each car against SUMO HBEFA4</h2>
-        {data?.controller && <span className="chip">{data.scenario} · {data.controller}{isNum(data.penetration) ? ` · ${fmt(data.penetration * 100, 0)} % connected` : ''}</span>}
+        {data?.controller && <span className="chip">{scenarioName(data.scenario)} · {controllerName(data.controller)}{isNum(data.penetration) ? ` · ${fmt(data.penetration * 100, 0)} % connected` : ''}</span>}
       </div>
-      <p className="small muted" style={{ margin: 0 }}>
-        <strong>Eco % = HBEFA4 reference fuel ÷ the car&apos;s measured fuel × 100</strong> (at most 100 %). The reference is the fuel
-        SUMO&apos;s HBEFA4 curve for that vehicle type gives for the same distance, driven steadily at the car&apos;s own average
-        speed. 100 % means it drove as frugally as that; 50 % means it burned twice as much, through stops, idling and
-        accelerating. The score starts after 100 m.
-      </p>
+      <details className="small muted">
+        <summary>How the eco score is calculated</summary>
+        Eco % = fuel SUMO&apos;s HBEFA4 model gives for the same distance at the car&apos;s average speed ÷ the fuel it used
+        (at most 100 %). 50 % means twice the reference. The score starts after 100 m.
+      </details>
       {failed && !data && <div className="notice error" role="alert">The car data could not be loaded.</div>}
       <div className="tiles">
         <div className="tile"><div className="k">Average eco score</div><div className="v num">{pct(s.average)}</div><div className="sub">{s.scored} of {s.total} cars scored · {s.onRoad} on the road</div></div>

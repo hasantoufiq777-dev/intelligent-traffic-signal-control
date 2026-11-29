@@ -6,6 +6,24 @@ updates every second.
 
 ---
 
+## My space (every signed-in user)
+
+### My drive
+A large driving screen for phones: speed, the roadside unit's advice ("Drive at 42 km/h", "Prepare to stop"), ambulance
+warnings and five buttons (Faster, Slower, Normal, Stop, use the advised speed). It uses the same one-driver seat as the
+Drive panel on the map. "Full screen" hides the browser; the screen stays on while driving where the browser allows it.
+Speed advice needs predictable light timing: use the `fixed` controller, or `level_vanet` with eco cars and eco commit.
+
+### My trips
+The user's own drives: eco score against SUMO's HBEFA4 model, distance, time, stops, fuel and CO2, with the average,
+the best score and the trend. Administrators can show every user's trips.
+
+### Report (administrators and researchers: Reports)
+A user reports a blocked road (accident) or a broken-down vehicle on a road of the running network; at most three
+reports wait at a time. An administrator or researcher approves it (1 to 10 minutes) or rejects it with a reason.
+An approved report places a real blockage in SUMO and tells the traffic management centre at once, so signals and
+route guidance react. "Road is clear" removes it early; reports also end with their run.
+
 ## Monitor
 
 ### Live traffic

@@ -1,6 +1,7 @@
 // Guided demonstration for a teacher or evaluator: thirteen steps through the project. A step
 // with a scenario starts it on the shared simulation (administrators and researchers) and says
 // what to watch for and when; the live map shows the run that is actually playing.
+import { controllerName, nameOf, scenarioName } from '../lib/labels.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -156,7 +157,7 @@ export default function Demo() {
             )}
             {s.entry && (
               <p className="small muted" style={{ margin: 0 }}>
-                Scenario: {s.entry.scenario} · controller: {s.entry.controller}{s.entry.nav !== 'none' ? ` · navigation: ${s.entry.nav}` : ''}
+                {scenarioName(s.entry.scenario)} · {controllerName(s.entry.controller)}{s.entry.nav !== 'none' ? ` · ${nameOf('nav', s.entry.nav)}` : ''}
                 {s.entry.penetration != null ? ` · ${Math.round(s.entry.penetration * 100)} % of cars connected` : ''}
                 {s.entry.loss ? ` · base loss ${s.entry.loss}` : ''}{s.entry.ev_routing === 'on' ? ' · ambulance route choice on' : ''} · seed {s.entry.seed}.
                 Starting it replaces the run everyone is watching.

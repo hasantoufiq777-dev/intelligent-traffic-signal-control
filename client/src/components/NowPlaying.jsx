@@ -1,10 +1,4 @@
-function describe(entry) {
-  if (!entry) return null;
-  const parts = [entry.scenario, entry.controller];
-  if (entry.nav && entry.nav !== 'none') parts.push(`nav ${entry.nav}`);
-  if (entry.eco_fraction > 0) parts.push(`eco ${Math.round(entry.eco_fraction * 100)}%`);
-  return parts.join(' · ');
-}
+import { describeRun as describe } from '../lib/labels.js';
 
 export function ConnectionBadge({ connection }) {
   const map = {

@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import DrivePanel from '../components/DrivePanel.jsx';
 import EcoOverview from '../components/EcoOverview.jsx';
 import EventLog from '../components/EventLog.jsx';
+import Icon from '../components/Icon.jsx';
 import JunctionPanel from '../components/JunctionPanel.jsx';
 import MyCarPanel from '../components/MyCarPanel.jsx';
 import { AmbulanceList, IncidentList, StatusStrip } from '../components/NetworkStatus.jsx';
@@ -63,6 +64,8 @@ export default function UserPanel() {
     }
   };
   const egoId = live.myDrive?.active && live.myDrive.vid ? live.myDrive.vid : live.followId;
+  // The details panel on the right can be put away to give the map the whole width
+  const [panelHidden, setPanelHidden] = usePersistentState('live-panel-hidden', false);
 
   useEffect(() => {
     if (!wanted || followId || !rows.length) return;
@@ -83,18 +86,24 @@ export default function UserPanel() {
 
   const selectCar = (id) => {
     follow(id);
-    if (id) setTab('vehicle');
+    if (id) {
+      setTab('vehicle');
+      setPanelHidden(false); // picking a car or junction asks for its details
+    }
   };
   const selectJunction = (id) => {
     setJunction(id);
-    if (id) setTab('junction');
+    if (id) {
+      setTab('junction');
+      setPanelHidden(false);
+    }
   };
 
   return (
     <>
       <NowPlaying nowPlaying={np} latest={latest} viewers={live.viewers} status={live.status} />
       <StatusStrip latest={latest} network={live.network} running={running} />
-      <div className="live-layout">
+      <div className={`live-layout${panelHidden ? ' wide' : ''}`}>
         <section className="card map-card" aria-labelledby="map-h">
           <div className="card-head">
             <h2 id="map-h">Traffic now</h2>
@@ -108,6 +117,11 @@ export default function UserPanel() {
               {rows.length} vehicles{latest?.t != null ? ` · t = ${latest.t} s` : ''} · {view === 'map' ? 'select a car or a junction'
                 : egoId ? `seen from ${egoId}` : 'select a vehicle first'}
             </span>
+            <button type="button" className="btn panel-toggle" aria-expanded={!panelHidden} aria-controls="side-panel"
+              onClick={() => setPanelHidden((h) => !h)}>
+              <span className={panelHidden ? 'flip' : undefined} aria-hidden="true"><Icon name="chevron" /></span>
+              {panelHidden ? 'Show details' : 'Hide details'}
+            </button>
           </div>
           {view === 'driver' ? (
             <Suspense fallback={<div className="notice" role="status">Loading the 3D view…</div>}>
@@ -133,7 +147,7 @@ export default function UserPanel() {
           )}
         </section>
 
-        <div className="side-panel">
+        <div className="side-panel" id="side-panel" hidden={panelHidden}>
           <div className="tabs" role="tablist" aria-label="Details">
             {TABS.map(([id, title]) => (
               <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="side-tabpanel"

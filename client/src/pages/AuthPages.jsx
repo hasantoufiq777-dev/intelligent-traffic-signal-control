@@ -11,14 +11,14 @@ function AuthShell({ title, lead, children, footer }) {
   return (
     <div className="auth-page">
       <section className="card auth-card" aria-labelledby="auth-h">
-        <div className="auth-brand"><span aria-hidden="true">🚦</span> VANET Traffic</div>
+        <div className="auth-brand"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span> VANET Traffic</div>
         <h1 id="auth-h">{title}</h1>
         {lead && <p className="muted" style={{ margin: 0 }}>{lead}</p>}
         {children}
         {footer && <div className="auth-links small">{footer}</div>}
       </section>
       <p className="muted small auth-note">
-        VANET-based intelligent traffic signal control: a research platform with a live SUMO simulation.
+        Intelligent traffic signal control over vehicular networks
       </p>
     </div>
   );

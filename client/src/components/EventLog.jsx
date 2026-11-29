@@ -1,31 +1,36 @@
+import { eventTitle, readableText } from '../lib/labels.js';
+import Icon from './Icon.jsx';
+
+// Line icon of each event kind
 const ICON = {
-  preempt_start: ['🚑', 'Preemption started'],
-  preempt_end: ['✅', 'Preemption ended'],
-  alert_sent: ['📡', 'Alert sent'],
-  alert_delivered: ['📶', 'Alert delivered'],
-  alert_lost: ['✖', 'Alert lost'],
-  incident_start: ['⚠', 'Incident'],
-  incident_detected: ['🔎', 'Incident detected'],
-  incident_end: ['✔', 'Incident cleared'],
-  reroute: ['↪', 'Reroute'],
-  ev_reroute: ['🚑', 'Ambulance rerouted'],
-  ambulance_dispatched: ['🚑', 'Ambulance sent'],
-  ambulance_arrived: ['🏥', 'Ambulance arrived'],
-  ambulance_rejected: ['✖', 'Ambulance not sent'],
-  driver_start: ['🕹', 'Viewer drives'],
-  driver_end: ['🏁', 'Drive ended'],
-  zone_activated: ['🚧', 'Accident zone'],
-  zone_switch: ['⇆', 'Zone turn'],
-  zone_guided: ['↰', 'Cars guided past the crash'],
-  zone_ev_priority: ['🚑', 'Ambulance priority at the zone'],
-  zone_deactivated: ['✔', 'Zone cleared'],
+  preempt_start: 'ambulance',
+  preempt_end: 'check',
+  alert_sent: 'wifi',
+  alert_delivered: 'wifi',
+  alert_lost: 'close',
+  incident_start: 'alert',
+  incident_detected: 'alert',
+  incident_end: 'check',
+  report_rejected: 'close',
+  reroute: 'route',
+  ev_reroute: 'ambulance',
+  ambulance_dispatched: 'ambulance',
+  ambulance_arrived: 'check',
+  ambulance_rejected: 'close',
+  driver_start: 'car',
+  driver_end: 'flag',
+  zone_activated: 'cone',
+  zone_switch: 'route',
+  zone_guided: 'route',
+  zone_ev_priority: 'ambulance',
+  zone_deactivated: 'check',
   // Platform events (from the gateway)
-  sim_started: ['▶', 'Simulation started'],
-  sim_finished: ['🏁', 'Simulation finished'],
-  sim_stopped: ['⏹', 'Simulation stopped'],
-  sim_failed: ['⛔', 'Simulation failed'],
-  sim_halted: ['⛔', 'Playlist halted after repeated failures'],
-  capacity_reached: ['⚠', 'Connection limit reached'],
+  sim_started: 'play',
+  sim_finished: 'flag',
+  sim_stopped: 'close',
+  sim_failed: 'alert',
+  sim_halted: 'alert',
+  capacity_reached: 'alert',
 };
 
 export default function EventLog({ events, limit = 80, filter }) {
@@ -38,12 +43,13 @@ export default function EventLog({ events, limit = 80, filter }) {
       ) : (
         <ul className="events" tabIndex={0} aria-label="Event list (scrolls)">
           {list.map((e, i) => {
-            const [icon, label] = ICON[e.kind] || ['•', e.kind];
+            const icon = ICON[e.kind] || 'bell';
+            const label = eventTitle(e.kind);
             return (
               <li key={`${e.t}-${i}-${e.kind}`}>
                 <span className="t">{e.t}s</span>
-                <span aria-hidden="true">{icon}</span>
-                <span><strong>{label}</strong>{e.tls ? ` · ${e.tls}` : ''}<br /><span className="small muted">{e.detail}</span></span>
+                <span className={`event-icon ${e.kind.split('_')[0]}`}><Icon name={icon} size={15} /></span>
+                <span><strong>{label}</strong>{e.tls ? ` · ${e.tls}` : ''}<br /><span className="small muted">{readableText(e.detail)}</span></span>
               </li>
             );
           })}

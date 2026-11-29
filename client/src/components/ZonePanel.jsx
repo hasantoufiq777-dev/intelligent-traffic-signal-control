@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 // Accident work zone status (state message "zone", scenario accident_zone): which direction may use
 // the shared lane, the queue on each side, ambulance priority and the safety count.
 
@@ -52,7 +53,7 @@ export default function ZonePanel({ zone }) {
       )}
       {zone.ev && (
         <p className="small" style={{ margin: 0 }}>
-          🚑 Ambulance {zone.ev} is coming: its direction gets the next turn and keeps it until it has passed.
+          <Icon name="ambulance" size={15} /> Ambulance {zone.ev} is coming: its direction gets the next turn and keeps it until it has passed.
         </p>
       )}
       {(alt || zone.switches > 0) && (

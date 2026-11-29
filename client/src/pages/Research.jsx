@@ -1,5 +1,6 @@
 // Research pages backed by stored data: genetic-algorithm tuning (results/ga), the history of
 // runs on the shared simulation with a side-by-side comparison, and the event centre.
+import { controllerName, eventTitle, nameOf, readableText, scenarioName } from '../lib/labels.js';
 import { useEffect, useMemo, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
@@ -182,7 +183,7 @@ function DispatchedTrips({ runs }) {
   });
 }
 const HIGHER_BETTER = new Set(['throughput_veh_per_hr', 'pdr']);
-const describeRun = (r) => `${r.scenario} · ${r.controller}${r.nav && r.nav !== 'none' ? ` · nav ${r.nav}` : ''} · seed ${r.seed}`;
+const describeRun = (r) => `${scenarioName(r.scenario)} · ${controllerName(r.controller)}${r.nav && r.nav !== 'none' ? ` · ${nameOf('nav', r.nav)}` : ''} · seed ${r.seed}`;
 
 export function Runs() {
   const [offset, setOffset] = usePersistentState('runs-offset', 0);
@@ -216,7 +217,7 @@ export function Runs() {
                 <tr key={r.id} className={picked.includes(r.id) ? 'selected' : ''}>
                   <td><input type="checkbox" checked={picked.includes(r.id)} disabled={!r.has_result} onChange={() => toggle(r.id)}
                     aria-label={`Select the run ${describeRun(r)} started ${when(r.started_at)}`} /></td>
-                  <td>{when(r.started_at)}</td><td>{r.scenario}</td><td>{r.controller}</td><td>{r.nav}</td><td className="num">{r.seed}</td>
+                  <td>{when(r.started_at)}</td><td>{scenarioName(r.scenario)}</td><td>{controllerName(r.controller)}</td><td>{nameOf('nav', r.nav)}</td><td className="num">{r.seed}</td>
                   <td className="num">{isNum(r.penetration) ? `${Math.round(r.penetration * 100)} %` : '–'}</td>
                   <td>{r.source === 'admin' ? 'started by a user' : 'playlist'}</td>
                   <td>{r.status}{!r.has_result && r.status !== 'running' ? ' (no result)' : ''}</td>
@@ -310,10 +311,10 @@ export function EventsPage() {
       <section className="card stack" aria-labelledby="sysev-h">
         <div className="card-head"><h2 id="sysev-h">Simulation</h2><span className={`chip${np?.lifecycle === 'FAILED' ? ' bad' : ''}`}>{(np?.lifecycle || 'unknown').toLowerCase()}</span></div>
         <p style={{ margin: 0 }}>
-          {np?.current ? `Run ${np.current.run_id}: ${np.current.entry.scenario} with ${np.current.entry.controller}, started ${when(np.current.started_at)}` : 'No run yet.'}
+          {np?.current ? `${scenarioName(np.current.entry.scenario)} with ${controllerName(np.current.entry.controller)}, started ${when(np.current.started_at)}` : 'No run yet.'}
           {np?.current?.started_by ? ` by ${np.current.started_by.name}` : np?.current ? ' from the playlist' : ''}.
         </p>
-        {st?.message && <p className="small muted" style={{ margin: 0 }}>Last status: {st.status} — {st.message}</p>}
+        {st?.message && <p className="small muted" style={{ margin: 0 }}>Last status: {st.status} — {readableText(st.message)}</p>}
         {np?.failures > 0 && <div className="notice error" role="alert">{np.failures} run(s) failed in a row{np.lifecycle === 'FAILED' ? '; the playlist is paused until a run is started from Run control.' : '.'}</div>}
         {live.connection !== 'connected' && <div className="notice error" role="alert">Not connected to the server: {live.connectionNote || live.connection}.</div>}
       </section>
@@ -338,7 +339,7 @@ export function EventsPage() {
                 {list.map((e, i) => (
                   <tr key={`${e.t}-${i}-${e.kind}`}>
                     <td className="num">{e.t} s</td><td>{e.tls || '–'}</td>
-                    <td className={SEVERITY[e.kind] || ''}>{e.kind.replaceAll('_', ' ')}</td><td className="wrap">{e.detail}</td>
+                    <td className={SEVERITY[e.kind] || ''}>{eventTitle(e.kind)}</td><td className="wrap">{readableText(e.detail)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -28,10 +28,10 @@ await page.locator('main').waitFor({ timeout: 30_000 }); // no run may be playin
 
 await step('run control starts a run with half the traffic demand', async () => {
   await page.goto(`${url}/admin`);
-  await page.getByLabel(/^scenario/).selectOption('navigation');
-  await page.getByLabel(/^controller/).selectOption('adaptive_vanet');
-  await page.getByLabel(/^nav/).selectOption('aco');
-  await page.getByLabel(/^demand/).fill('0.5');
+  await page.getByLabel(/^Scenario/).selectOption('navigation');
+  await page.getByLabel(/^Signal control/).selectOption('adaptive_vanet');
+  await page.getByLabel(/^Route guidance/).selectOption('aco');
+  await page.getByLabel(/^Traffic demand/).fill('0.5');
   await page.getByRole('button', { name: 'Start live run' }).click();
   await page.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
   const entry = await page.evaluate(async () => (await (await fetch('/api/live/status')).json()).entry?.entry);

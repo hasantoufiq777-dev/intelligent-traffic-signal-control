@@ -6,11 +6,17 @@ import { useAuth } from '../hooks/useAuth.js';
 import { useLive } from '../hooks/useLiveSocket.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { restoreRunForm } from '../lib/runForm.js';
+import { controllerName, FIELD_LABEL, nameOf, scenarioName } from '../lib/labels.js';
 
 const REASON = { finished: 'arrived', released: 'handed back', idle: 'idle', left: 'driver left', admin: 'admin',
   time_limit: 'time limit', run_ended: 'run ended', error: 'error' };
 
-function DriverAdmin({ seat }) {
+function DriverAdmin({ seat, network }) {
+  // "from → to" of a road in the running network; roads of other networks keep their id
+  const road = (id) => {
+    const e = network?.edges?.find((x) => x.id === id);
+    return e ? `${e.from} → ${e.to}` : id;
+  };
   const [info, setInfo] = useState(null);
   const [msg, setMsg] = useState(null);
   const load = useCallback(() => api.driver().then(setInfo).catch((e) => setMsg({ error: true, text: e.message })), []);
@@ -45,11 +51,11 @@ function DriverAdmin({ seat }) {
       {msg && <div className={`notice${msg.error ? ' error' : ''}`} role="status">{msg.text}</div>}
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
         <table className="data">
-          <thead><tr><th>Started</th><th>Car</th><th>From → to</th><th>Ended</th><th>Time</th><th>CO₂ g/km</th><th>Stops</th></tr></thead>
+          <thead><tr><th>Started</th><th>Car</th><th>Route</th><th>Ended</th><th>Time</th><th>CO₂ g/km</th><th>Stops</th></tr></thead>
           <tbody>
             {(info?.trips || []).map((t) => (
               <tr key={t.id}>
-                <td>{new Date(t.started_at).toLocaleTimeString()}</td><td>{t.vid ?? '–'}</td><td>{t.from_edge} → {t.to_edge}</td>
+                <td>{new Date(t.started_at).toLocaleTimeString()}</td><td>{t.vid ?? '–'}</td><td>{road(t.from_edge)}, {road(t.to_edge)}</td>
                 <td>{t.status === 'driving' ? 'driving' : REASON[t.reason] ?? t.status}</td>
                 <td className="num">{t.report ? `${Math.round(t.report.travel_s)} s` : '–'}</td>
                 <td className="num">{t.report?.co2_g_per_km ?? '–'}</td>
@@ -64,7 +70,15 @@ function DriverAdmin({ seat }) {
   );
 }
 
-const AMB_KINDS = new Set(['ambulance_dispatched', 'ambulance_arrived', 'ambulance_rejected']);
+// The readable name of a select option of the run form
+const optionName = (field, v) => (field === 'scenario' ? scenarioName(v) : field === 'controller' ? controllerName(v)
+  : field === 'nav' || field === 'eco_select' || field === 'network' ? nameOf(field, v) : nameOf('switch', v));
+
+// Penetration rates offered by the run form, 0–100 % in steps of 10; a saved in-between value stays selectable
+const penetrationChoices = (current) => [...new Set([...Array.from({ length: 11 }, (_, i) => i / 10), Number(current)])]
+  .sort((a, b) => a - b);
+
+const AMB_KINDS =new Set(['ambulance_dispatched', 'ambulance_arrived', 'ambulance_rejected']);
 
 /** Send an ambulance into the running simulation at any moment; it gets priority at every junction. */
 function AmbulanceDispatch({ live, canSend, controller }) {
@@ -94,19 +108,17 @@ function AmbulanceDispatch({ live, canSend, controller }) {
     <div className="stack" role="group" aria-labelledby="amb-h">
       <h3 id="amb-h" style={{ margin: 0 }}>Ambulance</h3>
       <p className="small muted" style={{ margin: 0 }}>
-        Send an ambulance now, at any moment of the run. Every junction on its way gives it a safe green
-        (yellow, all-red, then green on its approach only).{' '}
-        {controller && (ownPriority ? `${controller} has ambulance priority of its own.`
-          : `${controller} has no ambulance priority of its own: it is added for the rest of this run.`)}
+        Every junction on the ambulance&apos;s way gives it a safe green.
+        {controller && !ownPriority ? ` Priority is added to ${controllerName(controller)} for the rest of this run.` : ''}
       </p>
       <div className="row" style={{ alignItems: 'flex-end' }}>
-        <label className="field">from
+        <label className="field">From
           <select value={from} onChange={(e) => setFrom(e.target.value)} disabled={!canSend}>
             <option value="">longest crossing</option>
             {choices.starts.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </label>
-        <label className="field">to
+        <label className="field">To
           <select value={to} onChange={(e) => setTo(e.target.value)} disabled={!canSend || !from}>
             <option value="">{from ? 'choose an exit' : 'automatic'}</option>
             {choices.ends.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -216,12 +228,12 @@ export default function Admin() {
   const canRestart = Boolean(np?.current) && !transitional && (isAdmin || mine);
 
   const sel = (k, list) => (
-    <label className="field">{k}
-      <select value={form[k]} onChange={set(k)}>{list.map((v) => <option key={v} value={v}>{v}</option>)}</select>
+    <label className="field">{FIELD_LABEL[k] ?? k}
+      <select value={form[k]} onChange={set(k)}>{list.map((v) => <option key={v} value={v}>{optionName(k, v)}</option>)}</select>
     </label>
   );
   const num = (k, attrs) => (
-    <label className="field">{k}<input type="number" value={form[k]} onChange={set(k)} {...attrs} /></label>
+    <label className="field">{FIELD_LABEL[k] ?? k}<input type="number" value={form[k]} onChange={set(k)} {...attrs} /></label>
   );
 
   return (
@@ -246,14 +258,20 @@ export default function Admin() {
               {sel('nav', options.nav)}
               {sel('relay', options.relay)}
               {sel('ev_routing', options.ev_routing || ['off', 'on'])}
-              <label className="field">network
+              <label className="field">{FIELD_LABEL.network}
                 <select value={form.network || ''} onChange={set('network')}>
                   <option value="">scenario default</option>
-                  {(options.scenario_networks?.[form.scenario] ?? options.networks ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
+                  {(options.scenario_networks?.[form.scenario] ?? options.networks ?? []).map((v) => <option key={v} value={v}>{nameOf('network', v)}</option>)}
                 </select>
               </label>
               {num('seed', { min: 0, step: 1 })}
-              {num('penetration', { min: 0, max: 1, step: 0.1 })}
+              <label className="field">{FIELD_LABEL.penetration}
+                <select value={String(Number(form.penetration))} onChange={set('penetration')}>
+                  {penetrationChoices(form.penetration).map((v) => (
+                    <option key={v} value={String(v)}>{Math.round(v * 100)} % of cars connected</option>
+                  ))}
+                </select>
+              </label>
               {num('loss', { min: 0, max: 1, step: 0.05 })}
               {num('eco_fraction', { min: 0, max: 1, step: 0.1 })}
               {sel('eco_select', options.eco_select || ['data', 'random'])}
@@ -288,7 +306,7 @@ export default function Admin() {
         {msg && <div className={`notice${msg.error ? ' error' : ''}`} role="status">{msg.text}</div>}
       </section>
 
-      {isAdmin && <DriverAdmin seat={live.driverSeat} />}
+      {isAdmin && <DriverAdmin seat={live.driverSeat} network={live.network} />}
 
       <section className="card" aria-labelledby="pl-h">
         <div className="card-head"><h2 id="pl-h">Playlist</h2><span className="small muted">read-only · edit server/playlist.json</span></div>
@@ -298,9 +316,9 @@ export default function Admin() {
             <tbody>
               {(options?.playlist || []).map((p, i) => (
                 <tr key={i}>
-                  <td>{i + 1}</td><td>{p.label || ''}</td><td>{p.scenario}</td><td>{p.controller}</td>
-                  <td>{p.nav}</td><td>{p.seed}</td><td>{p.eco_fraction ? `${Math.round(p.eco_fraction * 100)}%` : '–'}</td>
-                  <td>{p.ev_routing === 'on' ? 'on' : '–'}</td>
+                  <td>{i + 1}</td><td>{p.label || ''}</td><td>{scenarioName(p.scenario)}</td><td>{controllerName(p.controller)}</td>
+                  <td>{nameOf('nav', p.nav)}</td><td>{p.seed}</td><td>{p.eco_fraction ? `${Math.round(p.eco_fraction * 100)}%` : '–'}</td>
+                  <td>{p.ev_routing === 'on' ? 'On' : '–'}</td>
                 </tr>
               ))}
             </tbody>

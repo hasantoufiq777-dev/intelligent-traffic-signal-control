@@ -1,6 +1,7 @@
 // Live traffic map. Everything drawn comes from the simulation's messages (road network, vehicle
 // rows, signal states, road speeds, incidents, ambulance routes, accident zone); nothing is made up
 // in the browser. Vehicles glide between the once-a-second positions with a CSS transition.
+import { phaseName } from '../lib/labels.js';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CATEGORY_LABEL, categoryOf, continuousAngle, FLAG, fieldIndex, has, KIND_LABEL, sizeOf, vehicleKind } from '../lib/vehicles.js';
 import { CarBody, CarIcon } from './CarShape.jsx';
@@ -643,7 +644,7 @@ function TrafficMapInner({
               const ev = st?.phase === 'EV_GREEN';
               return (
                 <g key={j.id} className="junction" role="button" tabIndex={0}
-                  aria-label={`Junction ${j.id}${ev ? ' ambulance priority' : st ? `, phase ${st.phase}` : ''}. Show details`} aria-pressed={sel}
+                  aria-label={`Junction ${j.id}${ev ? ' ambulance priority' : st ? `, ${phaseName(st.phase)}` : ''}. Show details`} aria-pressed={sel}
                   onClick={clickUnlessDragged(() => onSelectJunction?.(sel ? null : j.id))}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSelectJunction?.(sel ? null : j.id); } }}>
                   {layers.range && j.R && (
