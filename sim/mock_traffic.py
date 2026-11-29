@@ -332,6 +332,7 @@ class MockTraffic:
                   "advice_followed_pct": round(100 * d["adv_ok"] / d["adv_s"]) if d["adv_s"] else None,
                   "amb_warnings": 0,
                   # Fixed figures in the mock (no trips are tracked)
+                  "eco_pct": 82.0, "eco_rating": "good",
                   "compare": {"group": "all", "n": 12, "travel_s": 60.0, "avg_speed_kmh": 30.0,
                               "co2_g_per_km": 250.0, "fuel_l_per_100km": 10.8, "stops_per_km": 1.5}}
         self.events.append({"kind": "driver_end", "t": t, "detail": f"{c['id']}: drive ended ({status})"})

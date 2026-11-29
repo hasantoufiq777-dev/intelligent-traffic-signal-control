@@ -31,11 +31,7 @@ export default function EcoSummary({ eco }) {
       </div>
       {!on && (
         <p className="muted small" style={{ margin: 0 }}>
-          This run has no eco cars, so there is nothing to compare. In runs with eco-driving, roadside
-          units broadcast when each light turns green, and eco cars slow down early to arrive on green
-          instead of stopping. Eco-driving is on in every city run (its green eco cars), in the
-          playlist's normal run with 60 % eco cars, and in any run started with an <em>eco fraction</em> above
-          0 in Run control.
+          No eco cars in this run. Set <strong>Eco cars</strong> above 0 in Run control to compare them.
         </p>
       )}
       <div className="tiles">

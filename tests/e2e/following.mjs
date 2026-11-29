@@ -47,8 +47,8 @@ await page.locator('main').waitFor({ timeout: 30_000 });
 
 await step('start a congested run', async () => {
   await page.goto(`${url}/admin`);
-  await page.getByLabel(/^scenario/).selectOption('congested');
-  await page.getByLabel(/^controller/).selectOption('fixed');
+  await page.getByLabel(/^Scenario/).selectOption('congested');
+  await page.getByLabel(/^Signal control/).selectOption('fixed');
   await page.getByRole('button', { name: 'Start live run' }).click();
   await page.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
 });

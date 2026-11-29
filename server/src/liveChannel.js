@@ -112,6 +112,18 @@ export class LiveChannel {
     return undefined;
   }
 
+  // ------------------------------------------------------------------ incident reports
+  /** Tell every signed-in page that the list of incident reports changed (they fetch their own). */
+  reportsChanged() {
+    this.io.to(ROOM).emit('reports', { at: Date.now() });
+  }
+
+  _endReports() {
+    let n = 0;
+    this._persist('reports', () => { n = this.db.endAllReports(); });
+    if (n) this.reportsChanged();
+  }
+
   // ------------------------------------------------------------------ viewers
   attach({ accept = null } = {}) {
     this.accept = accept;
@@ -246,6 +258,7 @@ export class LiveChannel {
       this.failures = 0;
     }
     this.driver.onRunEnded(); // a drive belongs to one run
+    this._endReports(); // approved incident reports belong to the run they were put in
     this.playback = { paused: false, speed: 1 }; // every run starts playing at normal speed
     this._setLifecycle('STARTING');
 
@@ -423,6 +436,12 @@ export class LiveChannel {
         this._persist('an event', () => this.db.saveEvent(runId, ev));
         this._emitReliable('event', ev);
         this.stats.events_broadcast += 1;
+        // A reported incident ended in the simulation (or could not be put on the road)
+        const report = /^Reported incident #(\d+)/.exec(ev.detail ?? '');
+        if (report && (ev.kind === 'incident_end' || ev.kind === 'report_rejected')) {
+          this._persist('a report', () => this.db.endReport(Number(report[1])));
+          this.reportsChanged();
+        }
         break;
       }
       case 'status':
@@ -600,6 +619,7 @@ export class LiveChannel {
     // A pending final state is still sent by its timer, keeping the at-most-once-per-interval rule.
     this.proc = null;
     this.driver.onRunEnded();
+    this._endReports();
     const run = this.current;
     let status;
     if (stopped) status = 'stopped';

@@ -30,6 +30,7 @@ const PATHS = {
   book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11',
   flag: 'M5 21V4m0 1h12l-2.5 4L17 13H5',
   bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4h4',
+  check: 'm5 12.5 4.5 4.5L19 7.5',
 };
 
 export default function Icon({ name, size = 18, className }) {

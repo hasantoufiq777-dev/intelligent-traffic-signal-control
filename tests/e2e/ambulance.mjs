@@ -32,9 +32,9 @@ await step('the ambulance button is off while nothing runs, and explains the pri
   await page.goto(`${url}/admin`);
   await page.getByRole('button', { name: 'Stop' }).click().catch(() => {});
   await page.getByText(/simulation: (stopped|finished|idle|unknown|failed)/i).first().waitFor({ timeout: 20_000 }).catch(() => {});
-  await page.getByLabel(/^scenario/).selectOption('normal');
-  await page.getByLabel(/^controller/).selectOption('fixed');
-  await page.getByLabel(/^network/).selectOption('grid2x2');
+  await page.getByLabel(/^Scenario/).selectOption('normal');
+  await page.getByLabel(/^Signal control/).selectOption('fixed');
+  await page.getByLabel(/^Road network/).selectOption('grid2x2');
   await page.getByRole('button', { name: 'Start live run' }).click();
   await page.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
   await amb().getByText('fixed has no ambulance priority of its own').waitFor({ timeout: 30_000 });

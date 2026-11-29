@@ -14,6 +14,7 @@ import { Server as SocketServer } from 'socket.io';
 import { createAuth } from './auth.js';
 import { loadConfig, makeLogger } from './config.js';
 import { openDatabase } from './db.js';
+import { registerUserRoutes } from './userRoutes.js';
 import { LiveChannel } from './liveChannel.js';
 import { AmbulanceSchema, OPTIONS, PLAYBACK_SPEEDS, PlaybackSpeedSchema, PlaylistSchema, RunEntrySchema } from './protocol.js';
 
@@ -328,6 +329,8 @@ export function createGateway(overrides = {}) {
     auth.audit(req, 'sim_restart', { target: runId });
     return res.status(202).json({ run_id: runId, entry: live.current?.entry });
   }));
+
+  registerUserRoutes(app, { db, live, auth, requireAuth, requireRole });
 
   // ---- SUMO-GUI window (opens on the computer running the gateway; ADMIN) -------
   app.get('/api/sumo/gui', requireAuth, (req, res) => {

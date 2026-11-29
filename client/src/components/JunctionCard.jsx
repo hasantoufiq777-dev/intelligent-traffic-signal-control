@@ -1,3 +1,5 @@
+import { phaseName } from '../lib/labels.js';
+import Icon from './Icon.jsx';
 import { fmt } from '../lib/format.js';
 
 const DIRS = ['N', 'S', 'E', 'W'];
@@ -10,7 +12,7 @@ export default function JunctionCard({ id, data, ev, maxQueue = 10 }) {
     <section className={`card jcard${data.phase === 'EV_GREEN' ? ' ev' : ''}`} aria-label={`Junction ${id}`}>
       <div className="card-head">
         <h2>{id}</h2>
-        <span className="chip">{data.phase}</span>
+        <span className="chip">{phaseName(data.phase)}</span>
       </div>
       <div className="qbars">
         {DIRS.map((d) => {
@@ -32,7 +34,7 @@ export default function JunctionCard({ id, data, ev, maxQueue = 10 }) {
       </div>
       {evHere && (
         <div className="notice" style={{ marginTop: 8 }}>
-          🚑 <strong>{evHere.id}</strong> ETA {fmt(evHere.eta)} s · {fmt(evHere.dist, 0)} m · alert age {fmt(evHere.alert_age, 1)} s
+          <Icon name="ambulance" size={15} /> <strong>{evHere.id}</strong> ETA {fmt(evHere.eta)} s · {fmt(evHere.dist, 0)} m · alert age {fmt(evHere.alert_age, 1)} s
         </div>
       )}
     </section>

@@ -71,7 +71,7 @@ export default function EcoOverview({ eco, onFollow }) {
         </>
       ) : (
         <p className="small muted" style={{ margin: 0 }}>
-          To add eco cars, start a run in Run control with <strong>eco_fraction 0.6</strong>. The city scenario has them by default.
+          To add eco cars, set <strong>Eco cars</strong> to 0.6 in Run control.
         </p>
       )}
       <Link className="small" to="/eco">Open Eco driving for every car</Link>

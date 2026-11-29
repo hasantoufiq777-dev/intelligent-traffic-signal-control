@@ -27,6 +27,7 @@ function emptyBuffers() {
     driverSeat: null, // { enabled, available, busy, vid, since, idle_ms, max_ms }
     driver: null, // latest driver message of the current drive (anyone's)
     myDrive: null, // { vid, ended: {reason, message}, report } for this viewer's own drive
+    reportsAt: 0, // last time the incident reports changed (pages fetch their own list again)
   };
 }
 
@@ -143,6 +144,7 @@ export function LiveProvider({ children }) {
       if (m && m.id === followId.current) { b.followed = m; touch(); }
     });
     socket.on('viewers', (m) => { b.viewers = m.count; touch(); });
+    socket.on('reports', (m) => { b.reportsAt = m?.at ?? Date.now(); touch(); });
 
     // One-driver mode
     socket.on('driver_lock', (m) => { b.driverSeat = m; touch(); });

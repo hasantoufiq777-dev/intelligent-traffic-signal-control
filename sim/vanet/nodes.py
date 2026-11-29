@@ -401,8 +401,20 @@ class TMC:
             return None
         return {"edge": msg.edge_id, "before": before, "after": after, "rsu": msg.rsu_id, "t": current_time}
 
+    OPERATOR = "OPERATOR"  # reports confirmed by a person at the TMC (user reports, live runs)
+
+    def set_operator_reports(self, reports: Dict[str, str]) -> None:
+        """Replace the operator-confirmed incidents (edge -> kind); RSU flags are kept."""
+        for edge in list(self.incident_reports):
+            by_source = self.incident_reports[edge]
+            by_source.pop(self.OPERATOR, None)
+            if not by_source:
+                self.incident_reports.pop(edge, None)
+        for edge, kind in reports.items():
+            self.incident_reports.setdefault(edge, {})[self.OPERATOR] = kind
+
     def get_incidents(self) -> Dict[str, str]:
-        """Return edge -> most severe incident kind currently reported by any RSU."""
+        """Return edge -> most severe incident kind currently reported by any RSU or the operator."""
         return {
             edge: max(by_rsu.values(), key=lambda k: self._SEVERITY.get(k, 0))
             for edge, by_rsu in self.incident_reports.items()

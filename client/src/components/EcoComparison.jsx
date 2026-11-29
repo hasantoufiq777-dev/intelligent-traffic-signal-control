@@ -1,5 +1,6 @@
 // Each car on the road against the SUMO fuel-curve model (sim/eco_selection.py), and which cars were
 // chosen as eco cars from that comparison. Shown on the Driving page.
+import { controllerName } from '../lib/labels.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { fmt, isNum } from '../lib/format.js';
@@ -36,7 +37,7 @@ function SelectionResults() {
   const names = Object.keys(d.configs || {});
   return (
     <details>
-      <summary className="small">Does choosing by data help? Same traffic, whole network ({d.meta?.controller} signals, seeds {(d.meta?.seeds || []).join(', ')})</summary>
+      <summary className="small">Does choosing by data help? Same traffic, whole network ({controllerName(d.meta?.controller)} signals, seeds {(d.meta?.seeds || []).join(', ')})</summary>
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Selection comparison (scrolls sideways on small screens)">
         <table className="data">
           <thead><tr><th>Metric</th>{names.map((n) => <th key={n}>{EVAL_NAME(n)}</th>)}</tr></thead>
