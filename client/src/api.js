@@ -15,6 +15,35 @@ export class ApiError extends Error {
 let csrfToken = null;
 let onSessionLost = null;
 
+// A sign-in for this tab only keeps its session token in sessionStorage (one per tab, gone when the
+// tab closes) and sends it as a Bearer header; the other tabs keep using the browser's cookie session.
+const TAB_TOKEN_KEY = 'itsc-tab-session';
+const TAB_LOGIN_KEY = 'itsc-tab-login'; // this tab asked to sign in with another account
+const fromSession = (key) => {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const toSession = (key, value) => {
+  try {
+    if (value) sessionStorage.setItem(key, value);
+    else sessionStorage.removeItem(key);
+  } catch {
+    /* without storage a tab sign-in lasts until the page reloads */
+  }
+};
+let tabToken = fromSession(TAB_TOKEN_KEY);
+
+export const getTabToken = () => tabToken;
+export function setTabToken(token) {
+  tabToken = token || null;
+  toSession(TAB_TOKEN_KEY, tabToken);
+}
+export const wantsTabLogin = () => fromSession(TAB_LOGIN_KEY) === '1';
+export const setWantsTabLogin = (on) => toSession(TAB_LOGIN_KEY, on ? '1' : null);
+
 export function setCsrfToken(token) {
   csrfToken = token || null;
 }
@@ -28,6 +57,7 @@ async function request(path, { method = 'GET', body, quiet = false } = {}) {
   const headers = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['x-csrf-token'] = csrfToken;
+  if (tabToken) headers.authorization = `Bearer ${tabToken}`;
   let res;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -59,7 +89,7 @@ const q = (params) => {
 export const api = {
   // session
   me: () => request('/api/auth/me', { quiet: true }),
-  login: (email, password) => post('/api/auth/login', { email, password }),
+  login: (email, password, tab = false) => post('/api/auth/login', { email, password, ...(tab ? { tab: true } : {}) }),
   logout: () => post('/api/auth/logout'),
   register: (email, name, password) => post('/api/auth/register', { email, name, password }),
   forgotPassword: (email) => post('/api/auth/forgot', { email }),
@@ -101,6 +131,11 @@ export const api = {
   rejectReport: (id, note) => post(`/api/reports/${id}/reject`, { note }),
   clearReport: (id) => post(`/api/reports/${id}/clear`, {}),
   myTrips: (all) => request(`/api/driver/trips${all ? '?all=1' : ''}`),
+  profile: () => request('/api/profile'),
+  // driver accounts and their profiles (administrators)
+  drivers: () => request('/api/drivers'),
+  driverProfile: (id) => request(`/api/drivers/${id}`),
+  createFleet: (count, password) => post('/api/fleet', { count, password: password || undefined }),
 
   // administration
   users: (limit = 50, offset = 0) => request(`/api/users${q({ limit, offset })}`),

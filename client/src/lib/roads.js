@@ -19,3 +19,9 @@ export function roadChoices(network) {
     .map((e) => ({ id: e.id, label: `${e.from} → ${e.to}` }));
   return { starts, ends, byId };
 }
+
+/** A drive from one road to another as "start node → end node"; roads not in this network keep their id. */
+export function tripRoute(network, from, to) {
+  const find = (id) => network?.edges?.find((e) => e.id === id);
+  return `${find(from)?.from ?? from} → ${find(to)?.to ?? to}`;
+}

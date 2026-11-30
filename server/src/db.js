@@ -155,6 +155,21 @@ const MIGRATIONS = [
     CREATE INDEX IF NOT EXISTS idx_reports_user ON incident_reports(user_id, id);
     CREATE INDEX IF NOT EXISTS idx_reports_status ON incident_reports(status, id);`);
   } },
+  { version: 7, name: 'users.username, registered cars (one per account)', up: (db) => {
+    const cols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+    if (!cols.includes('username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+    db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS cars (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+      vid        TEXT NOT NULL UNIQUE COLLATE NOCASE,  -- the car's id in the simulation: the owner's username
+      plate      TEXT NOT NULL UNIQUE,
+      model      TEXT NOT NULL,
+      colour     TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_trips_user ON driver_trips(user_id, id);`);
+  } },
 ];
 
 export function migrate(db) {
@@ -174,7 +189,7 @@ export function migrate(db) {
 }
 
 const now = () => new Date().toISOString();
-const PUBLIC_USER = 'id, email, name, role, status, created_at, updated_at, last_login_at, locked_until';
+const PUBLIC_USER = 'id, email, username, name, role, status, created_at, updated_at, last_login_at, locked_until';
 
 export function openDatabase(dbPath) {
   if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -226,6 +241,23 @@ export function openDatabase(dbPath) {
     insertUser: db.prepare(`INSERT INTO users (email, name, password_hash, role, status, created_at, updated_at)
       VALUES (@email, @name, @password_hash, @role, @status, @at, @at)`),
     userByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
+    userByUsername: db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE'),
+    setUsername: db.prepare('UPDATE users SET username = ?, updated_at = ? WHERE id = ?'),
+    // ---- registered cars and driver statistics
+    insertCar: db.prepare(`INSERT INTO cars (user_id, vid, plate, model, colour, created_at) VALUES (@user_id, @vid, @plate, @model, @colour, @at)`),
+    carOf: db.prepare('SELECT vid, plate, model, colour, created_at FROM cars WHERE user_id = ?'),
+    drivers: db.prepare(`SELECT u.id, u.email, u.username, u.name, u.role, u.status, u.last_login_at,
+        c.vid, c.plate, c.model, c.colour,
+        COUNT(t.id) AS trips,
+        SUM(json_extract(t.report, '$.distance_m')) AS distance_m,
+        SUM(json_extract(t.report, '$.travel_s')) AS travel_s,
+        SUM(json_extract(t.report, '$.stops')) AS stops,
+        SUM(json_extract(t.report, '$.co2_g')) AS co2_g,
+        AVG(json_extract(t.report, '$.eco_pct')) AS eco_pct,
+        MAX(t.started_at) AS last_drive_at,
+        SUM(t.status = 'driving') AS driving
+      FROM users u LEFT JOIN cars c ON c.user_id = u.id LEFT JOIN driver_trips t ON t.user_id = u.id
+      GROUP BY u.id ORDER BY (u.username IS NULL), u.username COLLATE NOCASE, u.id`),
     userById: db.prepare('SELECT * FROM users WHERE id = ?'),
     listUsers: db.prepare(`SELECT ${PUBLIC_USER} FROM users ORDER BY id LIMIT ? OFFSET ?`),
     countUsers: db.prepare('SELECT COUNT(*) AS n FROM users'),
@@ -237,7 +269,7 @@ export function openDatabase(dbPath) {
     insertSession: db.prepare(`INSERT INTO sessions (token_hash, user_id, csrf, created_at, last_seen_at, expires_at, ip, user_agent)
       VALUES (@token_hash, @user_id, @csrf, @at, @at, @expires_at, @ip, @user_agent)`),
     sessionByHash: db.prepare(`SELECT s.id AS session_id, s.csrf, s.expires_at, s.last_seen_at, s.created_at AS session_created_at,
-      u.id, u.email, u.name, u.role, u.status FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`),
+      u.id, u.email, u.username, u.name, u.role, u.status FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`),
     touchSession: db.prepare('UPDATE sessions SET last_seen_at = ? WHERE id = ?'),
     deleteSession: db.prepare('DELETE FROM sessions WHERE id = ?'),
     deleteUserSessions: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
@@ -324,6 +356,12 @@ export function openDatabase(dbPath) {
     createUser: ({ email, name, password_hash, role = 'VIEWER', status = 'active' }) =>
       Number(stmts.insertUser.run({ email, name, password_hash, role, status, at: now() }).lastInsertRowid),
     getUserByEmail: (email) => stmts.userByEmail.get(email) ?? null,
+    getUserByUsername: (username) => stmts.userByUsername.get(username) ?? null,
+    setUsername: (id, username) => stmts.setUsername.run(username, now(), id).changes === 1,
+    createCar: (car) => Number(stmts.insertCar.run({ ...car, at: now() }).lastInsertRowid),
+    getCarOf: (userId) => stmts.carOf.get(userId) ?? null,
+    /** Every account with its car and its driving totals (trips with a report), for the admin's driver list. */
+    listDrivers: () => stmts.drivers.all(),
     getUserById: (id) => stmts.userById.get(id) ?? null,
     listUsers: (limit = 50, offset = 0) => stmts.listUsers.all(limit, offset),
     countUsers: () => stmts.countUsers.get().n,

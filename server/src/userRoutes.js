@@ -1,6 +1,8 @@
 // What a normal user does next to the administrator: report an incident on a road (approved or
 // rejected by an administrator or researcher; an approved one blocks the road in the live run) and
 // see their own driving trips. Every route needs a signed-in session.
+import { z } from 'zod';
+import { createFleet, ensureCar } from './fleet.js';
 import { ApproveSchema, RejectSchema, ReportSchema } from './protocol.js';
 
 const MAX_PENDING = 3; // reports one user may have waiting for an answer
@@ -94,4 +96,51 @@ export function registerUserRoutes(app, { db, live, auth, requireAuth, requireRo
     const all = req.query.all === '1' && req.user.role === 'ADMIN';
     res.json({ trips: db.listTripsOf(all ? null : req.user.id), all });
   });
+
+  // ---- driver profiles -----------------------------------------------------------------------
+  // An account, its registered car (created on first use), its trips and its incident reports
+  const profileOf = (id) => {
+    const car = ensureCar(db, id);
+    const u = db.getUserById(id);
+    if (!u) return null;
+    const reports = db.listReports(id, 500);
+    const trips = db.listTripsOf(id, 500);
+    return {
+      user: { id: u.id, username: u.username, name: u.name, email: u.email, role: u.role, status: u.status,
+        created_at: u.created_at, last_login_at: u.last_login_at },
+      car,
+      driving_now: Boolean(live.driver?.seat) && trips[0]?.status === 'driving',
+      trips,
+      reports: { total: reports.length, approved: reports.filter((r) => r.status !== 'pending' && r.status !== 'rejected').length },
+    };
+  };
+
+  app.get('/api/profile', requireAuth, (req, res) => res.json(profileOf(req.user.id)));
+
+  const admin = requireRole('ADMIN');
+  app.get('/api/drivers', admin, (_req, res) => res.json({ drivers: db.listDrivers() }));
+
+  app.get('/api/drivers/:id', admin, (req, res) => {
+    const id = Number(req.params.id);
+    const profile = Number.isInteger(id) && id > 0 ? profileOf(id) : null;
+    if (!profile) return res.status(404).json({ error: 'No such user', code: 'not_found' });
+    return res.json(profile);
+  });
+
+  // Driver accounts user1 … user<count>, each with a car of the same name. New accounts get the
+  // given password, or a random one each; passwords are shown once, in this answer only.
+  app.post('/api/fleet', admin, async (req, res) => {
+    const parsed = FleetSchema.safeParse(req.body ?? {});
+    if (!parsed.success) return invalid(res, parsed);
+    const domain = String(req.user.email).split('@')[1] || 'vanet.local';
+    const accounts = await createFleet(db, { ...parsed.data, domain, hashPassword: auth.hashPassword });
+    const made = accounts.filter((a) => a.created).length;
+    auth.audit(req, 'fleet_create', { target: `user1-user${parsed.data.count}`, detail: `${made} new accounts` });
+    return res.status(made ? 201 : 200).json({ accounts });
+  });
 }
+
+const FleetSchema = z.object({
+  count: z.coerce.number().int().min(1).max(100),
+  password: z.string().min(10, 'Password must be at least 10 characters').max(72).optional().or(z.literal('').transform(() => undefined)),
+}).strict();

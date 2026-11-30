@@ -1,3 +1,4 @@
+<!-- Updated: November 30, 2026 -->
 # PROJECT CONTEXT (v2)
 
 Project: VANET-based Intelligent Traffic Signal Control System (web-based).

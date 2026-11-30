@@ -1,8 +1,11 @@
-// My drive: a simple, large driving screen for phones. It uses the same one-driver seat as the
-// Drive panel on the map: big speed, the roadside unit's advice, ambulance warnings, five buttons.
-import Icon from '../components/Icon.jsx';
+// My drive: drive one car in the live traffic. It uses the same one-driver seat as the Drive panel
+// on the map. Wide screens get a cockpit (speedometer and advice beside the controls and the trip);
+// phones get the same blocks stacked, with large buttons.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../api.js';
+import { Plate } from '../components/DriverProfile.jsx';
+import Icon from '../components/Icon.jsx';
 import { ENDED_TEXT, adviceText } from '../components/DrivePanel.jsx';
 import { useLive } from '../hooks/useLiveSocket.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
@@ -16,12 +19,69 @@ const STEP_KMH = 5;
 function bigAdvice(s) {
   const a = s?.advice;
   if (a?.advice === 'slow' && isNum(a.speed_kmh)) {
-    return { cls: 'slow', head: `Drive at ${fmt(a.speed_kmh, 0)} km/h`, sub: isNum(a.green_in) ? `Green in ${seconds(a.green_in)}` : 'to arrive on green' };
+    return { cls: 'slow', icon: 'arrowDown', head: `Drive at ${fmt(a.speed_kmh, 0)} km/h`, sub: isNum(a.green_in) ? `Green in ${seconds(a.green_in)}` : 'to arrive on green' };
   }
-  if (a?.advice === 'go') return { cls: 'go', head: 'Keep going', sub: 'You will make the green' };
-  if (a?.advice === 'stop') return { cls: 'stop', head: 'Prepare to stop', sub: isNum(a.green_in) ? `Green in ${seconds(a.green_in)}` : '' };
+  if (a?.advice === 'go') return { cls: 'go', icon: 'check', head: 'Keep going', sub: 'You will make the green' };
+  if (a?.advice === 'stop') return { cls: 'stop', icon: 'stopHand', head: 'Prepare to stop', sub: isNum(a.green_in) ? `Green in ${seconds(a.green_in)}` : '' };
   const t = adviceText(a, Boolean(s?.tls));
-  return { cls: '', head: t.head, sub: t.sub };
+  return { cls: 'none', icon: 'signal', head: t.head, sub: t.sub };
+}
+
+/** Speedometer: a 240° arc filled up to the speed, with a mark at the speed limit. */
+function Speedometer({ speed, limit }) {
+  const max = Math.max(60, Math.ceil(((limit || 50) * 1.4) / 10) * 10);
+  const share = (v) => Math.min(1, Math.max(0, (v ?? 0) / max));
+  const angle = (f) => (-210 + 240 * f) * (Math.PI / 180); // from bottom-left round to bottom-right
+  const point = (f, r) => [60 + r * Math.cos(angle(f)), 60 + r * Math.sin(angle(f))];
+  const [x0, y0] = point(0, 48);
+  const [x1, y1] = point(1, 48);
+  const arc = `M${x0} ${y0} A48 48 0 1 1 ${x1} ${y1}`;
+  const over = isNum(limit) && speed > limit + 1;
+  const [lx0, ly0] = point(share(limit), 40);
+  const [lx1, ly1] = point(share(limit), 56);
+  return (
+    <div className={`speedo${over ? ' over' : ''}`}>
+      <svg viewBox="0 0 120 104" role="img" aria-label={`${fmt(speed, 0)} km/h, limit ${fmt(limit, 0)}`}>
+        <path d={arc} className="speedo-track" pathLength="100" />
+        <path d={arc} className="speedo-value" pathLength="100" style={{ strokeDashoffset: 100 - share(speed) * 100 }} />
+        {isNum(limit) && <line x1={lx0} y1={ly0} x2={lx1} y2={ly1} className="speedo-limit" />}
+      </svg>
+      <div className="speedo-read">
+        <span className="speed num">{fmt(speed, 0)}</span>
+        <span className="muted">km/h</span>
+      </div>
+      <span className="speedo-sign num" title="Speed limit">{fmt(limit, 0)}</span>
+    </div>
+  );
+}
+
+/** A ring filled up to a percentage (eco score at the end of a drive). */
+function ScoreRing({ pct, label }) {
+  return (
+    <div className="score-ring" style={{ '--pct': isNum(pct) ? Math.max(0, Math.min(100, pct)) : 0 }}>
+      <div><strong className="num">{isNum(pct) ? `${fmt(pct, 0)}` : '–'}</strong><span className="small muted">{label}</span></div>
+    </div>
+  );
+}
+
+function Stat({ icon, k, v }) {
+  return (
+    <div className="drive-stat">
+      <span className="drive-stat-icon" aria-hidden="true"><Icon name={icon} size={16} /></span>
+      <div><div className="k">{k}</div><div className="v num">{v}</div></div>
+    </div>
+  );
+}
+
+function EmptyState({ icon, title, text, children }) {
+  return (
+    <div className="card empty-state">
+      <span className="empty-icon" aria-hidden="true"><Icon name={icon} size={26} /></span>
+      <h2>{title}</h2>
+      <p className="muted">{text}</p>
+      {children}
+    </div>
+  );
 }
 
 export default function MyDrive() {
@@ -32,6 +92,9 @@ export default function MyDrive() {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const screen = useRef(null);
+  const tripLength = useRef(null); // the distance left when the car entered the road, for the progress bar
+  const [car, setCar] = useState(null); // the car registered in your name; the simulation names it after you
+  useEffect(() => { api.profile().then((p) => setCar(p.car)).catch(() => {}); }, []);
   const driving = Boolean(myDrive?.active);
   const s = driving ? myDrive.last : null;
 
@@ -51,6 +114,9 @@ export default function MyDrive() {
     navigator.wakeLock.request('screen').then((l) => { lock = l; }).catch(() => {});
     return () => { lock?.release().catch(() => {}); };
   }, [driving]);
+
+  if (!driving) tripLength.current = null;
+  else if (isNum(s?.dist_left_m) && (tripLength.current === null || s.dist_left_m > tripLength.current)) tripLength.current = s.dist_left_m;
 
   async function send(action, kmh) {
     const res = await driveCommand(action, kmh);
@@ -79,96 +145,169 @@ export default function MyDrive() {
     else screen.current?.requestFullscreen?.().catch(() => {});
   }
 
+  let state = 'unavailable';
   let body;
   if (driving) {
+    state = 'driving';
     const waiting = !s || s.status === 'waiting';
     const adv = bigAdvice(s);
+    const done = tripLength.current && isNum(s?.dist_left_m) ? 1 - s.dist_left_m / tripLength.current : 0;
     body = (
-      <>
-        {s?.amb && <div className="drive-alert" role="alert"><Icon name="ambulance" /> {s.amb.text}</div>}
-        {waiting ? (
-          <div className="card" role="status">Your car is entering the road…</div>
-        ) : (
-          <>
-            <div className="card drive-big">
-              <div className="speed num">{fmt(s.speed_kmh, 0)}</div>
-              <div className="muted">km/h · limit {fmt(s.limit_kmh, 0)}</div>
-            </div>
-            <div className={`drive-advice ${adv.cls}`} role="status" aria-live="polite">
-              <span className="headline">{adv.head}</span>
-              {adv.sub && <span className="small">{adv.sub}</span>}
-              {s.tls && <span className="small muted" style={{ display: 'block' }}>{s.tls}{isNum(s.dist) ? ` in ${fmt(s.dist, 0)} m` : ''}</span>}
-            </div>
-          </>
-        )}
-        <div className="drive-pad" role="group" aria-label="Driving controls">
-          {!waiting && s.advice?.advice === 'slow' && isNum(s.advice.speed_kmh) && (
-            <button type="button" className="btn primary wide" onClick={() => atSpeed(s.advice.speed_kmh)}>Use the advised speed</button>
+      <div className="cockpit">
+        <section className="card cockpit-main" aria-label="Speed and advice">
+          {s?.amb && <div className="drive-alert" role="alert"><Icon name="ambulance" /> {s.amb.text}</div>}
+          {waiting ? (
+            <div className="entering" role="status"><span className="spinner" aria-hidden="true" />Your car is entering the road…</div>
+          ) : (
+            <>
+              <Speedometer speed={s.speed_kmh} limit={s.limit_kmh} />
+              <div key={adv.head} className={`drive-advice ${adv.cls}`} role="status" aria-live="polite">
+                <span className="advice-icon" aria-hidden="true"><Icon name={adv.icon} size={22} /></span>
+                <div>
+                  <span className="headline">{adv.head}</span>
+                  {adv.sub && <span className="small">{adv.sub}</span>}
+                  {s.tls && <span className="small muted">Next light {s.tls}{isNum(s.dist) ? ` in ${fmt(s.dist, 0)} m` : ''}</span>}
+                </div>
+              </div>
+            </>
           )}
-          <button type="button" className="btn" onClick={() => atSpeed(Math.max(current, s?.speed_kmh ?? 0) + STEP_KMH)}>Faster</button>
-          <button type="button" className="btn" onClick={() => atSpeed(Math.min(current, s?.speed_kmh ?? current) - STEP_KMH)}>Slower</button>
-          <button type="button" className={`btn${s?.mode === 'go' ? ' primary' : ''}`} onClick={() => send('go')}>Normal</button>
-          <button type="button" className={`btn${s?.mode === 'stop' ? ' danger' : ''}`} onClick={() => send('stop')}>Stop</button>
-        </div>
-        {!waiting && (
-          <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>
-            {fmt(s.dist_left_m / 1000, 2)} km to go · {seconds(s.elapsed_s)} · {s.stops} stops · {fmt(s.co2_g, 0)} g CO₂
-          </p>
-        )}
-        <button type="button" className="btn" onClick={() => endDrive()}>Hand the car back</button>
-      </>
-    );
-  } else if (myDrive) {
-    const r = myDrive.report;
-    body = (
-      <div className="card stack">
-        <div className="notice" role="status">{ENDED_TEXT[myDrive.ended?.reason] ?? 'Your drive ended.'}</div>
-        {r && (
-          <div className="kv">
-            <div><div className="k">Eco score</div><div className="v num">{isNum(r.eco_pct) ? `${fmt(r.eco_pct, 0)} % ${RATING_LABEL[r.eco_rating] ?? ''}` : '–'}</div></div>
-            <div><div className="k">Distance</div><div className="v num">{fmt(r.distance_m / 1000, 2)} km</div></div>
-            <div><div className="k">Time</div><div className="v num">{seconds(r.travel_s)}</div></div>
-            <div><div className="k">Stops</div><div className="v num">{r.stops}</div></div>
-          </div>
-        )}
-        <div className="row">
-          <button type="button" className="btn primary" onClick={clearDrive}>Drive again</button>
-          <Link className="btn" to="/trips">My trips</Link>
+        </section>
+
+        <div className="cockpit-side">
+          <section className="card stack" aria-labelledby="ctl-h">
+            <div className="card-head"><h2 id="ctl-h">Controls</h2>
+              <span className="chip">{s?.mode === 'stop' ? 'Stopping' : s?.mode === 'ease' && isNum(s?.target_kmh) ? `Holding ${fmt(s.target_kmh, 0)} km/h` : 'Normal driving'}</span>
+            </div>
+            <div className="drive-pad" role="group" aria-label="Driving controls">
+              {!waiting && s.advice?.advice === 'slow' && isNum(s.advice.speed_kmh) && (
+                <button type="button" className="btn primary wide" onClick={() => atSpeed(s.advice.speed_kmh)}>Use the advised speed</button>
+              )}
+              <button type="button" className="btn" onClick={() => atSpeed(Math.max(current, s?.speed_kmh ?? 0) + STEP_KMH)}>
+                <Icon name="arrowUp" /> Faster
+              </button>
+              <button type="button" className="btn" onClick={() => atSpeed(Math.min(current, s?.speed_kmh ?? current) - STEP_KMH)}>
+                <Icon name="arrowDown" /> Slower
+              </button>
+              <button type="button" className={`btn${s?.mode === 'go' ? ' primary' : ''}`} onClick={() => send('go')}>Normal</button>
+              <button type="button" className={`btn${s?.mode === 'stop' ? ' danger' : ''}`} onClick={() => send('stop')}>Stop</button>
+            </div>
+          </section>
+
+          <section className="card stack" aria-labelledby="trip-h">
+            <div className="card-head"><h2 id="trip-h">This trip</h2>
+              {!waiting && <span className="small muted num">{fmt(Math.max(0, done) * 100, 0)} % done</span>}
+            </div>
+            <div className="progress" role="progressbar" aria-label="Trip progress" aria-valuemin={0} aria-valuemax={100}
+              aria-valuenow={Math.round(Math.max(0, done) * 100)}>
+              <span style={{ width: `${Math.max(0, Math.min(1, done)) * 100}%` }} />
+            </div>
+            <div className="drive-stats">
+              <Stat icon="pin" k="To go" v={waiting ? '–' : `${fmt(s.dist_left_m / 1000, 2)} km`} />
+              <Stat icon="clock" k="Time" v={waiting ? '–' : seconds(s.elapsed_s)} />
+              <Stat icon="stopHand" k="Stops" v={waiting ? '–' : s.stops} />
+              <Stat icon="leaf" k="CO₂" v={waiting ? '–' : `${fmt(s.co2_g, 0)} g`} />
+            </div>
+            <button type="button" className="btn btn-quiet-danger" onClick={() => endDrive()}>Hand the car back</button>
+          </section>
         </div>
       </div>
     );
-  } else if (!seat || !network) {
-    body = <div className="card muted">Driving is possible while a live run is on.</div>;
-  } else if (!seat.enabled) {
-    body = <div className="card muted">Driving is switched off by the admin.</div>;
-  } else if (seat.busy || !seat.available) {
-    body = <div className="card muted">{seat.busy ? 'Someone else is driving. One person drives at a time; try again soon.' : 'Wait for the next run.'}</div>;
-  } else {
+  } else if (myDrive) {
+    state = 'ended';
+    const r = myDrive.report;
     body = (
-      <div className="card stack">
-        <label className="field">Start
-          <select value={from} onChange={(e) => setFrom(e.target.value)}>
-            {choices.starts.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-          </select>
-        </label>
-        <label className="field">Destination
-          <select value={to} onChange={(e) => setTo(e.target.value)}>
-            {choices.ends.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-          </select>
-        </label>
-        <button type="button" className="btn primary" disabled={busy || !from || !to} onClick={take}>Start driving</button>
-        <p className="small muted" style={{ margin: 0 }}>
-          You drive one car in the live traffic. The roadside units tell you the speed that reaches the next light on green.
-        </p>
+      <section className="card drive-summary" aria-labelledby="sum-h">
+        {r && <ScoreRing pct={r.eco_pct} label={RATING_LABEL[r.eco_rating] ?? 'eco score'} />}
+        <div className="stack">
+          <h2 id="sum-h">Drive finished</h2>
+          <p className="muted" style={{ margin: 0 }} role="status">{ENDED_TEXT[myDrive.ended?.reason] ?? 'Your drive ended.'}</p>
+          {r && (
+            <div className="drive-stats">
+              <Stat icon="route" k="Distance" v={`${fmt(r.distance_m / 1000, 2)} km`} />
+              <Stat icon="clock" k="Time" v={seconds(r.travel_s)} />
+              <Stat icon="stopHand" k="Stops" v={r.stops} />
+              <Stat icon="leaf" k="Eco score" v={isNum(r.eco_pct) ? `${fmt(r.eco_pct, 0)} %` : '–'} />
+            </div>
+          )}
+          <div className="row">
+            <button type="button" className="btn primary" onClick={clearDrive}>Drive again</button>
+            <Link className="btn" to="/trips">My trips</Link>
+          </div>
+        </div>
+      </section>
+    );
+  } else if (!seat || !network) {
+    body = (
+      <EmptyState icon="play" title="No live run at the moment" text="You can drive while a simulation is running. This page updates by itself when one starts.">
+        <Link className="btn" to="/">Open Live traffic</Link>
+      </EmptyState>
+    );
+  } else if (!seat.enabled) {
+    body = <EmptyState icon="shield" title="Driving is switched off" text="An administrator has turned driver mode off. Try again later." />;
+  } else if (seat.busy || !seat.available) {
+    body = (
+      <EmptyState icon="car" title={seat.busy ? 'Someone else is driving' : 'Waiting for the next run'}
+        text={seat.busy ? 'One person drives at a time. The seat frees up when their drive ends.' : 'A car can be taken once the next run is on the road.'} />
+    );
+  } else {
+    state = 'ready';
+    body = (
+      <div className="drive-plan">
+        <section className="card stack" aria-labelledby="plan-h">
+          <div className="card-head"><h2 id="plan-h">Plan your trip</h2><span className="chip good-chip">Car available</span></div>
+          {car && (
+            <div className="my-car" style={{ '--car': car.colour }}>
+              <span className="car-swatch" aria-hidden="true" />
+              <div><div className="small muted">Your car</div><strong>{car.model}</strong> <span className="small muted">· drives as <strong className="mono">{car.vid}</strong></span></div>
+              <Plate car={car} />
+            </div>
+          )}
+          <div className="route-steps">
+            <label className="field route-step"><span className="route-dot start" aria-hidden="true" />Start
+              <select value={from} onChange={(e) => setFrom(e.target.value)}>
+                {choices.starts.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </label>
+            <label className="field route-step"><span className="route-dot end" aria-hidden="true" />Destination
+              <select value={to} onChange={(e) => setTo(e.target.value)}>
+                {choices.ends.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </label>
+          </div>
+          <button type="button" className="btn primary btn-lg" disabled={busy || !from || !to} onClick={take}>
+            {busy ? <span className="spinner light" aria-hidden="true" /> : <Icon name="play" />} Start driving
+          </button>
+        </section>
+        <section className="card stack" aria-labelledby="how-h">
+          <h2 id="how-h">While you drive</h2>
+          <ul className="feature-list">
+            <li><strong>Green-light speed</strong>
+              <p className="muted small">The roadside units tell you the speed that reaches the next light on green.</p></li>
+            <li><strong>Ambulance warnings</strong>
+              <p className="muted small">You are told when an ambulance is coming so you can make way.</p></li>
+            <li><strong>Eco score</strong>
+              <p className="muted small">Every drive is scored on fuel and CO₂ and kept in My trips.</p></li>
+          </ul>
+        </section>
       </div>
     );
   }
 
+  const STATE = { ready: ['Ready', 'good-chip'], driving: ['Driving', 'live-chip'], ended: ['Finished', ''], unavailable: ['Not available', 'muted'] };
   return (
-    <div className="drive-screen" ref={screen}>
-      {document.fullscreenEnabled && (
-        <button type="button" className="btn" style={{ alignSelf: 'flex-end' }} onClick={fullScreen}>Full screen</button>
-      )}
+    <div className={`drive-screen ${state}`} ref={screen}>
+      <div className="drive-head">
+        <div>
+          <h2 className="drive-title">{driving ? 'You are driving' : 'Drive a car in the live traffic'}</h2>
+          <p className="muted small" style={{ margin: 0 }}>{driving && myDrive.vid ? `Car ${myDrive.vid}` : 'One driver at a time · advice comes from the roadside units'}</p>
+        </div>
+        <span className={`chip ${STATE[state][1]}`}>{state === 'driving' && <span className="pulse-dot" aria-hidden="true" />}{STATE[state][0]}</span>
+        {driving && document.fullscreenEnabled && (
+          <button type="button" className="icon-btn" onClick={fullScreen} aria-label="Full screen" title="Full screen">
+            <Icon name="expand" size={16} /><span className="hide-sm">Full screen</span>
+          </button>
+        )}
+      </div>
       {body}
       {msg && <div className="notice error" role="alert">{msg}</div>}
     </div>

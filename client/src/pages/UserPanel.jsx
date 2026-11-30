@@ -154,7 +154,7 @@ export default function UserPanel() {
                 className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{title}</button>
             ))}
           </div>
-          <div className="stack" role="tabpanel" id="side-tabpanel" aria-labelledby={`tab-${tab}`}>
+          <div key={tab} className="stack tab-enter" role="tabpanel" id="side-tabpanel" aria-labelledby={`tab-${tab}`}>
             {tab === 'overview' && (
               <>
                 <EcoOverview eco={latest?.eco} onFollow={selectCar} />

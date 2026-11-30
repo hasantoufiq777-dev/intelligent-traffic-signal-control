@@ -1,3 +1,5 @@
+# ITSC Repository Git Attributes
+
 # Scripts and configuration that run on Linux servers keep LF line endings on every checkout
 *.sh text eol=lf
 deploy/* text eol=lf

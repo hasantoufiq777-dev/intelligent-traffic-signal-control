@@ -10,7 +10,7 @@ export function ConnectionBadge({ connection }) {
   };
   const [cls, text] = map[connection] || map.connecting;
   return (
-    <span className="chip" role="status"><span className={`dot ${cls}`} aria-hidden="true" />{text}</span>
+    <span className="chip" role="status"><span className={`dot ${cls}${cls === 'conn-ok' ? ' pulse' : ''}`} aria-hidden="true" />{text}</span>
   );
 }
 
@@ -31,7 +31,8 @@ export default function NowPlaying({ nowPlaying, latest, viewers, status }) {
   const speed = nowPlaying?.playback?.speed ?? 1;
   return (
     <div className="banner" role="region" aria-label="Now playing">
-      <span className={`chip${failed ? ' bad' : paused ? ' warn' : ''}`} role="status">
+      <span className={`chip${failed ? ' bad' : paused ? ' warn' : running ? ' live-chip' : ''}`} role="status">
+        {running && !paused && !failed && <span className="pulse-dot" aria-hidden="true" />}
         {paused ? 'Paused' : LIFECYCLE[state] ?? (running ? 'Now playing' : 'Idle')}
       </span>
       <span className="label">{entry?.label || describe(entry) || 'No simulation running'}</span>

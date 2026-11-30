@@ -3,7 +3,7 @@
 // so a busy stream never re-renders the page on every message.
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { API_BASE } from '../api.js';
+import { API_BASE, getTabToken } from '../api.js';
 import { useAuth } from './useAuth.js';
 
 const COMMIT_MS = 500;
@@ -47,8 +47,9 @@ export function LiveProvider({ children }) {
 
   useEffect(() => {
     // The session cookie authenticates the socket (sent with the handshake)
+    // (or, for a sign-in in this tab only, the tab's token, read again at every reconnect)
     const socket = io(API_BASE || undefined, { transports: ['websocket', 'polling'], reconnectionDelayMax: 10_000,
-      withCredentials: true });
+      withCredentials: true, auth: (cb) => cb(getTabToken() ? { token: getTabToken() } : {}) });
     socketRef.current = socket;
     const b = buf.current;
     const touch = () => { dirty.current = true; };

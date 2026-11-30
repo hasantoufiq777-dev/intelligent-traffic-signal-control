@@ -62,9 +62,13 @@ export function Login() {
   const auth = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { busy, error, fields, submit } = useSubmit(() => auth.login(email, password));
+  // In a tab that asked for another account, the sign-in is for this tab only
+  const [tabOnly, setTabOnly] = useState(auth.tabLogin);
+  const { busy, error, fields, submit } = useSubmit(() => auth.login(email, password, { tab: tabOnly }));
   return (
-    <AuthShell title="Sign in" lead="Sign in to watch the live traffic simulation and the research results."
+    <AuthShell title={auth.tabLogin ? 'Sign in to this tab' : 'Sign in'}
+      lead={auth.tabLogin ? 'Use another account here. Your other tabs keep the account they are signed in with.'
+        : 'Sign in to watch the live traffic simulation and the research results.'}
       footer={(
         <>
           <Link to="/forgot-password">Forgot your password?</Link>
@@ -72,12 +76,19 @@ export function Login() {
         </>
       )}>
       <form className="stack" onSubmit={submit} noValidate>
-        <Field label="Email" name="email" type="email" autoComplete="username" required autoFocus value={email}
-          onChange={(e) => setEmail(e.target.value)} error={fields.email} />
+        <Field label="Email or username" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+          required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={fields.email} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required value={password}
           onChange={(e) => setPassword(e.target.value)} error={fields.password} />
+        <label className="check-row">
+          <input type="checkbox" checked={tabOnly} onChange={(e) => setTabOnly(e.target.checked)} />
+          <span>Only in this tab <span className="small muted">(other tabs can stay signed in with another account)</span></span>
+        </label>
         {error && <div className="notice error" role="alert">{error}</div>}
         <button type="submit" className="btn primary" disabled={busy || !email || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {auth.tabLogin && (
+          <button type="button" className="btn" onClick={auth.cancelTabLogin}>Cancel: back to the account of the other tabs</button>
+        )}
       </form>
     </AuthShell>
   );

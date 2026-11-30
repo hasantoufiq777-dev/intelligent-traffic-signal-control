@@ -45,7 +45,7 @@ Request bodies are JSON (at most 10 KB) and are validated; unknown keys are reje
 | GET | `/api/health` | public | `{ok, uptime_s, mock, live_running, lifecycle, viewers, max_connections}` |
 | GET | `/api/auth/me` | public | `{user, csrf, expires_at, registration}`; `user` is null when not signed in |
 | GET | `/api/auth/config` | public | `{registration}` |
-| POST | `/api/auth/login` | public | `{email, password}` → sets the cookie, `{user, csrf}`. 401 wrong, 429 locked, 403 disabled |
+| POST | `/api/auth/login` | public | `{email, password}`, where `email` is an email address or a username (`user1`) → sets the cookie, `{user, csrf}`. 401 wrong, 429 locked, 403 disabled |
 | POST | `/api/auth/logout` | session | Ends the session and its live connections |
 | POST | `/api/auth/register` | public | `{email, name, password}`; only when registration is open; the role is always `VIEWER` |
 | POST | `/api/auth/forgot` | public | `{email}`; records a request for the administrators (same answer for unknown emails) |
@@ -61,6 +61,10 @@ Request bodies are JSON (at most 10 KB) and are validated; unknown keys are reje
 | GET | `/api/runs/:id?samples=N` | session | Run, result, events (up to 500), state-sample count, optional samples |
 | GET | `/api/driver` | session | Driver seat and the last 20 drives with their trip reports |
 | GET | `/api/driver/trips` | session | The caller's own drives with trip reports (`eco_pct`); `?all=1` everyone's (ADMIN) |
+| GET | `/api/profile` | session | The caller's `{user, car, driving_now, trips, reports}`; registers the car (and a username) on first use |
+| GET | `/api/drivers` | ADMIN | Every account with its car and driving totals (`trips`, `distance_m`, `eco_pct`, `last_drive_at`, `driving`) |
+| GET | `/api/drivers/:id` | ADMIN | One driver's profile, as `/api/profile`; 404 unknown |
+| POST | `/api/fleet` | ADMIN | `{count: 1-100, password?}`: creates `user1` … `user<count>` (VIEWER) that do not exist yet, each with a car named after it; returns `{accounts}` with the passwords of the new ones only |
 | GET | `/api/reports` | session | Incident reports: administrators and researchers all of them, others their own; `running` |
 | POST | `/api/reports` | session | `{edge, type: closure\|stop, description?}`; at most 3 pending per user |
 | POST | `/api/reports/:id/approve` | ADMIN, RESEARCHER | `{duration_s: 30-900}`: blocks the road in the live run; 409 without a run |

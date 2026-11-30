@@ -38,6 +38,7 @@ from __future__ import annotations
 import logging
 import math
 import random
+import re
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from sim.car_following import LOOKAHEAD_M, follow_advice
@@ -190,6 +191,19 @@ class DriverManager:
                 self._reset()
                 self._notice(t, "error", f"Could not start the drive: {e}", vid="")
 
+    def _vehicle_id(self, name: Any) -> str:
+        """The id of the driven car: the owner's name (user1), numbered when that id is already used in
+        this run (user1-2); without a name drv<n>."""
+        base = re.sub(r"[^A-Za-z0-9_.-]", "", str(name or ""))[:40]
+        if not base:
+            return f"{DRIVER_PREFIX}{self._n}"
+        taken = set(self.api.vehicle.getIDList()) | set(self.api.route.getIDList())
+        vid, k = base, 1
+        while vid in taken or f"{vid}_route" in taken:
+            k += 1
+            vid = f"{base}-{k}"
+        return vid
+
     def _ensure_vtype(self, kind: str = "car") -> str:
         """The SUMO type of the driven vehicle: a copy of the chosen category ("driven" for a car,
         "driven_<category>" otherwise), so it keeps that category's size, class and fuel model.
@@ -224,7 +238,7 @@ class DriverManager:
             self._notice(t, "error", f"No route from {origin} to {dest} for this vehicle", vid="")
             return
         self._n += 1
-        vid = f"{DRIVER_PREFIX}{self._n}"
+        vid = self._vehicle_id(cmd.get("name"))
         rid = f"{vid}_route"
         self.api.route.add(rid, route)
         self.api.vehicle.add(vid, rid, typeID=vtype, depart="now", departLane="best", departSpeed="max")
@@ -236,7 +250,7 @@ class DriverManager:
         delay = cmd.get("step_delay")
         self.step_delay = max(0.0, float(delay)) if isinstance(delay, (int, float)) else None
         self.events.append({"kind": "driver_start", "tls": "",
-                            "detail": f"A viewer is driving {vid} from {origin} to {dest} ({len(route)} roads)"})
+                            "detail": f"{vid} is driving from {origin} to {dest} ({len(route)} roads)"})
         self._notice(t, "waiting", "Your car is entering the road")
 
     def _drive(self, cmd: Dict[str, Any], t: float) -> None:

@@ -1,3 +1,5 @@
+# Docker Build Context Exclusions
+
 .git
 .github
 .vscode
