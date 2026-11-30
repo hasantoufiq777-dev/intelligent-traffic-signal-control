@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
@@ -81,6 +82,7 @@ class MockTraffic:
         self.n = 0
         self.driver: Optional[Dict[str, Any]] = None  # the driven car (one-driver mode)
         self.n_drv = 0
+        self.used_drivers: set = set()  # driven car ids used in this run
         self._t = 0
         self.notices: List[Dict[str, Any]] = []
         self.events: List[Dict[str, Any]] = []
@@ -273,7 +275,13 @@ class MockTraffic:
                 return
             route = [src[0]] + mid + [dst[1]]
             self.n_drv += 1
-            vid = f"drv{self.n_drv}"
+            base = re.sub(r"[^A-Za-z0-9_.-]", "", str(cmd.get("name") or ""))[:40]
+            used = {c["id"] for c in self.cars} | self.used_drivers
+            vid, k = (base or f"drv{self.n_drv}"), 1
+            while base and vid in used:
+                k += 1
+                vid = f"{base}-{k}"
+            self.used_drivers.add(vid)
             car = {"id": vid, "route": route, "seg": 0, "s": 0.0, "speed": V_FREE,
                    "flags": FLAG_DRIVER | FLAG_EQUIPPED, "co2": 0.0, "advice": None, "adv_speed": None,
                    "green_in": None, "drv": True, "mode": "go", "target": None}
@@ -281,7 +289,7 @@ class MockTraffic:
             self.driver = {"car": car, "from": cmd.get("from"), "to": cmd.get("to"), "t0": t, "stops": 0,
                            "moving": True, "adv_s": 0, "adv_ok": 0}
             self.events.append({"kind": "driver_start", "t": t,
-                                "detail": f"A viewer is driving {vid} from {cmd.get('from')} to {cmd.get('to')}"})
+                                "detail": f"{vid} is driving from {cmd.get('from')} to {cmd.get('to')}"})
             self._notice(t, "waiting", "Your car is entering the road")
         elif kind == "drive" and drv is not None and cmd.get("mode") in ("go", "ease", "stop", "follow"):
             drv["car"]["mode"] = cmd["mode"]

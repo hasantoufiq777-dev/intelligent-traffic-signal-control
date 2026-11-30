@@ -6,6 +6,7 @@
 // input, after DRIVER_MAX_MS, when the driver leaves (after a short reconnect grace), when the run
 // ends, or by the admin. Everyone receives the driver messages, so they can watch the car.
 import crypto from 'node:crypto';
+import { ensureCar } from './fleet.js';
 import { DriverCommandSchema, DriverStartSchema } from './protocol.js';
 
 const FINAL = new Set(['finished', 'released', 'error']);
@@ -91,7 +92,9 @@ export class DriverSeat {
     const edges = new Set((live.network?.edges ?? []).map((e) => e.id));
     if (edges.size && (!edges.has(from) || !edges.has(to))) return fail('Unknown road');
 
-    const cmd = { cmd: 'drive_start', from, to, ...(kind ? { kind } : {}) };
+    // The car registered to this account: the simulation names the driven vehicle after it
+    const car = socket.data?.user ? ensureCar(this.db, socket.data.user) : null;
+    const cmd = { cmd: 'drive_start', from, to, ...(kind ? { kind } : {}), ...(car ? { name: car.vid } : {}) };
     if (!this.cfg.USE_MOCK) cmd.step_delay = this.cfg.DRIVER_STEP_DELAY;
     if (!live.proc.send(cmd)) return fail('The simulation is not accepting commands');
 

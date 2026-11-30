@@ -52,7 +52,7 @@ describe('sessions and sign-in', () => {
     expect(s.setCookie).toMatch(/SameSite=Lax/i);
     expect(s.setCookie).not.toMatch(/Secure/i); // development; COOKIE_SECURE is on in production
     const me = (await s.get('/api/auth/me').expect(200)).body;
-    expect(me.user).toEqual({ id: u.id, email: u.email, name: expect.any(String), role: 'VIEWER' });
+    expect(me.user).toEqual({ id: u.id, email: u.email, username: null, name: expect.any(String), role: 'VIEWER' });
     expect(JSON.stringify(me)).not.toMatch(/password|hash/i);
     // Only the hash of the session token is stored
     const token = readCookie(s.cookie, COOKIE_NAME);
@@ -81,7 +81,7 @@ describe('sessions and sign-in', () => {
     const wrong = await request(gw.app).post('/api/auth/login').send({ email: u.email, password: 'not-the-password' }).expect(401);
     const unknown = await request(gw.app).post('/api/auth/login').send({ email: 'nobody@test.local', password: 'x' }).expect(401);
     expect(wrong.body).toEqual(unknown.body);
-    await request(gw.app).post('/api/auth/login').send({ email: 'not-an-email', password: 'x' }).expect(400);
+    await request(gw.app).post('/api/auth/login').send({ email: 'not an email!', password: 'x' }).expect(400);
     await request(gw.app).post('/api/auth/login').send({ email: u.email, password: PASSWORD, role: 'ADMIN' }).expect(400);
     await request(gw.app).post('/api/auth/login').set('content-type', 'application/json').send('{bad json').expect(400);
     // SQL injection attempts are plain strings to the parameterised queries
@@ -229,7 +229,7 @@ describe('roles', () => {
     expect(denied.length).toBeGreaterThan(5);
     const sys = (await admin.get('/api/system').expect(200)).body;
     expect(sys.database).toMatchObject({ ok: true });
-    expect(sys.database.migrations.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(sys.database.migrations.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(sys.simulation.lifecycle).toBe('STOPPED');
     expect(sys.max_connections).toBe(1000);
   });
@@ -619,7 +619,7 @@ describe('database', () => {
 
     const db = openDatabase(file);
     try {
-      expect(db.raw.prepare('SELECT version FROM schema_migrations ORDER BY version').all().map((r) => r.version)).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(db.raw.prepare('SELECT version FROM schema_migrations ORDER BY version').all().map((r) => r.version)).toEqual([1, 2, 3, 4, 5, 6, 7]);
       expect(db.getRun('keep-me').run.scenario).toBe('normal'); // existing data kept
       const plan = db.raw.prepare('EXPLAIN QUERY PLAN DELETE FROM state_samples WHERE created_at < ?').all('2026').map((r) => r.detail).join();
       expect(plan).toContain('idx_samples_created'); // retention uses the index, not a full scan

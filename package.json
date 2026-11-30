@@ -2,7 +2,7 @@
   "name": "vanet-traffic-system",
   "version": "1.0.0",
   "private": true,
-  "description": "VANET-based intelligent traffic signal control: SUMO + Python simulation, Node gateway, React dashboard",
+  "description": "Intelligent Traffic Signal Control platform",
   "type": "module",
   "scripts": {
     "setup": "node scripts/setup.mjs",

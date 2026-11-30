@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
+import { USERNAME_RE } from './fleet.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export const ROLES = ['ADMIN', 'RESEARCHER', 'VIEWER'];
@@ -42,7 +43,12 @@ const Email = z.string().trim().toLowerCase().max(254).email('Enter a valid emai
 const Name = z.string().trim().min(1, 'Name is required').max(80);
 const Role = z.enum(ROLES);
 
-const LoginSchema = z.object({ email: Email, password: z.string().min(1).max(200) }).strict();
+// "email" holds an email address or a username (user1); both identify one account
+const Login = z.string().trim().toLowerCase().max(254)
+  .refine((v) => Email.safeParse(v).success || USERNAME_RE.test(v), 'Enter your email address or username');
+// tab: the session belongs to one browser tab (token in the answer, no cookie), so another account
+// can stay signed in with the cookie in the other tabs
+const LoginSchema = z.object({ email: Login, password: z.string().min(1).max(200), tab: z.boolean().optional() }).strict();
 const RegisterSchema = z.object({ email: Email, name: Name, password: Password }).strict();
 const CreateUserSchema = z.object({ email: Email, name: Name, password: Password, role: Role.default('VIEWER') }).strict();
 const UpdateUserSchema = z.object({ name: Name.optional(), role: Role.optional(), status: z.enum(['active', 'disabled']).optional() })
@@ -54,7 +60,7 @@ const ResetSchema = z.object({ token: z.string().min(20).max(200), password: Pas
 const SettingsSchema = z.object({ allow_registration: z.boolean() }).strict();
 
 const issues = (err) => err.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-const publicUser = (u) => (u ? { id: u.id, email: u.email, name: u.name, role: u.role } : null);
+const publicUser = (u) => (u ? { id: u.id, email: u.email, username: u.username ?? null, name: u.name, role: u.role } : null);
 
 export function createAuth({ cfg, db, log, io }) {
   const ttlMs = cfg.SESSION_TTL_HOURS * 3_600_000;
@@ -72,8 +78,9 @@ export function createAuth({ cfg, db, log, io }) {
   };
 
   // ------------------------------------------------------------------ sessions
-  function lookupSession(cookieHeader) {
-    const token = readCookie(cookieHeader, COOKIE_NAME);
+  /** The session of a tab token (Authorization: Bearer …) if one is sent, otherwise of the cookie. */
+  function lookupSession(cookieHeader, tabToken = null) {
+    const token = tabToken || readCookie(cookieHeader, COOKIE_NAME);
     if (!token) return null;
     const row = db.getSession(sha256(token));
     if (!row) return null;
@@ -85,7 +92,7 @@ export function createAuth({ cfg, db, log, io }) {
     return row;
   }
 
-  function startSession(req, res, user) {
+  function startSession(req, res, user, { tab = false } = {}) {
     const token = randomToken();
     const csrf = randomToken(24);
     db.createSession({ token_hash: sha256(token), user_id: user.id, csrf, expires_at: iso(Date.now() + ttlMs),
@@ -93,8 +100,9 @@ export function createAuth({ cfg, db, log, io }) {
     // Bound the number of sessions per account: the oldest ones are ended
     const ids = db.userSessionIds(user.id);
     for (const id of ids.slice(0, Math.max(0, ids.length - cfg.SESSIONS_PER_USER))) endSession(id);
+    if (tab) return { csrf, token }; // kept by that tab only; the browser's cookie session is left alone
     res.cookie(COOKIE_NAME, token, { httpOnly: true, sameSite: 'lax', secure: cfg.COOKIE_SECURE, path: '/', maxAge: ttlMs });
-    return csrf;
+    return { csrf };
   }
 
   /** Delete a session and disconnect its live sockets. */
@@ -111,12 +119,15 @@ export function createAuth({ cfg, db, log, io }) {
   const clearCookie = (res) => res.clearCookie(COOKIE_NAME, { httpOnly: true, sameSite: 'lax', secure: cfg.COOKIE_SECURE, path: '/' });
 
   // ------------------------------------------------------------------ middleware
-  /** Attach req.user / req.session when the request carries a valid session cookie. */
+  const bearer = (header) => /^Bearer ([A-Za-z0-9_-]{20,200})$/.exec(String(header ?? ''))?.[1] ?? null;
+
+  /** Attach req.user / req.session when the request carries a valid tab token or session cookie. */
   function authenticate(req, _res, next) {
-    const row = lookupSession(req.headers.cookie);
+    const tabToken = bearer(req.get('authorization'));
+    const row = lookupSession(req.headers.cookie, tabToken);
     if (row) {
-      req.user = { id: row.id, email: row.email, name: row.name, role: row.role };
-      req.session = { id: row.session_id, csrf: row.csrf, expires_at: row.expires_at };
+      req.user = { id: row.id, email: row.email, username: row.username ?? null, name: row.name, role: row.role };
+      req.session = { id: row.session_id, csrf: row.csrf, expires_at: row.expires_at, tab: Boolean(tabToken) };
     }
     next();
   }
@@ -181,7 +192,8 @@ export function createAuth({ cfg, db, log, io }) {
       err.data = { code: 'bad_origin', message: 'Live connections are accepted only from this site' };
       return next(err);
     }
-    const row = lookupSession(socket.handshake.headers.cookie);
+    const tabToken = typeof socket.handshake.auth?.token === 'string' ? bearer(`Bearer ${socket.handshake.auth.token}`) : null;
+    const row = lookupSession(socket.handshake.headers.cookie, tabToken);
     if (!row) {
       const err = new Error('unauthenticated');
       err.data = { code: 'unauthenticated', message: 'Sign in to watch the live simulation' };
@@ -285,8 +297,8 @@ export function createAuth({ cfg, db, log, io }) {
 
     app.post('/api/auth/login', authLimiter, body(LoginSchema), async (req, res) => {
       const { email, password } = req.valid;
-      const user = db.getUserByEmail(email);
-      const generic = () => res.status(401).json({ error: 'Invalid email or password', code: 'bad_credentials' });
+      const user = email.includes('@') ? db.getUserByEmail(email) : db.getUserByUsername(email);
+      const generic = () => res.status(401).json({ error: 'Invalid username, email or password', code: 'bad_credentials' });
       if (!user) {
         await verifyPassword(password, await dummyHash);
         audit(req, 'login_fail', { target: email, detail: 'unknown email' });
@@ -312,17 +324,18 @@ export function createAuth({ cfg, db, log, io }) {
       db.recordLoginSuccess(user.id);
       // A hash from an older scheme (bcrypt) is replaced now that the password is known to be right
       if (check.rehash) db.updateUser(user.id, { password_hash: await hashPassword(password) });
-      const csrf = startSession(req, res, user);
-      audit(req, 'login', { user, target: email });
-      return res.json({ user: publicUser(user), csrf });
+      const { csrf, token } = startSession(req, res, user, { tab: req.valid.tab === true });
+      audit(req, 'login', { user, target: email, detail: token ? 'this tab only' : undefined });
+      return res.json({ user: publicUser(user), csrf, ...(token ? { tab_token: token } : {}) });
     });
 
     app.post('/api/auth/logout', (req, res) => {
+      const tab = Boolean(req.session?.tab);
       if (req.session) {
-        audit(req, 'logout');
+        audit(req, 'logout', { detail: tab ? 'this tab only' : undefined });
         endSession(req.session.id);
       }
-      clearCookie(res);
+      if (!tab) clearCookie(res); // signing out one tab leaves the other tabs' account signed in
       res.json({ ok: true });
     });
 
@@ -333,7 +346,7 @@ export function createAuth({ cfg, db, log, io }) {
       const id = insertUser({ email, name, password_hash: await hashPassword(password), role: 'VIEWER' });
       if (id === null) return res.status(409).json({ error: 'An account with this email already exists', code: 'exists' });
       const user = db.getUserById(id);
-      const csrf = startSession(req, res, user);
+      const { csrf } = startSession(req, res, user);
       audit(req, 'register', { user, target: email });
       return res.status(201).json({ user: publicUser(user), csrf });
     });
@@ -397,7 +410,7 @@ export function createAuth({ cfg, db, log, io }) {
 
     const publicRow = (id) => {
       const u = db.getUserById(id);
-      return u ? { id: u.id, email: u.email, name: u.name, role: u.role, status: u.status, created_at: u.created_at,
+      return u ? { id: u.id, email: u.email, username: u.username ?? null, name: u.name, role: u.role, status: u.status, created_at: u.created_at,
         updated_at: u.updated_at, last_login_at: u.last_login_at, locked_until: u.locked_until } : null;
     };
     /** The platform must always keep one active administrator. */

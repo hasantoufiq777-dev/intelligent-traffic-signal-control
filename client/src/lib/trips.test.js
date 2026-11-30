@@ -1,6 +1,6 @@
 // Unit tests for the My trips summaries.
 import { describe, expect, it } from 'vitest';
-import { ecoTrend, summariseTrips } from './trips.js';
+import { drivingHabits, ecoTrend, ratingOf, summariseTrips } from './trips.js';
 
 const trips = [
   { id: 2, started_at: '2026-11-29T10:05:00Z', report: { distance_m: 1500, travel_s: 120, stops: 1, fuel_ml: 100, co2_g: 230, eco_pct: 90 } },
@@ -26,5 +26,25 @@ describe('ecoTrend', () => {
   it('lists scored trips oldest first, the latest n', () => {
     expect(ecoTrend(trips).map((t) => t.eco_pct)).toEqual([60, 90]);
     expect(ecoTrend(trips, 1).map((t) => t.id)).toEqual([2]);
+  });
+});
+
+describe('drivingHabits', () => {
+  it('weights the habits by distance', () => {
+    const h = drivingHabits(trips);
+    expect(h.avg_speed_kmh).toBeCloseTo(40); // 2 km in 180 s
+    expect(h.stops_per_km).toBeCloseTo(1.5);
+    expect(h.fuel_l_per_100km).toBeCloseTo(7.5);
+    expect(h.co2_g_per_km).toBeCloseTo(170);
+  });
+
+  it('gives nothing without distance', () => {
+    expect(drivingHabits([])).toEqual({ avg_speed_kmh: null, stops_per_km: null, fuel_l_per_100km: null, co2_g_per_km: null });
+  });
+});
+
+describe('ratingOf', () => {
+  it('uses the simulation bands', () => {
+    expect([85, 70, 55, 54.9, null].map(ratingOf)).toEqual(['eco', 'good', 'fair', 'wasteful', null]);
   });
 });

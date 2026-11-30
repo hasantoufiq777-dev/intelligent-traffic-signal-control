@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import AppShell, { ThemeButton } from './components/AppShell.jsx';
+import AppShell, { PageSkeleton, ThemeButton } from './components/AppShell.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { LiveProvider } from './hooks/useLiveSocket.js';
 import { ForgotPassword, Login, Register, ResetPassword } from './pages/AuthPages.jsx';
@@ -15,6 +15,9 @@ const Account = lazy(() => import('./pages/Account.jsx'));
 const MyDrive = lazy(() => import('./pages/MyDrive.jsx'));
 const MyTrips = lazy(() => import('./pages/MyTrips.jsx'));
 const ReportIncident = lazy(() => import('./pages/ReportIncident.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Drivers = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.Drivers })));
+const DriverDetail = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.DriverDetail })));
 const Docs = lazy(() => import('./pages/Docs.jsx'));
 const Demo = lazy(() => import('./pages/Demo.jsx'));
 const modulePage = (name) => lazy(() => import('./pages/Modules.jsx').then((m) => ({ default: m[name] })));
@@ -41,7 +44,7 @@ function SignedIn() {
   return (
     <LiveProvider>
       <AppShell>
-        <Suspense fallback={<div className="notice" role="status">Loading…</div>}>
+        <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<UserPanel />} />
             <Route path="/live" element={<LiveOverview />} />
@@ -65,6 +68,9 @@ function SignedIn() {
             <Route path="/drive" element={<MyDrive />} />
             <Route path="/trips" element={<MyTrips />} />
             <Route path="/report" element={<ReportIncident />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/drivers" element={<Restricted allow={isAdmin}><Drivers /></Restricted>} />
+            <Route path="/drivers/:id" element={<Restricted allow={isAdmin}><DriverDetail /></Restricted>} />
             {['/login', '/register', '/forgot-password', '/reset-password'].map((p) => (
               <Route key={p} path={p} element={<Navigate to="/" replace />} />
             ))}

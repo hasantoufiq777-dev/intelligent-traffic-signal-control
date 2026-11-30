@@ -8,10 +8,21 @@ updates every second.
 
 ## My space (every signed-in user)
 
+Every account has a car registered in its name. The car's id in the simulation is the account's username, so `user1`
+drives the car `user1` (it appears with that id on the map, in SUMO-GUI and in the trip list). A second drive by the
+same user in one run is `user1-2`. Accounts made before usernames existed get one from their email the first time.
+Users sign in with their username or their email.
+
+### My profile
+The account, the registered car (model, plate, its id in the simulation) and how the user drives: trips, distance,
+time, average and best eco score, stops per km, CO2 per km, fuel per 100 km, the eco score of each drive and every drive.
+
 ### My drive
-A large driving screen for phones: speed, the roadside unit's advice ("Drive at 42 km/h", "Prepare to stop"), ambulance
-warnings and five buttons (Faster, Slower, Normal, Stop, use the advised speed). It uses the same one-driver seat as the
-Drive panel on the map. "Full screen" hides the browser; the screen stays on while driving where the browser allows it.
+Plan a trip (start and destination) with the registered car, then drive it: a speedometer with the speed limit, the
+roadside unit's advice ("Drive at 42 km/h", "Prepare to stop"), ambulance warnings, the controls (Faster, Slower,
+Normal, Stop, use the advised speed) and the trip's progress, distance, time, stops and CO2. At the end the eco score
+and a summary. It uses the same one-driver seat as the Drive panel on the map. "Full screen" (while driving) hides
+the browser; the screen stays on while driving where the browser allows it.
 Speed advice needs predictable light timing: use the `fixed` controller, or `level_vanet` with eco cars and eco commit.
 
 ### My trips
@@ -23,6 +34,12 @@ A user reports a blocked road (accident) or a broken-down vehicle on a road of t
 reports wait at a time. An administrator or researcher approves it (1 to 10 minutes) or rejects it with a reason.
 An approved report places a real blockage in SUMO and tells the traffic management centre at once, so signals and
 route guidance react. "Road is clear" removes it early; reports also end with their run.
+
+### Drivers (administrators)
+Every account with its car, number of drives, distance, average eco score and last drive; search by name, username
+or plate. "Create driver accounts" makes `user1` … `userN` (up to 100 at a time), each with its own car, with one
+password for all new accounts or a random one each; new passwords are shown once. Existing accounts are kept.
+Opening a driver shows their profile, the same as My profile.
 
 ## Monitor
 

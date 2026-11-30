@@ -1,3 +1,5 @@
+# ITSC Multi-Service Docker Container
+
 # VANET traffic signal system in one container: React dashboard + Node gateway + Python/SUMO simulation.
 #
 #   docker compose up --build        (see docker-compose.yml and docs/deployment/DEPLOYMENT.md, section 13)

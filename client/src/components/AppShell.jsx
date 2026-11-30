@@ -53,7 +53,7 @@ export function ThemeButton() {
 }
 
 function UserMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, tabSession, signInAnotherAccount } = useAuth();
   const { canInstall, install } = useInstallPrompt(); // "Install app" where the browser offers it
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -73,15 +73,18 @@ function UserMenu() {
       <button type="button" className="btn user-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
         <span className="vh-sm">{user.name} <span className="small muted">· {ROLE_LABEL[user.role]}</span></span>
+        {tabSession && <span className="chip tab-chip" title="Signed in for this tab only">This tab</span>}
       </button>
       {open && (
         <div className="menu-list" role="menu">
-          <div className="small muted menu-info">{user.name}<br />{user.email}<br />{ROLE_LABEL[user.role]}</div>
+          <div className="small muted menu-info">{user.name}{user.username ? ` (@${user.username})` : ''}<br />{user.email}<br />{ROLE_LABEL[user.role]}</div>
+          <Link role="menuitem" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
           <Link role="menuitem" to="/account" onClick={() => setOpen(false)}>Account</Link>
           {canInstall && (
             <button type="button" role="menuitem" onClick={() => { setOpen(false); install(); }}>Install app</button>
           )}
-          <button type="button" role="menuitem" onClick={logout}>Sign out</button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); signInAnotherAccount(); }}>Use another account in this tab</button>
+          <button type="button" role="menuitem" onClick={logout}>{tabSession ? 'Sign out of this tab' : 'Sign out'}</button>
         </div>
       )}
     </div>
@@ -93,6 +96,7 @@ export function navGroups({ isAdmin, canControl }) {
   return [
     // What every signed-in user does themselves, next to watching
     { title: 'My space', items: [
+      { to: '/profile', icon: 'user', label: 'My profile' },
       { to: '/drive', icon: 'route', label: 'My drive' },
       { to: '/trips', icon: 'list', label: 'My trips' },
       { to: '/report', icon: 'flag', label: canControl ? 'Reports' : 'Report' },
@@ -119,8 +123,22 @@ export function navGroups({ isAdmin, canControl }) {
       { to: '/docs', icon: 'book', label: 'Documentation' },
     ] },
     canControl && { title: 'Control', items: [{ to: '/admin', icon: 'play', label: 'Run control' }] },
-    isAdmin && { title: 'System', items: [{ to: '/administration', icon: 'shield', label: 'Administration' }] },
+    isAdmin && { title: 'System', items: [
+      { to: '/drivers', icon: 'car', label: 'Drivers' },
+      { to: '/administration', icon: 'shield', label: 'Administration' },
+    ] },
   ].filter(Boolean);
+}
+
+/** Placeholder shapes shown while a page's code loads. */
+export function PageSkeleton() {
+  return (
+    <div className="skeleton-page" role="status" aria-label="Loading">
+      <div className="skeleton" style={{ height: 46 }} />
+      <div className="skeleton-row">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 86 }} />)}</div>
+      <div className="skeleton" style={{ height: 320 }} />
+    </div>
+  );
 }
 
 export default function AppShell({ children }) {
@@ -142,6 +160,8 @@ export default function AppShell({ children }) {
   const items = groups.flatMap((g) => g.items);
   const current = items.find((i) => location.pathname === i.to || (!i.end && location.pathname.startsWith(`${i.to}/`)))
     || (location.pathname === '/account' ? { label: 'Account' } : null);
+  // The section the page belongs to, shown before its title ("Monitor / Live traffic")
+  const section = groups.find((g) => g.items.includes(current))?.title ?? null;
 
   useEffect(() => { setDrawer(false); }, [location.pathname]); // navigating closes the mobile drawer
 
@@ -232,7 +252,10 @@ export default function AppShell({ children }) {
             aria-expanded={drawer}>
             <Icon name="menu" />
           </button>
-          <h1 className="page-title">{current?.label ?? 'VANET Traffic'}</h1>
+          <nav className="crumbs" aria-label="You are here">
+            {section && <><span className="crumb-section">{section}</span><Icon name="chevron" size={14} className="crumb-sep" /></>}
+            <h1 className="page-title">{current?.label ?? 'VANET Traffic'}</h1>
+          </nav>
           <div className="topbar-right">
             <span className="only-desktop sumo-gui"><SumoGuiButton /></span>
             <ConnectionBadge connection={connection} />
@@ -246,7 +269,8 @@ export default function AppShell({ children }) {
         {connection === 'capacity' && (
           <div className="notice error page-notice" role="alert">{connectionNote}</div>
         )}
-        <main id="main" tabIndex={-1}>{children}</main>
+        {/* keyed by the page, so each page fades in when it opens */}
+        <main id="main" tabIndex={-1}><div key={location.pathname} className="page-enter">{children}</div></main>
       </div>
     </div>
   );

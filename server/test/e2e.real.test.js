@@ -87,7 +87,7 @@ describe.skipIf(!enabled)('end-to-end with the real SUMO simulation', () => {
       expect(final.report).toMatchObject({ finished: true, from: 'bottom0J0', to: 'J3top1' });
       expect(final.report.compare).not.toBeNull();
       const trip = (await S.get('/api/driver')).body.trips[0];
-      expect(trip).toMatchObject({ status: 'finished', reason: 'finished', vid: 'drv1' });
+      expect(trip).toMatchObject({ status: 'finished', reason: 'finished', vid: (await S.get('/api/profile')).body.car.vid });
       expect(trip.report.distance_m).toBeGreaterThan(400);
     } finally {
       socket.close();

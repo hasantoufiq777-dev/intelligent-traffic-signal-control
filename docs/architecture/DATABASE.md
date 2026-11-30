@@ -71,6 +71,11 @@ hashes.
 
 **`settings`**: key/value (`allow_registration`), with `updated_at`.
 
+**`cars`** (migration 7): one registered car per account. `user_id` (unique, FK, cascade delete), `vid` (unique,
+case-insensitive: the car's id in the simulation, the owner's `users.username`), `plate` (unique, `VT-0001`),
+`model`, `colour`, `created_at`. `users.username` (unique, case-insensitive, may be NULL until the car is first
+needed) is added by the same migration; users sign in with it or with their email.
+
 **`schema_migrations`**: `version` PK, `name`, `applied_at`.
 
 ## 2. Relationships
@@ -83,12 +88,14 @@ erDiagram
   runs ||--o{ driver_trips : ""
   users ||--o{ sessions : ""
   users ||--o{ password_resets : ""
+  users ||--o| cars : "registered car"
+  users |o..o{ driver_trips : "user_id (no FK)"
   users |o..o{ runs : "started_by (no FK)"
   users |o..o{ audit_logs : "user_id (no FK)"
 ```
 
-Deleting a run removes its result, events, samples and trips. Deleting a user removes their sessions
-and reset links; their runs and audit entries stay.
+Deleting a run removes its result, events, samples and trips. Deleting a user removes their sessions,
+reset links and car; their runs, trips and audit entries stay.
 
 ## 3. Migrations
 
@@ -99,6 +106,8 @@ and reset links; their runs and audit entries stay.
 | 3 | users, sessions, password resets, audit log, settings, `runs.started_by` | accounts and security |
 | 4 | index `state_samples.created_at` | retention without a full scan (Phase 9: 1.1–3.9 s → 0.1 ms) |
 | 5 | `runs.demand` | the traffic demand factor of a run (Phase 10) |
+| 6 | `driver_trips.user_id`, `incident_reports` | trips per user, incident reports from users |
+| 7 | `users.username`, `cars`, index `driver_trips(user_id)` | a registered car per account, sign-in by username, driver profiles |
 
 `migrate()` runs at every start. Each pending migration runs in its own transaction and is recorded
 in `schema_migrations`, so it runs once. Migrations only add things, so an older gateway version can
