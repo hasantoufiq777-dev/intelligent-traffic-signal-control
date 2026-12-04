@@ -41,6 +41,8 @@ export class LiveChannel {
     this.closing = false;
 
     this.proc = null;
+    this.repeatForDrivers = false;
+    this.continuing = false;
     this.current = null; // { run_id, entry, source, started_at, status, started_by }
     // Simulation lifecycle shown to every client: STOPPED -> STARTING -> RUNNING -> STOPPING -> STOPPED,
     // FAILED after an error, RECOVERING while the playlist waits to retry.
@@ -166,7 +168,9 @@ export class LiveChannel {
       lifecycle: this.lifecycle,
       failures: this.failures,
       current: this.current,
-      next: loop && this.playlist.length ? this.playlist[this.nextIndex % this.playlist.length] : null,
+      next: loop && this.playlist.length ? this.playlist[this.nextIndex % this.playlist.length]
+        : this.continuing ? this.current?.entry : null,
+      continuing: this.continuing,
       loop,
       viewers: this.viewers(),
       mock: this.cfg.USE_MOCK,
@@ -258,6 +262,8 @@ export class LiveChannel {
       this.failures = 0;
     }
     this.driver.onRunEnded(); // a drive belongs to one run
+    this.repeatForDrivers = false;
+    this.continuing = false;
     this._endReports(); // approved incident reports belong to the run they were put in
     this.playback = { paused: false, speed: 1 }; // every run starts playing at normal speed
     this._setLifecycle('STARTING');
@@ -366,11 +372,12 @@ export class LiveChannel {
 
   /** Admin stop: stop the run and pause the playlist until the next admin start. */
   async stop() {
+    const had = Boolean(this.proc) || this.continuing;
     this.paused = true;
+    this.continuing = false;
     clearTimeout(this._loopTimer);
     this._loopTimer = null;
-    const had = Boolean(this.proc);
-    if (had) await this._stopProcess();
+    if (this.proc) await this._stopProcess();
     this.io.to(ROOM).emit('now_playing', this.nowPlaying());
     return had;
   }
@@ -654,6 +661,11 @@ export class LiveChannel {
       this.log.error(`${this.failures} runs failed in a row: the playlist is paused until an administrator starts a run`);
       this.systemEvent('sim_halted', `${this.failures} runs failed in a row: the playlist is paused until a run is started from Run control`);
     }
+    // Driving uses a finite scenario too. After natural completion, make one fresh run available
+    // for the next trip even when the playlist is off. A run with no drive can still end normally.
+    const repeatDrive = !loops && status === 'finished' && this.lastStatus?.status !== 'stopped'
+      && Boolean(run) && this.repeatForDrivers && !this.closing && !this.paused && !proc.manualStop;
+    this.continuing = repeatDrive;
     if (status === 'error') this._setLifecycle(loops ? 'RECOVERING' : 'FAILED');
     else this._setLifecycle('STOPPED');
     this.io.to(ROOM).emit('now_playing', this.nowPlaying());
@@ -661,6 +673,17 @@ export class LiveChannel {
     if (loops) {
       const delay = status === 'error' ? this.cfg.CRASH_RETRY_MS : 1500;
       this._loopTimer = setTimeout(() => this._startNextFromPlaylist(), delay);
+    } else if (repeatDrive) {
+      this._loopTimer = setTimeout(async () => {
+        if (this.closing || this.paused || this.proc || this.current !== run) return;
+        try {
+          await this.exclusive(() => this.start(run.entry, run.source, run.started_by));
+        } catch (err) {
+          this.continuing = false;
+          this.log.error('Could not continue driving traffic:', err.message);
+          this.io.to(ROOM).emit('now_playing', this.nowPlaying());
+        }
+      }, 1500);
     }
   }
 

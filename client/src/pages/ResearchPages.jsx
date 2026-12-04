@@ -13,6 +13,7 @@ import { fmt, fmtP, isNum } from '../lib/format.js';
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : '–');
 
+/** Load research data for the active inputs and keep request errors visible. */
 function useFetch(load, deps = []) {
   const [state, setState] = useState({ data: null, error: null });
   useEffect(() => {
@@ -31,6 +32,7 @@ const TARGET_TEXT = {
   aco: { title: 'ACO navigation parameters', what: 'Minimises the navigating cars’ travel time + uneven road load + a penalty for long route searches.' },
 };
 
+/** Display the recorded tuning history and held-out evaluation for one optimization target. */
 function GaTarget({ target, data }) {
   const { history: h, evaluation: ev } = data;
   const gens = h?.generations || [];
@@ -114,6 +116,7 @@ function GaTarget({ target, data }) {
   );
 }
 
+/** Switch between the available signal and navigation tuning reports. */
 export function GaPage() {
   const { data, error } = useFetch(() => api.ga());
   const [target, setTarget] = usePersistentState('ga-target', 'signals');
@@ -185,6 +188,7 @@ function DispatchedTrips({ runs }) {
 const HIGHER_BETTER = new Set(['throughput_veh_per_hr', 'pdr']);
 const describeRun = (r) => `${scenarioName(r.scenario)} · ${controllerName(r.controller)}${r.nav && r.nav !== 'none' ? ` · ${nameOf('nav', r.nav)}` : ''} · seed ${r.seed}`;
 
+/** Browse saved simulations and compare the actual metrics from selected runs. */
 export function Runs() {
   const [offset, setOffset] = usePersistentState('runs-offset', 0);
   const { data, error } = useFetch(() => api.runs(PAGE, offset), [offset]);
@@ -296,6 +300,7 @@ const SEVERITY = { incident_start: 'bad', alert_lost: 'bad', zone_activated: 'wa
   zone_ev_priority: 'warn', ambulance_dispatched: 'warn', ambulance_rejected: 'bad', ambulance_arrived: 'good', incident_end: 'good', zone_deactivated: 'good', preempt_end: 'good',
   sim_failed: 'bad', sim_halted: 'bad', capacity_reached: 'warn', sim_stopped: 'warn', sim_finished: 'good' };
 
+/** Filter and inspect events received from the shared live simulation. */
 export function EventsPage() {
   const live = useLive();
   const [group, setGroup] = usePersistentState('events-group', 'all');

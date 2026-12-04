@@ -26,6 +26,7 @@ const FROM = { N: 'North', S: 'South', E: 'East', W: 'West' };
 const junctionIds = (tls) => ORDER.filter((id) => tls[id]).concat(Object.keys(tls).filter((id) => !ORDER.includes(id)));
 const noop = () => {};
 
+/** Give traffic modules a shared live-run banner and waiting-for-data state. */
 function Shell({ lead, children }) {
   const live = useLive();
   return (
@@ -42,6 +43,7 @@ function Tile({ k, v, sub }) {
   return <div className="tile"><div className="k">{k}</div><div className="v num">{v}</div>{sub && <div className="sub">{sub}</div>}</div>;
 }
 
+/** Show recent events matching the module's event types in reverse chronological order. */
 function EventTable({ events, kinds, title, empty }) {
   const list = events.filter((e) => kinds.includes(e.kind)).slice(-40).reverse();
   return (
@@ -169,6 +171,7 @@ function SignalComparison() {
   );
 }
 
+/** Display live junction queues, signal decisions and recorded controller comparisons. */
 export function Signals() {
   const live = useLive();
   const tls = live.latest?.tls || {};
@@ -205,6 +208,7 @@ export function Signals() {
 }
 
 // ---------------------------------------------------------------- VANET
+/** Show the reported radio delivery, delay and roadside queue estimates. */
 export function Vanet() {
   const live = useLive();
   const comm = live.latest?.comm;
@@ -271,6 +275,7 @@ export function Vanet() {
 }
 
 // ---------------------------------------------------------------- emergency vehicles
+/** Follow emergency vehicles and the preemption decisions reported by the simulation. */
 export function Emergency() {
   const live = useLive();
   const latest = live.latest;
@@ -351,6 +356,7 @@ function RouteDecision({ d }) {
   );
 }
 
+/** Present navigation measurements, route decisions and related incidents. */
 export function Navigation() {
   const live = useLive();
   const nav = live.latest?.nav;
@@ -380,6 +386,7 @@ export function Navigation() {
 }
 
 // ---------------------------------------------------------------- incidents
+/** Compare detected and actual incidents and show their event timeline. */
 export function Incidents() {
   const live = useLive();
   const inc = live.latest?.incidents;
@@ -419,6 +426,7 @@ const ZONE_RULES = [
   ['Restoration', 'when the crash is cleared the zone signals switch off and both carriageways open'],
 ];
 
+/** Keep shared-lane rules visible alongside any active zone state and evaluated results. */
 export function WorkZone() {
   const live = useLive();
   const zone = live.latest?.zone;
@@ -430,8 +438,12 @@ export function WorkZone() {
   return (
     <Shell lead="One-lane alternating traffic past a crash, with temporary signals.">
       {live.latest && !zone && <div className="notice">The current run has no accident zone. Start the scenario “accident_zone” (or wait for it in the playlist) to see alternating one-way traffic.</div>}
-      <div className="module-grid">
-        <div className="stack">
+      <div className={`work-zone-layout${zone ? ' has-zone' : ''}`}>
+        <section className="card stack zone-rules" aria-labelledby="zr-h">
+          <div className="card-head"><h2 id="zr-h">Rules</h2><span className="small muted">Shared-lane operation</span></div>
+          <dl className="rules">{ZONE_RULES.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+        {zone && <div className="stack">
           <ZonePanel zone={zone} />
           {zone && (
             <div className="tiles">
@@ -441,11 +453,7 @@ export function WorkZone() {
               <Tile k="Expected wait, westbound" v={`${fmt(zone.expected_wait?.W, 0)} s`} />
             </div>
           )}
-        </div>
-        <section className="card stack" aria-labelledby="zr-h">
-          <div className="card-head"><h2 id="zr-h">Rules</h2></div>
-          <dl className="rules">{ZONE_RULES.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </section>
+        </div>}
       </div>
       <section className="card stack" aria-labelledby="zres-h">
         <div className="card-head"><h2 id="zres-h">Evaluated results</h2><span className="small muted">10 seeds, mean; change against closing the road</span></div>
@@ -471,6 +479,7 @@ export function WorkZone() {
 }
 
 // ---------------------------------------------------------------- GLOSA / eco-driving
+/** Format the earliest and latest reported next-green times without inventing a countdown. */
 function nextGreen(sp) {
   if (!sp || sp.next_green_min_s == null) return '–';
   const a = Math.ceil(sp.next_green_min_s);
@@ -479,6 +488,7 @@ function nextGreen(sp) {
 }
 
 // Eco driving: choose a car to see its eco details; every car's score; eco cars against other cars.
+/** Inspect a selected car's reported fuel and emissions against the available comparison data. */
 export function EcoDriving() {
   const live = useLive();
   const eco = live.latest?.eco;
@@ -503,6 +513,7 @@ export function EcoDriving() {
   );
 }
 
+/** Display the received signal timing and eco-driving advice for the active run. */
 export function Glosa() {
   const live = useLive();
   const tls = live.latest?.tls || {};

@@ -12,6 +12,7 @@ const STATUS_TEXT = { driving: 'Driving now', finished: 'Arrived', released: 'Ha
 
 const Tile = ({ k, v }) => <div className="card"><div className="small muted">{k}</div><div className="v num" style={{ fontSize: '1.5rem' }}>{v}</div></div>;
 
+/** Show the signed-in driver's saved trips and their reported outcomes. */
 export default function MyTrips() {
   const { isAdmin } = useAuth();
   const { myDrive, network } = useLive();

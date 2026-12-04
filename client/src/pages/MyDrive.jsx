@@ -1,7 +1,7 @@
 // My drive: drive one car in the live traffic. It uses the same one-driver seat as the Drive panel
 // on the map. Wide screens get a cockpit (speedometer and advice beside the controls and the trip);
 // phones get the same blocks stacked, with large buttons.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { Plate } from '../components/DriverProfile.jsx';
@@ -14,8 +14,10 @@ import { roadChoices } from '../lib/roads.js';
 import { RATING_LABEL } from '../lib/trips.js';
 
 const STEP_KMH = 5;
+const DriverView3D = lazy(() => import('../components/DriverView3D.jsx'));
 
 // The advice as one big line a driver can read at a glance.
+/** Translate the current simulation advice into the driver's primary instruction. */
 function bigAdvice(s) {
   const a = s?.advice;
   if (a?.advice === 'slow' && isNum(a.speed_kmh)) {
@@ -64,6 +66,7 @@ function ScoreRing({ pct, label }) {
   );
 }
 
+/** Pair a driving measurement with its label and identifying icon. */
 function Stat({ icon, k, v }) {
   return (
     <div className="drive-stat">
@@ -73,6 +76,7 @@ function Stat({ icon, k, v }) {
   );
 }
 
+/** Explain why a driving action is unavailable and offer its supported next step. */
 function EmptyState({ icon, title, text, children }) {
   return (
     <div className="card empty-state">
@@ -84,8 +88,10 @@ function EmptyState({ icon, title, text, children }) {
   );
 }
 
+/** Manage the viewer's driver-seat interaction and display the simulation's driving advice. */
 export default function MyDrive() {
-  const { network, driverSeat: seat, myDrive, startDrive, driveCommand, endDrive, clearDrive } = useLive();
+  const { network, vehicles, latest, driverSeat: seat, myDrive, startDrive, driveCommand, endDrive, clearDrive } = useLive();
+  const [showRoadView, setShowRoadView] = useState(false);
   const choices = useMemo(() => roadChoices(network), [network]);
   const [from, setFrom] = usePersistentState('drive-from', '');
   const [to, setTo] = usePersistentState('drive-to', '');
@@ -174,8 +180,8 @@ export default function MyDrive() {
         </section>
 
         <div className="cockpit-side">
-          <section className="card stack" aria-labelledby="ctl-h">
-            <div className="card-head"><h2 id="ctl-h">Controls</h2>
+          <section className="card stack drive-controls" aria-labelledby="ctl-h">
+            <div className="card-head"><h2 id="ctl-h">Driving controls</h2>
               <span className="chip">{s?.mode === 'stop' ? 'Stopping' : s?.mode === 'ease' && isNum(s?.target_kmh) ? `Holding ${fmt(s.target_kmh, 0)} km/h` : 'Normal driving'}</span>
             </div>
             <div className="drive-pad" role="group" aria-label="Driving controls">
@@ -183,17 +189,17 @@ export default function MyDrive() {
                 <button type="button" className="btn primary wide" onClick={() => atSpeed(s.advice.speed_kmh)}>Use the advised speed</button>
               )}
               <button type="button" className="btn" onClick={() => atSpeed(Math.max(current, s?.speed_kmh ?? 0) + STEP_KMH)}>
-                <Icon name="arrowUp" /> Faster
+                <Icon name="arrowUp" /> Faster <span className="small muted">+{STEP_KMH} km/h</span>
               </button>
               <button type="button" className="btn" onClick={() => atSpeed(Math.min(current, s?.speed_kmh ?? current) - STEP_KMH)}>
-                <Icon name="arrowDown" /> Slower
+                <Icon name="arrowDown" /> Slower <span className="small muted">−{STEP_KMH} km/h</span>
               </button>
               <button type="button" className={`btn${s?.mode === 'go' ? ' primary' : ''}`} onClick={() => send('go')}>Normal</button>
               <button type="button" className={`btn${s?.mode === 'stop' ? ' danger' : ''}`} onClick={() => send('stop')}>Stop</button>
             </div>
           </section>
 
-          <section className="card stack" aria-labelledby="trip-h">
+          <section className="card stack drive-trip" aria-labelledby="trip-h">
             <div className="card-head"><h2 id="trip-h">This trip</h2>
               {!waiting && <span className="small muted num">{fmt(Math.max(0, done) * 100, 0)} % done</span>}
             </div>
@@ -253,8 +259,9 @@ export default function MyDrive() {
     state = 'ready';
     body = (
       <div className="drive-plan">
-        <section className="card stack" aria-labelledby="plan-h">
-          <div className="card-head"><h2 id="plan-h">Plan your trip</h2><span className="chip good-chip">Car available</span></div>
+        <section className="card stack drive-route" aria-labelledby="plan-h">
+          <div className="card-head"><h2 id="plan-h">Plan your trip</h2></div>
+          <p className="small muted drive-intro">Choose where to enter and leave the simulation.</p>
           {car && (
             <div className="my-car" style={{ '--car': car.colour }}>
               <span className="car-swatch" aria-hidden="true" />
@@ -278,15 +285,15 @@ export default function MyDrive() {
             {busy ? <span className="spinner light" aria-hidden="true" /> : <Icon name="play" />} Start driving
           </button>
         </section>
-        <section className="card stack" aria-labelledby="how-h">
-          <h2 id="how-h">While you drive</h2>
+        <section className="card stack drive-guide" aria-labelledby="how-h">
+          <div className="card-head"><h2 id="how-h">While you drive</h2></div>
           <ul className="feature-list">
-            <li><strong>Green-light speed</strong>
-              <p className="muted small">The roadside units tell you the speed that reaches the next light on green.</p></li>
-            <li><strong>Ambulance warnings</strong>
-              <p className="muted small">You are told when an ambulance is coming so you can make way.</p></li>
-            <li><strong>Eco score</strong>
-              <p className="muted small">Every drive is scored on fuel and CO₂ and kept in My trips.</p></li>
+            <li><Icon name="signal" aria-hidden="true" /><div><strong>Signal advice</strong>
+              <p className="muted small">See when to keep going, slow down or prepare to stop.</p></div></li>
+            <li><Icon name="ambulance" aria-hidden="true" /><div><strong>Ambulance warnings</strong>
+              <p className="muted small">Get an alert when an ambulance is approaching.</p></div></li>
+            <li><Icon name="leaf" aria-hidden="true" /><div><strong>Trip results</strong>
+              <p className="muted small">Review your eco score and driving history after the trip.</p></div></li>
           </ul>
         </section>
       </div>
@@ -298,10 +305,13 @@ export default function MyDrive() {
     <div className={`drive-screen ${state}`} ref={screen}>
       <div className="drive-head">
         <div>
-          <h2 className="drive-title">{driving ? 'You are driving' : 'Drive a car in the live traffic'}</h2>
-          <p className="muted small" style={{ margin: 0 }}>{driving && myDrive.vid ? `Car ${myDrive.vid}` : 'One driver at a time · advice comes from the roadside units'}</p>
+          <h2 className="drive-title">{driving ? 'Driving dashboard' : state === 'ended' ? 'Trip summary' : 'Drive in the simulation'}</h2>
+          <p className="muted small drive-intro">{driving && myDrive.vid ? `Vehicle ${myDrive.vid}` : 'One shared driver seat with live signal advice.'}</p>
         </div>
         <span className={`chip ${STATE[state][1]}`}>{state === 'driving' && <span className="pulse-dot" aria-hidden="true" />}{STATE[state][0]}</span>
+        {driving && <button type="button" className="btn" aria-expanded={showRoadView} aria-controls={showRoadView ? 'drive-road-view' : undefined}
+          onClick={() => setShowRoadView(shown => !shown)}>{showRoadView ? 'Hide 3D road view' : 'Show 3D road view'}</button>}
+        {!driving && <Link className="btn drive-history" to="/trips"><Icon name="list" size={16} aria-hidden="true" /> My trips</Link>}
         {driving && document.fullscreenEnabled && (
           <button type="button" className="icon-btn" onClick={fullScreen} aria-label="Full screen" title="Full screen">
             <Icon name="expand" size={16} /><span className="hide-sm">Full screen</span>
@@ -309,6 +319,12 @@ export default function MyDrive() {
         )}
       </div>
       {body}
+      {driving && showRoadView && <section id="drive-road-view" className="card" aria-labelledby="drive-road-heading">
+        <div className="card-head"><h2 id="drive-road-heading">3D road view</h2></div>
+        <Suspense fallback={<p role="status">Loading the road view…</p>}>
+          <DriverView3D network={network} vehicles={vehicles} tlsState={latest?.tls} incidents={latest?.incidents} egoId={myDrive.vid} drive={s} />
+        </Suspense>
+      </section>}
       {msg && <div className="notice error" role="alert">{msg}</div>}
     </div>
   );

@@ -15,6 +15,7 @@ import { createAuth } from './auth.js';
 import { loadConfig, makeLogger } from './config.js';
 import { openDatabase } from './db.js';
 import { registerUserRoutes } from './userRoutes.js';
+import { createWeatherService } from './weather.js';
 import { LiveChannel } from './liveChannel.js';
 import { AmbulanceSchema, OPTIONS, PLAYBACK_SPEEDS, PlaybackSpeedSchema, PlaylistSchema, RunEntrySchema } from './protocol.js';
 
@@ -168,6 +169,14 @@ export function createGateway(overrides = {}) {
   app.get('/api/live/playlist', requireAuth, (_req, res) => res.json({ loop: cfg.LIVE_LOOP, playlist: live.playlist }));
 
   app.get('/api/options', requireAuth, (_req, res) => res.json({ ...OPTIONS, playlist: live.playlist, mock: cfg.USE_MOCK }));
+  // Share the forecast cache across all dashboard requests on this gateway.
+  const getWeather = createWeatherService();
+  app.get('/api/weather', requireAuth, async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const weather = await getWeather();
+    if (!weather) return res.status(503).json({ error: 'Weather is temporarily unavailable.', code: 'weather_unavailable' });
+    return res.json(weather);
+  });
 
   app.get('/api/experiments/summary', requireAuth, (_req, res) => {
     fs.readFile(cfg.SUMMARY_PATH, 'utf8', (err, text) => {
@@ -255,14 +264,19 @@ export function createGateway(overrides = {}) {
     if (req.user.role !== 'ADMIN' && live.proc && cur?.source === 'admin' && cur.started_by?.id !== req.user.id) {
       return res.status(409).json({ error: `A run started by ${cur.started_by?.name ?? 'another user'} is in progress`, code: 'in_use' });
     }
-    const runId = await live.exclusive(() => live.start(parsed.data, 'admin', req.user));
+    const runId = await live.exclusive(() => {
+      // A dashboard quick start must never replace a run started by someone else meanwhile.
+      if (req.query.if_idle === '1' && (live.proc || !['STOPPED', 'FAILED'].includes(live.lifecycle))) return null;
+      return live.start(parsed.data, 'admin', req.user);
+    });
+    if (runId === null) return res.status(409).json({ error: 'A simulation is already running or changing state.', code: 'in_use' });
     auth.audit(req, 'sim_start', { target: runId, detail: `${parsed.data.scenario} / ${parsed.data.controller} / seed ${parsed.data.seed}` });
     return res.status(202).json({ run_id: runId, entry: parsed.data });
   }));
 
   app.post('/api/live/stop', requireRole('ADMIN', 'RESEARCHER'), guarded(async (req, res) => {
     const cur = live.current;
-    if (req.user.role !== 'ADMIN' && live.proc && cur?.started_by?.id !== req.user.id) {
+    if (req.user.role !== 'ADMIN' && (live.proc || live.continuing) && cur?.started_by?.id !== req.user.id) {
       auth.audit(req, 'access_denied', { target: 'POST /api/live/stop', detail: 'not the owner of the run' });
       return res.status(403).json({ error: 'Only an administrator can stop a run you did not start', code: 'forbidden' });
     }

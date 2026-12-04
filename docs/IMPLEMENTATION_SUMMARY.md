@@ -46,7 +46,7 @@ Related documents: [HOW_IT_WORKS.md](HOW_IT_WORKS.md) (every module, step by ste
 | 6 | One colour for eco vehicles | `--eco` (#16a34a) on the map, in the 3D view and in the legend | `client/src/styles.css`, `CarShape.jsx`, `DriverView3D.jsx` |
 | 7 | Vehicle types | Car, eco car, motorcycle, bus, truck, ambulance as real SUMO types | `sim/vehicles.py` |
 | 8 | Lane widths and restrictions | Widths 3.6–3.0 m; permissions per class, enforced by SUMO | `sim/sumo/generate_city_net.py` |
-| 9 | Driver perspective and control view | 3D view with three.js and the 2D map, switchable | `client/src/components/DriverView3D.jsx`, `pages/UserPanel.jsx` |
+| 9 | Driver perspective and control view | 3D view with three.js and the 2D map, switchable | `client/src/components/DriverView3D.jsx`, `pages/TrafficDashboard.jsx` |
 | 10 | Speed control and advice | Accelerate, brake, slow down, stop, desired speed; recommendation with reasons | `sim/driver.py`, `client/src/components/DrivePanel.jsx` |
 | 11 | Fuel-efficient speed | From fuel curves measured with SUMO's HBEFA4 model | `sim/analytics/fuel_curves.py`, `sim/eco_speed.py` |
 | 12 | Tests and documentation | 160 Python, 89 gateway, 15 dashboard tests; browser and accessibility suites; these documents | `sim/tests/test_city.py`, `tests/e2e/city.mjs`, `docs/` |

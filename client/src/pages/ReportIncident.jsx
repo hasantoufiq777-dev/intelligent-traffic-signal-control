@@ -15,6 +15,7 @@ const STATUS = {
 const when = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 // Every road of the running network, named "from → to", sorted.
+/** Build the road choices from the active network rather than a fixed list. */
 function useRoads(network) {
   return useMemo(() => (network?.edges ?? [])
     .filter((e) => !e.id.startsWith(':'))
@@ -22,6 +23,7 @@ function useRoads(network) {
     .sort((a, b) => a.label.localeCompare(b.label)), [network]);
 }
 
+/** Collect a road and incident description for the reporting API. */
 function ReportForm({ roads, onSent }) {
   const [edge, setEdge] = useState('');
   const [type, setType] = useState('closure');
@@ -77,6 +79,7 @@ function ReportForm({ roads, onSent }) {
   );
 }
 
+/** Show one incident report and the actions available to the current operator. */
 function ReportRow({ r, label, operator, running, onChanged }) {
   const [duration, setDuration] = useState(180);
   const [note, setNote] = useState('');
@@ -136,6 +139,7 @@ function ReportRow({ r, label, operator, running, onChanged }) {
   );
 }
 
+/** Submit and review road reports using the existing incident workflow. */
 export default function ReportIncident() {
   const { canControl } = useAuth();
   const { network, reportsAt } = useLive();

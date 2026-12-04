@@ -208,6 +208,7 @@ export function suiteCsv(name, suite) {
   return `${lines.join('\n')}\n`;
 }
 
+/** Browse evaluated simulation suites and export their reported measurements. */
 export default function Results() {
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState(null);

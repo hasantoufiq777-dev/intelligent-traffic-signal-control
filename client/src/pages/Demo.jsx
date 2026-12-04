@@ -54,6 +54,7 @@ export const STEPS = [
     watch: ['Each table gives the mean, the spread, the change against the baseline and the p-value.', 'Results can be downloaded as CSV.'] },
 ];
 
+/** Guide the viewer through the existing scenarios while keeping playback controls connected to the live run. */
 export default function Demo() {
   const live = useLive();
   const { canControl } = useAuth();

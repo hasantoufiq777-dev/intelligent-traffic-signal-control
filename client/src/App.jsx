@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import AppShell, { PageSkeleton, ThemeButton } from './components/AppShell.jsx';
+import AppShell, { PageSkeleton } from './components/AppShell.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { LiveProvider } from './hooks/useLiveSocket.js';
 import { ForgotPassword, Login, Register, ResetPassword } from './pages/AuthPages.jsx';
-import UserPanel from './pages/UserPanel.jsx';
+import TrafficDashboard from './pages/TrafficDashboard.jsx';
 
 // Chart-heavy and role-specific pages load on demand, so the map page (the default) stays small
 const LiveOverview = lazy(() => import('./pages/LiveOverview.jsx'));
@@ -20,8 +20,8 @@ const Drivers = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default:
 const DriverDetail = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.DriverDetail })));
 const Docs = lazy(() => import('./pages/Docs.jsx'));
 const Demo = lazy(() => import('./pages/Demo.jsx'));
-const modulePage = (name) => lazy(() => import('./pages/Modules.jsx').then((m) => ({ default: m[name] })));
-const researchPage = (name) => lazy(() => import('./pages/Research.jsx').then((m) => ({ default: m[name] })));
+const modulePage = (name) => lazy(() => import('./pages/TrafficModules.jsx').then((m) => ({ default: m[name] })));
+const researchPage = (name) => lazy(() => import('./pages/ResearchPages.jsx').then((m) => ({ default: m[name] })));
 const Signals = modulePage('Signals');
 const Vanet = modulePage('Vanet');
 const Emergency = modulePage('Emergency');
@@ -39,6 +39,7 @@ function Restricted({ allow, children }) {
   return allow ? children : <div className="notice error" role="alert">You do not have permission to open this page.</div>;
 }
 
+/** Mount the shared live connection once and preserve role checks on protected routes. */
 function SignedIn() {
   const { isAdmin, canControl } = useAuth();
   return (
@@ -46,7 +47,7 @@ function SignedIn() {
       <AppShell>
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
-            <Route path="/" element={<UserPanel />} />
+            <Route path="/" element={<TrafficDashboard />} />
             <Route path="/live" element={<LiveOverview />} />
             <Route path="/signals" element={<Signals />} />
             <Route path="/vanet" element={<Vanet />} />
@@ -82,10 +83,10 @@ function SignedIn() {
   );
 }
 
+/** Route unauthenticated visitors through the existing account and password-recovery screens. */
 function SignedOut() {
   return (
     <>
-      <div className="auth-theme"><ThemeButton /></div>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -97,6 +98,7 @@ function SignedOut() {
   );
 }
 
+/** Wait for session verification before choosing the signed-in or signed-out application. */
 export default function App() {
   const auth = useAuth();
   if (auth.status === 'loading') return <div className="notice splash" role="status">Loading…</div>;

@@ -11,6 +11,7 @@ import { controllerName, FIELD_LABEL, nameOf, scenarioName } from '../lib/labels
 const REASON = { finished: 'arrived', released: 'handed back', idle: 'idle', left: 'driver left', admin: 'admin',
   time_limit: 'time limit', run_ended: 'run ended', error: 'error' };
 
+/** Manage the shared driver seat and show the trips recorded by the gateway. */
 function DriverAdmin({ seat, network }) {
   // "from → to" of a road in the running network; roads of other networks keep their id
   const road = (id) => {
@@ -138,6 +139,7 @@ function AmbulanceDispatch({ live, canSend, controller }) {
   );
 }
 
+/** Configure and control the shared simulation while respecting the signed-in user's permissions. */
 export default function Admin() {
   const live = useLive();
   const { user, isAdmin } = useAuth();
@@ -220,7 +222,7 @@ export default function Admin() {
   // Same rules as the gateway: a researcher may replace a playlist run or their own, and stop only their own
   const mine = np?.current?.started_by?.id === user.id;
   const canStart = isAdmin || !running || np?.current?.source !== 'admin' || mine;
-  const canStop = isAdmin || (running && mine);
+  const canStop = isAdmin || mine;
   // Pause and speed as the simulation confirmed them; same ownership rule as Stop
   const paused = Boolean(np?.playback?.paused);
   const speed = np?.playback?.speed ?? 1;
@@ -281,7 +283,7 @@ export default function Admin() {
             </div>
             <div className="row">
               <button type="submit" className="btn primary" disabled={busy || transitional || !canStart}>Start live run</button>
-              <button type="button" className="btn danger" disabled={busy || transitional || !running || !canStop} onClick={stop}>Stop</button>
+              <button type="button" className="btn danger" disabled={busy || transitional || (!running && !np?.continuing) || !canStop} onClick={stop}>Stop</button>
               <span className="chip" role="status">simulation: {paused ? 'paused' : (lifecycle || 'unknown').toLowerCase()}</span>
               {options.mock && <span className="chip">gateway uses the mock simulation</span>}
             </div>

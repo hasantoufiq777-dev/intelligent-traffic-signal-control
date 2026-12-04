@@ -54,96 +54,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    color-scheme: dark;
-    --page: #0a1120;
-    --surface-1: #111b2e;
-    --surface-2: #1a2740;
-    --text-primary: #e9eff9;
-    --text-secondary: #b6c3d9;
-    --text-muted: #8b9bb5;
-    --grid: #223150;
-    --axis: #314468;
-    --border: rgba(148, 172, 214, 0.18);
-    --border-strong: rgba(148, 172, 214, 0.45);
-    --series-1: #4aa3f0;
-    --series-2: #f08a4b;
-    --series-3: #2fc08a;
-    --series-4: #e0a526;
-    --series-5: #e078a8;
-    --good-text: #4ad07f;
-    --bad-text: #ff8f7a;
-    --warn-text: #f3bd4b;
-    --road: #3a465e;
-    --road-edge: #232d42;
-    --road-line: #9fb0cc;
-    --junction: #4a5874;
-    --map-bg: #070d19;
-    --car: #b9c2d2;
-    --car-outline: rgba(255, 255, 255, 0.6);
-    --zone: #f5b23c;
-    --zone-strong: #ffd27a;
-    --driver: #b184f5;
-    --on-driver: #1d0b33; /* text on the light purple (white is under 3:1 there) */
-    --accent: #0b72b0; /* white text on it: 5.2:1 */
-    --link: #62c6f2;
-    --rsu: #35c9e8;
-    --ev-route: #ff5fa8;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --nav-active-bg: #1a2740;
-    --nav-active-text: #e9eff9;
-    --tile-bg: #1a2740;
-    --tile-border: transparent;
-    --head-bg: transparent;
-    --row-hover: #17223a;
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #0a1120;
-  --surface-1: #111b2e;
-  --surface-2: #1a2740;
-  --text-primary: #e9eff9;
-  --text-secondary: #b6c3d9;
-  --text-muted: #8b9bb5;
-  --grid: #223150;
-  --axis: #314468;
-  --border: rgba(148, 172, 214, 0.18);
-  --border-strong: rgba(148, 172, 214, 0.45);
-  --series-1: #4aa3f0;
-  --series-2: #f08a4b;
-  --series-3: #2fc08a;
-  --series-4: #e0a526;
-  --series-5: #e078a8;
-  --good-text: #4ad07f;
-  --bad-text: #ff8f7a;
-  --warn-text: #f3bd4b;
-  --road: #3a465e;
-  --road-edge: #232d42;
-  --road-line: #9fb0cc;
-  --junction: #4a5874;
-  --map-bg: #070d19;
-  --car: #b9c2d2;
-  --car-outline: rgba(255, 255, 255, 0.6);
-  --zone: #f5b23c;
-  --zone-strong: #ffd27a;
-  --driver: #b184f5;
-  --on-driver: #1d0b33;
-  --accent: #0b72b0; /* white text on it: 5.2:1 */
-  --link: #62c6f2;
-  --rsu: #35c9e8;
-  --ev-route: #ff5fa8;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --nav-active-bg: #1a2740;
-  --nav-active-text: #e9eff9;
-  --tile-bg: #1a2740;
-  --tile-border: transparent;
-  --head-bg: transparent;
-  --row-hover: #17223a;
-}
-
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
@@ -309,7 +219,7 @@ main:focus { outline: none; }
 .map-svg:active { cursor: grabbing; }
 .map-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
 .map-legend svg { vertical-align: middle; margin-right: 4px; }
-.car-g { cursor: pointer; transition: transform 0.95s linear; }
+.car-g { cursor: pointer; transition: transform var(--vehicle-frame-duration, 1060ms) linear; }
 .car-g:hover rect, .car-g:focus rect { stroke: var(--text-primary); stroke-width: 0.8; }
 
 /* ---------- My car ---------- */
@@ -913,11 +823,6 @@ a:not(.btn):not(.nav-item):not(.icon-btn) { text-underline-offset: 2px; }
   --accent-hover: #1e40af;
   --card-radius: 10px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) { --side-bg: #0c1425; --side-border: #1b2740; --accent-hover: #0a5f93; }
-}
-:root[data-theme="dark"] { --side-bg: #0c1425; --side-border: #1b2740; --accent-hover: #0a5f93; }
-
 /* Navigation rail */
 .sidebar { background: var(--side-bg); border-right: 1px solid var(--side-border); color: var(--side-text); }
 .sidebar .brand-text { color: #f8fafc; }

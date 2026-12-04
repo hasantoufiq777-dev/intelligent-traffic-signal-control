@@ -1,6 +1,6 @@
 # Dashboard (React)
 
-Vite + React 18 + Recharts + socket.io-client + react-router. Plain CSS with light/dark tokens.
+Vite + React 18 + Recharts + socket.io-client + react-router. The shared light palette and responsive layouts are in `src/dashboard.css`; Inter is bundled locally with its license in `public/fonts/`.
 
 ## Pages
 
@@ -44,5 +44,16 @@ is only needed when the dashboard and the gateway are on different origins.
 
 - Signal states always carry a letter (R/Y/G) or text, and car types differ by size and outline as well as colour.
 - The map has a text label, and every car has a tooltip.
-- The theme follows the operating system, with a toggle for light / dark / auto, remembered per browser.
+- The dashboard uses the prescribed light palette, including when the browser has an older dark-theme preference.
 - Layouts collapse to one column on phones.
+
+## Dashboard organization
+
+- `pages/TrafficDashboard.jsx` coordinates the four live KPIs, comparison chart, live map and inspection tools. The existing driving, vehicle-following and route-exploration controls remain available.
+- `components/TrafficMetrics.jsx` reads the current live state; stopped runs show unavailable active values.
+- `components/TrafficAnalytics.jsx` renders grouped fixed-time/adaptive bars. `lib/trafficAnalytics.js` handles result selection and averaging independently of the UI.
+- `pages/TrafficModules.jsx` contains the signal, VANET, emergency, navigation, work-zone and eco-driving pages; `pages/ResearchPages.jsx` contains tuning, run history and events. All URL routes are unchanged.
+
+Traffic Analytics opens on live trends. The chart uses the active run's streamed measurements and offers windows of 30, 60 or 120 simulated seconds. Compare results opens the signals evaluation report. Its calendar filters use the start dates of completed runs among the latest 100 saved runs. Only exact `fixed` and `adaptive` controllers are compared. Saved runs may have different settings, and missing measurements remain blank.
+
+`npm run build` builds the dashboard. `npm --prefix client test` from the repository root runs the client tests. After building, `node tests/e2e/ui-review.mjs` reviews 24 routes at five widths against an isolated gateway/database and verifies the chart filters, run-control link and mobile navigation. Screenshots and its report are written to `results/ui-review/`.
