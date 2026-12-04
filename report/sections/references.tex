@@ -1,0 +1,64 @@
+\clearpage
+\normalsize\linespread{1.02}\selectfont
+\setlength{\parskip}{0pt}
+\renewcommand{\bibname}{REFERENCES}
+\makeatletter
+\renewcommand{\@makeschapterhead}[1]{%
+  {\centering\normalfont\fontsize{14}{21}\selectfont\bfseries #1\par}
+  \nobreak\vspace{7mm}}
+\makeatother
+\begin{thebibliography}{99}
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\setlength{\itemsep}{6pt}
+
+\bibitem{sumo-paper}
+P. Alvarez Lopez et al., ``Microscopic Traffic Simulation using SUMO'', 2018 IEEE Intelligent Transportation Systems Conference, 2018.
+\url{https://elib.dlr.de/127994/}
+
+\bibitem{traci}
+Eclipse SUMO, ``TraCI'', official documentation.
+\url{https://sumo.dlr.de/docs/TraCI/}
+
+\bibitem{varaiya}
+P. Varaiya, Max pressure control of a network of signalized intersections, ``Transportation Research Part C: Emerging Technologies'', vol. 36, pp. 177--195, 2013.
+\url{https://doi.org/10.1016/j.trc.2013.08.014}
+
+\bibitem{surtrac}
+S. F. Smith, G. J. Barlow, X.-F. Xie, and Z. B. Rubinstein, Smart Urban Signal Networks: Initial Application of the SURTRAC Adaptive Traffic Signal Control System, ``Proceedings of the International Conference on Automated Planning and Scheduling'', vol. 23, 2013.
+\url{https://doi.org/10.1609/icaps.v23i1.13594}
+
+\bibitem{veins}
+C. Sommer, R. German, and F. Dressler, Bidirectionally Coupled Network and Road Traffic Simulation for Improved IVC Analysis, ``IEEE Transactions on Mobile Computing'', vol. 10, no. 1, pp. 3--15, 2011.
+\url{https://doi.org/10.1109/TMC.2010.133}
+
+\bibitem{cai-vanet}
+Z. Cai, Z. Deng, J. Li, J. Zhang, and M. Liang, ``An Intersection Signal Control Mechanism Assisted by Vehicular Ad Hoc Networks,'' \emph{Electronics}, vol. 8, no. 12, Art. no. 1402, 2019, doi: \href{https://doi.org/10.3390/electronics8121402}{10.3390/electronics8121402}.
+
+\bibitem{astar}
+P. E. Hart, N. J. Nilsson, and B. Raphael, A Formal Basis for the Heuristic Determination of Minimum Cost Paths, ``IEEE Transactions on Systems Science and Cybernetics'', vol. 4, no. 2, 1968.
+\url{https://doi.org/10.1109/TSSC.1968.300136}
+
+\bibitem{aco}
+M. Dorigo and L. M. Gambardella, Ant Colony System: A Cooperative Learning Approach to the Traveling Salesman Problem, ``IEEE Transactions on Evolutionary Computation'', vol. 1, no. 1, 1997.
+\url{https://doi.org/10.1109/4235.585892}
+
+\bibitem{nguyen-gacs}
+T.-H. Nguyen, H.-N. Nguyen, D.-N. Lu, and D.-N. Nguyen, ``A Hybrid Method Based on Genetic Algorithm and Ant Colony System for Traffic Routing Optimization,'' \emph{VNU Journal of Science: Computer Science and Communication Engineering}, vol. 31, no. 3, 2015, supplied PDF version. \href{https://jcsce.vnu.edu.vn/index.php/jcsce/article/download/236/103}{Available from the journal}.
+
+\bibitem{sumo-osm}
+Eclipse SUMO, ``OpenStreetMap,'' SUMO Documentation. Accessed: Dec. 4, 2026. [Online]. Available: \url{https://sumo.dlr.de/docs/Networks/Import/OpenStreetMap.html}.
+
+\bibitem{evaluation}
+VANET project, archived simulation measurements, Nov. 6, 2026. [Data set]. \path{results/raw.csv} and \path{results/summary.json}.
+
+\bibitem{incident-data}
+VANET project, incident-detection run measurements. [Data set]. \path{results/incident_experiments.csv}.
+
+\bibitem{ga-archive}
+VANET project repository, held-out signal and ACO optimization evaluations. \path{results/ga/ga_signals_evaluation.json} and \path{results/ga/ga_aco_evaluation.json}.
+
+\bibitem{load-data}
+VANET project, gateway load-test measurements, Nov. 12, 2026. [Data set]. \path{docs/testing/data/final-load-steps.json}.
+
+\end{thebibliography}

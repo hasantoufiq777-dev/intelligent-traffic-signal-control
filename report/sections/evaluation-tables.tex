@@ -1,0 +1,149 @@
+\newcommand{\normalsignals}{%
+\begin{reporttable}
+\captionof{table}{Signal results in normal traffic}\label{tab:normal-signals}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Controller} & \textbf{Wait (s)} & \textbf{Flow (veh/h)} & \textbf{Max queue} & \textbf{MAE} \\
+\midrule
+Fixed & 19.39 $\pm$ 0.85 & 1,145.9 & 8.6 & -- \\
+Adaptive & 12.11 $\pm$ 0.71 & 1,154.2 & 6.5 & -- \\
+VANET 20\% & 24.74 $\pm$ 1.77 & 1,139.8 & 12.0 & 0.58 \\
+VANET 50\% & 15.74 $\pm$ 0.82 & 1,152.4 & 7.9 & 0.28 \\
+VANET 80\% & 12.48 $\pm$ 0.82 & 1,158.1 & 6.2 & 0.12 \\
+VANET 100\% & 11.89 $\pm$ 0.81 & 1,154.9 & 6.3 & 0.06 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\congestedsignals}{%
+\begin{reporttable}
+\captionof{table}{Signal results in heavy traffic}\label{tab:congested-signals}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Controller} & \textbf{Wait (s)} & \textbf{Flow (veh/h)} & \textbf{Max queue} & \textbf{MAE} \\
+\midrule
+Fixed & 37.44 $\pm$ 5.39 & 2,140.2 & 36.1 & -- \\
+Adaptive & 26.90 $\pm$ 2.97 & 2,295.0 & 17.1 & -- \\
+VANET 20\% & 25.99 $\pm$ 2.98 & 2,321.3 & 19.6 & 1.13 \\
+VANET 50\% & 20.23 $\pm$ 1.62 & 2,359.4 & 13.7 & 0.59 \\
+VANET 80\% & 21.89 $\pm$ 2.29 & 2,336.8 & 14.7 & 0.40 \\
+VANET 100\% & 22.16 $\pm$ 2.26 & 2,345.8 & 15.2 & 0.28 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\emergencytable}{%
+\begin{reporttable}
+\captionof{table}{Emergency priority and communication outcomes}\label{tab:emergency}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Ambulance (s)} & \textbf{Network wait (s)} & \textbf{PDR} \\
+\midrule
+Fixed & 104.70 & 19.58 & -- \\
+Adaptive & 87.60 & 12.15 & -- \\
+Oracle priority & 65.20 & 12.77 & -- \\
+VANET, loss 0, relay off & 65.40 & 12.58 & 0.905 \\
+VANET, loss 0, relay on & 65.40 & 12.54 & 0.905 \\
+VANET, loss 0.1, relay off & 65.10 & 12.64 & 0.852 \\
+VANET, loss 0.1, relay on & 65.60 & 12.51 & 0.853 \\
+VANET, loss 0.3, relay off & 64.80 & 12.72 & 0.699 \\
+VANET, loss 0.3, relay on & 64.90 & 12.84 & 0.699 \\
+VANET, loss 0.5, relay off & 68.70 & 13.09 & 0.498 \\
+VANET, loss 0.5, relay on & 64.10 & 12.71 & 0.498 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\ambulancetable}{%
+\begin{reporttable}
+\captionof{table}{Ambulance travel with and without rerouting}\label{tab:ambulance}
+\begin{tabularx}{\linewidth}{@{}YYrrr@{}}
+\toprule
+\textbf{Scenario} & \textbf{Preemption} & \textbf{Routing off (s)} & \textbf{Routing on (s)} & \textbf{Gain (\%)} \\
+\midrule
+Emergency & Enabled & 65.40 & 64.30 & 1.7 \\
+Emergency & Disabled & 89.70 & 90.60 & -1.0 \\
+Incident & Enabled & 113.70 & 63.30 & 44.3 \\
+Incident & Disabled & 170.90 & 90.50 & 47.0 \\
+Congested & Enabled & 74.10 & 64.50 & 13.0 \\
+Congested & Disabled & 104.50 & 85.30 & 18.4 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\navigationtable}{%
+\begin{reporttable}
+\captionof{table}{Route tests with all cars connected and 30\% using navigation}\label{tab:navigation}
+\begin{tabularx}{\linewidth}{@{}Ylrrrr@{}}
+\toprule
+\textbf{Scenario} & \textbf{Method} & \textbf{Travel (s)} & \textbf{Load CV} & \textbf{Search (ms)} & \textbf{Reroutes} \\
+\midrule
+Navigation & None & 104.68 & 0.850 & 0.0 & 0.0 \\
+Navigation & A* & 103.84 & 0.756 & 394.9 & 73.8 \\
+Navigation & ACO & 104.55 & 0.769 & 22,166.5 & 66.2 \\
+Navigation & Tuned ACO & 104.11 & 0.770 & 6,021.8 & 59.6 \\
+Incident & None & 118.34 & 0.918 & 0.0 & 0.0 \\
+Incident & A* & 114.93 & 0.859 & 455.3 & 69.5 \\
+Incident & ACO & 115.90 & 0.878 & 25,605.3 & 62.9 \\
+Incident & Tuned ACO & 114.58 & 0.853 & 7,105.1 & 66.5 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\ecotable}{%
+\begin{reporttable}
+\captionof{table}{Driving results with no cars or all cars using speed advice}\label{tab:eco}
+\begin{tabularx}{\linewidth}{@{}Yllrrr@{}}
+\toprule
+\textbf{Demand} & \textbf{Controller} & \textbf{Uptake} & \textbf{CO$_2$ (g/km)} & \textbf{Stops per vehicle} & \textbf{Wait (s)} \\
+\midrule
+Normal & Fixed & 0\% & 253.91 & 1.45 & 19.39 \\
+Normal & Fixed & 100\% & 246.62 & 0.86 & 13.46 \\
+Normal & VANET & 0\% & 241.77 & 1.52 & 11.89 \\
+Normal & VANET & 100\% & 240.53 & 1.51 & 11.71 \\
+Congested & Fixed & 0\% & 314.20 & 2.33 & 37.44 \\
+Congested & Fixed & 100\% & 311.16 & 2.10 & 32.55 \\
+Congested & VANET & 0\% & 287.37 & 2.40 & 22.16 \\
+Congested & VANET & 100\% & 286.88 & 2.41 & 21.95 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\zonetable}{%
+\begin{reporttable}
+\captionof{table}{Work-zone results with a road closure or a shared lane}\label{tab:zone}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Travel (s)} & \textbf{Wait (s)} & \textbf{EV trip (s)} & \textbf{Conflicts} \\
+\midrule
+Closure & 102.06 & 19.44 & 66.20 & 0 \\
+Alternating & 95.35 & 15.24 & 74.20 & 0 \\
+Alternating + civilian A* & 94.44 & 15.14 & 71.50 & 0 \\
+Closure + EV routing & 102.06 & 19.44 & 66.20 & 0 \\
+Alternating + EV routing & 95.28 & 15.11 & 60.50 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}
+
+\newcommand{\gatuningtable}{%
+\begin{reporttable}
+\captionof{table}{How the tuned settings performed on separate test seeds}\label{tab:ga}
+\begin{tabularx}{\linewidth}{@{}YYrrrr@{}}
+\toprule
+\textbf{Target} & \textbf{Pen. / loss} & \textbf{Default} & \textbf{Tuned} & \textbf{Seeds better} & \textbf{Paired $p$} \\
+\midrule
+SIGNALS & 0.5 / 0.1 & 34.144 & 32.840 & 6/10 & 0.193 \\
+SIGNALS & 0.8 / 0.3 & 33.022 & 32.533 & 5/10 & 0.557 \\
+ACO & 0.5 / 0.1 & 182.356 & 119.187 & 10/10 & 0.002 \\
+ACO & 0.8 / 0.3 & 230.485 & 128.111 & 10/10 & 0.002 \\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+}

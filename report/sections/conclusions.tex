@@ -1,0 +1,19 @@
+\chapter{Conclusions}
+\label{ch:conclusions}
+
+\section{Summary}
+
+Our tests show why the source of the queue count matters. With heavy traffic and half the cars connected, waiting fell from 37.44~s to 20.23~s. With normal traffic and one car in five connected, waiting rose from 19.39~s to 24.74~s. Ambulance priority helped at the lights, and taking another route helped most when a road was blocked. A* spread traffic more evenly in some cases. Speed advice worked best when the lights followed a set schedule. The dashboard lets users see these kinds of changes during a live run.
+
+\section{Limitations}
+
+The tests used a small grid, computer-generated traffic, and a simple radio model. Fuel, emissions, safety, and travel time on public roads need separate tests. The software tests and browser pictures show what happened under the conditions we used.
+
+\section{Recommendations and Future Work}
+
+\begin{enumerate}
+  \item Import a local network with SUMO's OpenStreetMap tools \cite{sumo-osm}, check its signals and lanes, and test it using local traffic counts and vehicle types.
+  \item Test uneven connection rates against measured message delays and losses. Report the longest approach waits alongside the mean.
+  \item Test several ambulances and blocked routes together and record the delay to other traffic.
+  \item Check whether a near-term green commitment improves speed advice without causing longer queues.
+\end{enumerate}
