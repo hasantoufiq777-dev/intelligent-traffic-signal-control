@@ -55,6 +55,7 @@ Request bodies are JSON (at most 10 KB) and are validated; unknown keys are reje
 | GET | `/api/live/status` | session | `{running, lifecycle, entry, next, loop, viewers, status}` |
 | GET | `/api/live/playlist` | session | Playlist and loop flag |
 | GET | `/api/options` | session | Allowed scenarios, controllers, nav modes, relay, defaults, playlist |
+| GET | `/api/weather` | session | Current modelled conditions and the next six hourly forecasts for Khulna, Bangladesh, from Open-Meteo. The shared cache can return `stale: true` during an outage, or `503` when no usable forecast is available. |
 | GET | `/api/experiments/summary` | session | `results/summary.json`, or 404 with how to create it |
 | GET | `/api/experiments/ga` | session | GA tuning output per target (`signals`, `aco`): `{history, evaluation}` from `results/ga/`, or null when not run |
 | GET | `/api/runs?limit=&offset=` | session | Stored runs, newest first, with `total` |

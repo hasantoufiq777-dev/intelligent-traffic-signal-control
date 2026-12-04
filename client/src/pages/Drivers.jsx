@@ -79,6 +79,7 @@ function CreateFleet({ onDone }) {
   );
 }
 
+/** Summarize a driver and their recorded vehicle and trip information. */
 function DriverCard({ d }) {
   return (
     <Link to={`/drivers/${d.id}`} className="driver-card" style={{ '--car': d.colour ?? 'var(--accent)' }}>
@@ -112,6 +113,7 @@ const COLUMNS = [
   ['last', 'Last drive', (d) => d.last_drive_at ?? '', -1],
 ];
 
+/** Render the sortable driver list using the same records as the card view. */
 function DriverTable({ rows, sort, onSort }) {
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Drivers (scrolls sideways on small screens)">
@@ -155,6 +157,7 @@ function DriverTable({ rows, sort, onSort }) {
   );
 }
 
+/** Browse, search and sort driver accounts without changing their stored trip results. */
 export function Drivers() {
   const [drivers, setDrivers] = useState(null);
   const [error, setError] = useState(null);
@@ -220,6 +223,7 @@ export function Drivers() {
   );
 }
 
+/** Load the selected driver's profile and recorded trip statistics. */
 export function DriverDetail() {
   const { id } = useParams();
   const { network } = useLive();

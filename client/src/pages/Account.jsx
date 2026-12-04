@@ -5,6 +5,7 @@ import { ROLE_LABEL, useAuth } from '../hooks/useAuth.js';
 
 const MIN_PASSWORD = 10;
 
+/** Edit the signed-in user's name and password through the existing account API. */
 export default function Account() {
   const { user, setUser } = useAuth();
   const [name, setName] = useState(user.name);

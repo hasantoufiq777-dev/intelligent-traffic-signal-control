@@ -1,5 +1,5 @@
 // Application frame for signed-in users: collapsible sidebar (a drawer on small screens), top bar
-// with the page title, connection state, theme and the user menu.
+// with the page title, connection state and the user menu.
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { IMPORTANT_EVENTS } from '../lib/events.js';
@@ -10,9 +10,9 @@ import Icon from './Icon.jsx';
 import { ConnectionBadge } from './NowPlaying.jsx';
 import SumoGuiButton from './SumoGuiButton.jsx';
 
-const THEME_KEY = 'itsc-theme';
 const SIDEBAR_KEY = 'itsc-sidebar';
 
+/** Read a navigation preference, including browsers where storage is unavailable. */
 function stored(key, fallback) {
   try {
     return localStorage.getItem(key) || fallback;
@@ -20,6 +20,7 @@ function stored(key, fallback) {
     return fallback;
   }
 }
+/** Persist the sidebar state without making storage a requirement for navigation. */
 function store(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -28,30 +29,7 @@ function store(key, value) {
   }
 }
 
-export function useTheme() {
-  const [theme, setTheme] = useState(() => stored(THEME_KEY, 'dark'));
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'auto') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', theme);
-    store(THEME_KEY, theme);
-  }, [theme]);
-  return [theme, setTheme];
-}
-
-export function ThemeButton() {
-  const [theme, setTheme] = useTheme();
-  const next = { dark: 'light', light: 'auto', auto: 'dark' };
-  const label = { dark: 'Dark', light: 'Light', auto: 'System' };
-  return (
-    <button type="button" className="icon-btn" onClick={() => setTheme(next[theme] || 'dark')}
-      aria-label={`Theme: ${label[theme]}. Switch to ${label[next[theme]]}`} title={`Theme: ${label[theme]}`}>
-      <Icon name={theme === 'dark' ? 'moon' : theme === 'light' ? 'sun' : 'monitor'} size={16} />
-      <span className="hide-sm">{label[theme]}</span>
-    </button>
-  );
-}
-
+/** Keep account actions in one menu and close it on Escape or an outside click. */
 function UserMenu() {
   const { user, logout, tabSession, signInAnotherAccount } = useAuth();
   const { canInstall, install } = useInstallPrompt(); // "Install app" where the browser offers it
@@ -92,6 +70,7 @@ function UserMenu() {
 }
 
 /** Navigation, grouped; items the role may not use are left out (the gateway enforces access). */
+/** Keep route labels in one place and expose control pages only to the roles that can use them. */
 export function navGroups({ isAdmin, canControl }) {
   return [
     // What every signed-in user does themselves, next to watching
@@ -141,6 +120,7 @@ export function PageSkeleton() {
   );
 }
 
+/** Coordinate navigation, breadcrumbs and connection status around the current page. */
 export default function AppShell({ children }) {
   const auth = useAuth();
   const { connection, connectionNote, events, nowPlaying } = useLive();
@@ -262,7 +242,6 @@ export default function AppShell({ children }) {
             <Link to="/events" className="icon-btn bell" aria-label={unread ? `${unread} new important events. Open the event centre` : 'Open the event centre'}>
               <Icon name="bell" size={17} />{unread > 0 && <span className="badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
             </Link>
-            <ThemeButton />
             <UserMenu />
           </div>
         </header>

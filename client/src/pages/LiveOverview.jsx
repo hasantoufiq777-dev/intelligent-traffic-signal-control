@@ -8,6 +8,7 @@ import { useLive } from '../hooks/useLiveSocket.js';
 // Grid layout matches the map: J2 J3 on top (north), J0 J1 below
 const ORDER = ['J2', 'J3', 'J0', 'J1'];
 
+/** Combine the live junction states, communication metrics and recent events in one overview. */
 export default function LiveOverview() {
   const live = useLive();
   const tls = live.latest?.tls || {};

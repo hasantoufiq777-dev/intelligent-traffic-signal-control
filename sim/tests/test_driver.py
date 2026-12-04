@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 from typing import Any, Dict, List
+from pathlib import Path
 
 from sim.commands import CommandReader
 from sim.runner import run_simulation
@@ -38,6 +39,17 @@ def _live_run(plan: Dict[int, List[Dict[str, Any]]], **kw: Any):
 
 def _driver_msgs(msgs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [m for m in msgs if m["type"] == "driver"]
+
+
+def test_active_driver_can_finish_after_the_scenario_horizon(tmp_path: Path) -> None:
+    source = Path(__file__).resolve().parents[1] / "scenarios" / "emergency.yaml"
+    scenario = tmp_path / "drive_grace.yaml"
+    scenario.write_text(source.read_text(encoding="utf-8").replace("duration: 1000", "duration: 125"), encoding="utf-8")
+    plan = {100: [{"cmd": "drive_start", "from": "bottom0J0", "to": "J3top1", "step_delay": 0}]}
+    _, msgs = _live_run(plan, scenario=str(scenario), max_steps=None, output_dir=tmp_path)
+    finished = next(m for m in _driver_msgs(msgs) if m["status"] == "finished")
+    assert 125 < finished["t"] < 725
+    assert finished["report"]["finished"] is True
 
 
 def test_command_reader_parses_json_lines_and_skips_bad_ones() -> None:

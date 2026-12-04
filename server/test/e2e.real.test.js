@@ -75,7 +75,7 @@ describe.skipIf(!enabled)('end-to-end with the real SUMO simulation', () => {
     const ask = (name, body) => new Promise((resolve) => socket.emit(name, body, resolve));
     try {
       await new Promise((r) => socket.on('init', r));
-      await S.post('/api/live/start')
+      const first = await S.post('/api/live/start')
         .send({ scenario: 'emergency', network: 'grid2x2', controller: 'adaptive_ev_vanet', seed: 1 }).expect(202);
       await waitFor(() => gw.live.network !== null && gw.live.driver.public().available, 60_000);
       expect((await ask('driver:claim', { from: 'bottom0J0', to: 'J3top1' })).ok).toBe(true);
@@ -89,6 +89,10 @@ describe.skipIf(!enabled)('end-to-end with the real SUMO simulation', () => {
       const trip = (await S.get('/api/driver')).body.trips[0];
       expect(trip).toMatchObject({ status: 'finished', reason: 'finished', vid: (await S.get('/api/profile')).body.car.vid });
       expect(trip.report.distance_m).toBeGreaterThan(400);
+      await waitFor(() => gw.live.current.run_id !== first.body.run_id && gw.live.network !== null, 45_000);
+      expect(gw.live.current.entry).toEqual(first.body.entry);
+      expect(gw.live.driver.public()).toMatchObject({ available: true, busy: false });
+      expect((await ask('driver:claim', { from: 'bottom0J0', to: 'J3top1' })).ok).toBe(true);
     } finally {
       socket.close();
       await gw.close();

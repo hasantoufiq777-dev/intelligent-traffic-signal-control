@@ -10,14 +10,17 @@ const SECTIONS = [
   ['results', 'Results'], ['limits', 'Limitations'], ['future', 'Future work'], ['tech', 'Technologies'],
 ];
 
+/** Present a documented equation together with its explanatory note. */
 function Formula({ children, note }) {
   return <p className="formula"><code>{children}</code>{note && <span className="small muted"> {note}</span>}</p>;
 }
 
+/** Group related components in the documentation's architecture diagram. */
 function Box({ children, wide }) {
   return <div className={`arch-box${wide ? ' wide' : ''}`}>{children}</div>;
 }
 
+/** Explain the simulation modules and link their technical descriptions from the contents navigation. */
 export default function Docs() {
   return (
     <div className="docs">

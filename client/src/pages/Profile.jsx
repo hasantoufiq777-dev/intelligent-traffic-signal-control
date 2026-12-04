@@ -6,6 +6,7 @@ import DriverProfile from '../components/DriverProfile.jsx';
 import { useLive } from '../hooks/useLiveSocket.js';
 import { tripRoute } from '../lib/roads.js';
 
+/** Show the signed-in driver's profile and recorded driving results. */
 export default function Profile() {
   const { myDrive, network } = useLive();
   const [data, setData] = useState(null);

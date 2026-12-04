@@ -4,14 +4,25 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../hooks/useAuth.js';
+import AuthTrafficIllustration from '../components/AuthTrafficIllustration.jsx';
 
 const MIN_PASSWORD = 10;
 
+/** Share the sign-in layout across registration and password-recovery screens. */
 function AuthShell({ title, lead, children, footer }) {
   return (
     <div className="auth-page">
-      <section className="card auth-card" aria-labelledby="auth-h">
+      <aside className="auth-intro" aria-label="About VANET Traffic">
         <div className="auth-brand"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span> VANET Traffic</div>
+        <div className="auth-intro-copy">
+          <h2>Intelligent networks.<br />Smarter cities.</h2>
+          <p>Connected infrastructure, adaptive traffic signals and intelligent urban mobility.</p>
+        </div>
+        <AuthTrafficIllustration />
+        <div className="auth-intro-footer"><span>Connected infrastructure</span><span>Adaptive signals</span><span>Traffic analytics</span></div>
+      </aside>
+      <div className="auth-form-area">
+      <section className="card auth-card" aria-labelledby="auth-h">
         <h1 id="auth-h">{title}</h1>
         {lead && <p className="muted" style={{ margin: 0 }}>{lead}</p>}
         {children}
@@ -20,10 +31,12 @@ function AuthShell({ title, lead, children, footer }) {
       <p className="muted small auth-note">
         Intelligent traffic signal control over vehicular networks
       </p>
+      </div>
     </div>
   );
 }
 
+/** Pair each authentication input with its label, validation message and help text. */
 function Field({ label, hint, error, ...input }) {
   const id = `f-${input.name}`;
   return (
@@ -37,6 +50,7 @@ function Field({ label, hint, error, ...input }) {
 /** Field messages from the gateway's validation ({issues: [{path, message}]}). */
 const fieldErrors = (err) => Object.fromEntries((err.body?.issues || []).map((i) => [i.path, i.message]));
 
+/** Keep submission progress and gateway validation errors consistent across authentication forms. */
 function useSubmit(action) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -58,6 +72,7 @@ function useSubmit(action) {
   return { busy, error, fields, submit };
 }
 
+/** Sign in for the browser or the current tab using the existing session flow. */
 export function Login() {
   const auth = useAuth();
   const [email, setEmail] = useState('');
@@ -66,9 +81,9 @@ export function Login() {
   const [tabOnly, setTabOnly] = useState(auth.tabLogin);
   const { busy, error, fields, submit } = useSubmit(() => auth.login(email, password, { tab: tabOnly }));
   return (
-    <AuthShell title={auth.tabLogin ? 'Sign in to this tab' : 'Sign in'}
+    <AuthShell title={auth.tabLogin ? 'Sign in to this tab' : 'Welcome back'}
       lead={auth.tabLogin ? 'Use another account here. Your other tabs keep the account they are signed in with.'
-        : 'Sign in to watch the live traffic simulation and the research results.'}
+        : 'Sign in to your traffic management workspace.'}
       footer={(
         <>
           <Link to="/forgot-password">Forgot your password?</Link>
@@ -94,6 +109,7 @@ export function Login() {
   );
 }
 
+/** Create a viewer account only when registration is enabled by an administrator. */
 export function Register() {
   const auth = useAuth();
   const [form, setForm] = useState({ name: '', email: '', password: '', again: '' });
@@ -121,6 +137,7 @@ export function Register() {
   );
 }
 
+/** Request a reset link without exposing whether an account exists. */
 export function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(null);
@@ -141,6 +158,7 @@ export function ForgotPassword() {
   );
 }
 
+/** Validate the repeated password and submit it with the reset token from the URL. */
 export function ResetPassword() {
   const [params] = useSearchParams();
   const navigate = useNavigate();

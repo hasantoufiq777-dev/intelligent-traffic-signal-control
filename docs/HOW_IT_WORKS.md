@@ -649,7 +649,7 @@ The same ambulance **without** priority was slower (checked by a test).
 - the dispatch wiring in `sim/runner.py`;
 - `MockAmbulances` in `sim/mock_sim.py`;
 - `server/src/app.js` and `protocol.js`;
-- `client/src/pages/Admin.jsx` (`AmbulanceDispatch`), `client/src/pages/Research.jsx`
+- `client/src/pages/Admin.jsx` (`AmbulanceDispatch`), `client/src/pages/ResearchPages.jsx`
   (`DispatchedTrips`), `client/src/lib/roads.js`.
 
 **Tested by:**

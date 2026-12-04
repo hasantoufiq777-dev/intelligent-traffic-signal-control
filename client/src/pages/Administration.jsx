@@ -8,6 +8,7 @@ const PAGE = 25;
 const ROLES = ['VIEWER', 'RESEARCHER', 'ADMIN'];
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : '–');
 
+/** Reload administration data when its inputs change and expose request failures to the page. */
 function useLoader(load, deps) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -20,6 +21,7 @@ function useLoader(load, deps) {
   return { data, error, reload };
 }
 
+/** Move through the current result set without losing its other filters. */
 function Pager({ offset, total, onChange }) {
   if (total <= PAGE) return null;
   return (
@@ -31,11 +33,13 @@ function Pager({ offset, total, onChange }) {
   );
 }
 
+/** Show the outcome of an administration action in a consistent status region. */
 function Message({ msg }) {
   return msg ? <div className={`notice${msg.error ? ' error' : ''}`} role="status">{msg.text}</div> : null;
 }
 
 // ---------------------------------------------------------------- users
+/** Create and manage user accounts through the role-protected administration endpoints. */
 function Users() {
   const { user: me } = useAuth();
   const [offset, setOffset] = useState(0);
@@ -152,6 +156,7 @@ function Users() {
 }
 
 // ---------------------------------------------------------------- sessions
+/** List active sessions and allow administrators to revoke selected sessions. */
 function Sessions() {
   const [offset, setOffset] = useState(0);
   const { data, error, reload } = useLoader(() => api.sessions(PAGE, offset), [offset]);
@@ -202,6 +207,7 @@ const AUDIT_ACTIONS = ['login', 'login_fail', 'logout', 'register', 'access_deni
   'password_change', 'password_reset_request', 'password_reset_link', 'password_reset', 'session_revoke', 'settings_update',
   'sim_start', 'sim_stop', 'driver_toggle', 'driver_release', 'gui_toggle', 'capacity_reject'];
 
+/** Browse recorded account and simulation actions with the available filters. */
 function Audit() {
   const [offset, setOffset] = useState(0);
   const [action, setAction] = useState('');
@@ -242,6 +248,7 @@ function Audit() {
 }
 
 // ---------------------------------------------------------------- settings and system
+/** Edit the gateway settings exposed to administrators. */
 function Settings() {
   const { data, error, reload } = useLoader(() => api.settings(), []);
   const { refresh } = useAuth();
@@ -280,6 +287,7 @@ function Tile({ k, v, sub }) {
   return <div className="tile"><div className="k">{k}</div><div className="v num">{v}</div>{sub && <div className="sub">{sub}</div>}</div>;
 }
 
+/** Present the gateway's reported health and capacity measurements. */
 function SystemHealth() {
   const { data, error, reload } = useLoader(() => api.system(), []);
   useEffect(() => {
@@ -325,6 +333,7 @@ const TABS = [
   { id: 'system', title: 'System', el: <><SystemHealth /><Settings /></> },
 ];
 
+/** Switch between user management, sessions, audit records, settings and system health. */
 export default function Administration() {
   const [tab, setTab] = useState('users');
   return (

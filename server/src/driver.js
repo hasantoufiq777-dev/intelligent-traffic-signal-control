@@ -228,6 +228,7 @@ export class DriverSeat {
       if (mine || !this.seat) this.state = null;
     } else if (mine) {
       this.state = msg;
+      if (msg.status === 'driving') this.live.repeatForDrivers = true;
     }
     this.io.to(this.room).emit('driver', msg);
   }

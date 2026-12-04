@@ -110,6 +110,7 @@ export const api = {
   runs: (limit = 20, offset = 0) => request(`/api/runs${q({ limit, offset })}`),
   run: (id) => request(`/api/runs/${encodeURIComponent(id)}`),
   start: (entry) => post('/api/live/start', entry),
+  startIfIdle: (entry) => post('/api/live/start?if_idle=1', entry),
   stop: () => post('/api/live/stop'),
   // Playback of the running simulation (wall-clock pacing only): pause, resume, speed 0.5/1/2/4, restart
   pause: () => post('/api/live/pause'),

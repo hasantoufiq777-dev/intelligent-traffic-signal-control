@@ -4,6 +4,7 @@
 import { phaseName } from '../lib/labels.js';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CATEGORY_LABEL, categoryOf, continuousAngle, FLAG, fieldIndex, has, KIND_LABEL, sizeOf, vehicleKind } from '../lib/vehicles.js';
+import { useVehiclePlayback } from '../hooks/useVehiclePlayback.js';
 import { CarBody, CarIcon } from './CarShape.jsx';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import Icon from './Icon.jsx';
@@ -387,9 +388,10 @@ function useView(geo) {
 }
 
 function TrafficMapInner({
-  network, vehicles, tlsState, zoneState, edgeSpeeds, incidents, evRoutes, followId, onSelect,
-  selectedJunction, onSelectJunction, stale, routeOverlay = null,
+  network, vehicles: liveVehicles, tlsState, zoneState, edgeSpeeds, incidents, evRoutes, followId, onSelect,
+  selectedJunction, onSelectJunction, stale, routeOverlay = null, compactDetails = false,
 }) {
+  const vehicles = useVehiclePlayback(liveVehicles);
   const geo = useMemo(() => (network ? buildGeometry(network) : null), [network]);
   const hatchId = `no-heavy-${useId().replace(/[^a-zA-Z0-9]/g, '')}`; // unique per map on the page
   const svgRef = useRef(null);
@@ -500,6 +502,7 @@ function TrafficMapInner({
       <svg
         ref={svgRef}
         className={`map-svg${zoomed ? ' zoomed' : ''}`}
+        style={{ '--vehicle-frame-duration': `${(vehicles?.displayInterval ?? 1000) + 60}ms` }}
         viewBox={`0 0 ${geo.width} ${geo.height}`}
         role="application"
         aria-label={`Traffic map with ${rows.length} vehicles. Arrow keys move the map, plus and minus zoom. Select a car or a junction for details.`}
@@ -798,9 +801,9 @@ function TrafficMapInner({
       )}
 
       {layers.priority && geo.junctions.some((j) => tlsState?.[j.id]?.dynamic) && (
-        <div className="signal-decisions" aria-live="polite" aria-label="Signal decisions">
-          <div className="small muted">Signal decisions (the road with the most cars goes first, down to the next queue)</div>
-          <ul>
+        <details className="signal-decisions map-legend-box" open={!compactDetails}>
+          <summary>Signal decisions</summary>
+          <ul aria-live="polite">
             {geo.junctions.filter((j) => tlsState?.[j.id]?.dynamic).map((j) => {
               const dyn = tlsState[j.id].dynamic;
               const ev = tlsState[j.id].phase === 'EV_GREEN';
@@ -813,10 +816,10 @@ function TrafficMapInner({
               );
             })}
           </ul>
-        </div>
+        </details>
       )}
 
-      <details className="map-legend-box" open={typeof window === 'undefined' || window.innerWidth > 700}>
+      <details className="map-legend-box" open={!compactDetails && (typeof window === 'undefined' || window.innerWidth > 700)}>
         <summary>Legend</summary>
         <div className="map-legend" aria-label="Map legend">
           <span className="legend-cars">

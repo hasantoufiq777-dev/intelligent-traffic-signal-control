@@ -30,6 +30,7 @@ from sim.vehicles import is_driven_type
 logger = logging.getLogger(__name__)
 
 _STOP_REQUESTED = False
+LIVE_DRIVER_GRACE_S = 600.0
 
 
 def _handle_signal(signum: int, frame: Any) -> None:
@@ -561,7 +562,11 @@ def run_simulation(
                 seed=seed,
             )
 
-        while t < sim_duration:
+        def finishing_live_drive() -> bool:
+            # A live trip may finish after the scenario horizon. Explicit step limits stay hard.
+            return max_steps is None and driver_mgr is not None and driver_mgr.active
+
+        while t < sim_duration or (t < sim_duration + LIVE_DRIVER_GRACE_S and finishing_live_drive()):
             if _STOP_REQUESTED:
                 was_interrupted = True
                 break
@@ -899,7 +904,7 @@ def run_simulation(
                 # Paused from the dashboard: SUMO is not stepped until resumed (or stopped)
                 playback.wait_while_paused(driver_commands, t, lambda: _STOP_REQUESTED)
 
-            if t > 60.0 and sumo_api.simulation.getMinExpectedNumber() <= 0:
+            if t > 60.0 and sumo_api.simulation.getMinExpectedNumber() <= 0 and not finishing_live_drive():
                 break
 
         if driver_mgr is not None and driver_mgr.active:
