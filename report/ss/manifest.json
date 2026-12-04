@@ -1,0 +1,188 @@
+[
+  {
+    "file": "01-sign-in.png",
+    "title": "Sign in",
+    "description": "The authentication gateway opens the VANET workspace after login. The city artwork illustrates connected infrastructure.",
+    "route": "/login"
+  },
+  {
+    "file": "02-registration.png",
+    "title": "Create an account",
+    "description": "The gateway exposes self-registration when the administrator enables it.",
+    "route": "/register"
+  },
+  {
+    "file": "03-forgot-password.png",
+    "title": "Password recovery",
+    "description": "The user requests password recovery without accessing the dashboard.",
+    "route": "/forgot-password"
+  },
+  {
+    "file": "04-reset-password.png",
+    "title": "Set a new password",
+    "description": "This form is opened from a reset link. The capture shows the form before submission.",
+    "route": "/reset-password"
+  },
+  {
+    "file": "05-live-traffic.png",
+    "title": "Live Traffic dashboard",
+    "description": "Shows live vehicle positions and signal states, network metrics and operator playback controls. The illustrations and decorative watermark are separate from telemetry.",
+    "route": "/"
+  },
+  {
+    "file": "06-my-drive.png",
+    "title": "My Drive trip planner",
+    "description": "The shared driver seat is available. The user selects an origin and a destination from the current network.",
+    "route": "/drive"
+  },
+  {
+    "file": "07-my-drive-cockpit.png",
+    "title": "Driving cockpit",
+    "description": "Shows the current speed, signal advice, controls and trip progress once the vehicle enters the network.",
+    "route": "/drive"
+  },
+  {
+    "file": "08-my-drive-3d.png",
+    "title": "3D driving view",
+    "description": "The chase camera and driving overlay follow live vehicle data. Buildings and trees provide visual context.",
+    "route": "/drive"
+  },
+  {
+    "file": "09-my-trips.png",
+    "title": "My trips",
+    "description": "Shows the trip recorded during this demonstration, including its status and available measurements.",
+    "route": "/trips"
+  },
+  {
+    "file": "10-live-overview.png",
+    "title": "Live overview",
+    "description": "Shows junction states and charts for queues, waiting time and network throughput.",
+    "route": "/live"
+  },
+  {
+    "file": "11-signals.png",
+    "title": "Signal control",
+    "description": "Shows signal stages, measured queues and controller decisions by approach.",
+    "route": "/signals"
+  },
+  {
+    "file": "12-vanet.png",
+    "title": "Vehicular ad hoc network",
+    "description": "Shows packet delivery, air-interface latency and roadside queue estimates.",
+    "route": "/vanet"
+  },
+  {
+    "file": "13-emergency.png",
+    "title": "Emergency priority",
+    "description": "Shows ambulance information and priority events when available in the selected run.",
+    "route": "/emergency"
+  },
+  {
+    "file": "14-navigation.png",
+    "title": "Navigation",
+    "description": "Shows the selected routing mode and available route analytics.",
+    "route": "/navigation"
+  },
+  {
+    "file": "15-incidents.png",
+    "title": "Incidents",
+    "description": "Shows observed and detected disruptions in the current scenario.",
+    "route": "/incidents"
+  },
+  {
+    "file": "16-work-zone.png",
+    "title": "Work zone",
+    "description": "Shows the alternating shared-lane rules and current state when the scenario enters the work zone.",
+    "route": "/work-zone"
+  },
+  {
+    "file": "17-eco-driving.png",
+    "title": "Eco driving",
+    "description": "Compares available fuel, emissions and speed-advice telemetry.",
+    "route": "/eco"
+  },
+  {
+    "file": "18-driving-advice.png",
+    "title": "Signal timing and driving advice",
+    "description": "Shows signal phase and timing used to produce driver advice.",
+    "route": "/glosa"
+  },
+  {
+    "file": "19-events.png",
+    "title": "Event centre",
+    "description": "Lists simulation and gateway events with chronological filters.",
+    "route": "/events"
+  },
+  {
+    "file": "20-results.png",
+    "title": "Experiment results",
+    "description": "Displays the separate batch evaluation, with scenario filters and exports.",
+    "route": "/results"
+  },
+  {
+    "file": "21-ga.png",
+    "title": "Genetic algorithm optimisation",
+    "description": "Shows tuning history and held-out evaluation for the available parameter targets.",
+    "route": "/ga"
+  },
+  {
+    "file": "22-runs.png",
+    "title": "Run history",
+    "description": "Lists saved scenario runs and exposes recorded results for later inspection.",
+    "route": "/runs"
+  },
+  {
+    "file": "23-documentation.png",
+    "title": "Documentation",
+    "description": "Explains the system architecture and simulation method.",
+    "route": "/docs"
+  },
+  {
+    "file": "24-guided-demo.png",
+    "title": "Guided demo",
+    "description": "Presents the sequence of demonstration scenarios and corresponding navigation.",
+    "route": "/demo"
+  },
+  {
+    "file": "25-run-control.png",
+    "title": "Run control",
+    "description": "Exposes scenario and controller settings, playback commands and the explicit Stop action.",
+    "route": "/admin"
+  },
+  {
+    "file": "26-administration.png",
+    "title": "Administration",
+    "description": "Manages accounts, sessions and operational settings. The listed accounts are isolated test fixtures.",
+    "route": "/administration"
+  },
+  {
+    "file": "27-account.png",
+    "title": "Account settings",
+    "description": "Shows the name and password update forms.",
+    "route": "/account"
+  },
+  {
+    "file": "28-report-incident.png",
+    "title": "Report an incident",
+    "description": "Provides a road selection and a description field for an incident report.",
+    "route": "/report"
+  },
+  {
+    "file": "29-profile.png",
+    "title": "My profile",
+    "description": "Shows the user profile, assigned vehicle and available driving statistics.",
+    "route": "/profile"
+  },
+  {
+    "file": "30-drivers.png",
+    "title": "Drivers",
+    "description": "Shows the administrator’s driver list and each available profile.",
+    "route": "/drivers"
+  },
+  {
+    "file": "31-driver-detail.png",
+    "title": "Driver detail",
+    "description": "Shows the selected driver’s profile, assigned vehicle and available trip statistics.",
+    "route": "/drivers/1"
+  }
+]

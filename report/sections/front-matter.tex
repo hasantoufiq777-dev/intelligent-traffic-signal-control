@@ -1,0 +1,48 @@
+\clearpage
+\chapter*{Acknowledgment}
+\phantomsection
+\addcontentsline{toc}{chapter}{Acknowledgment}
+
+We thank Most. Kaniz Fatema Esha, our supervisor, for guiding this project. We also thank the Department of Computer Science and Engineering at Khulna University of Engineering \& Technology for supporting our CSE 3200 work.
+
+We are grateful to the people who develop and maintain Eclipse SUMO and the other open-source tools we used.
+
+\medskip
+\hfill\textbf{Authors}\par
+
+\clearpage
+\chapter*{Abstract}
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
+
+This project tests whether traffic lights can use messages from connected vehicles to reduce waiting when some vehicles cannot send updates. The simulation also tests ambulance priority, routing around a blocked road, and alternating traffic through one lane at a crash site.
+
+SUMO simulates vehicle movement. A Python program processes vehicle messages and controls the traffic lights. A web dashboard lets users watch the same run, review past results, and take turns driving a simulated car.
+
+The study used 970 simulation runs in six groups. Each setting was tested with the same ten seeds for a fair comparison. Under normal traffic, average waiting was 19.39~s with fixed-time lights and 12.11~s with adaptive lights using SUMO's queue counts. With radio-based control and 20\% of vehicles connected, average waiting rose to 24.74~s. Under heavy traffic, radio-based control with 50\% of vehicles connected reduced average waiting from 37.44~s to 20.23~s. In a separate road-closure test with ambulance priority enabled, rerouting reduced average ambulance travel time from 113.70~s to 63.30~s.
+
+The results show that radio-based traffic control depends on both traffic demand and the share of connected vehicles. Appendix~\ref{app:screenshots} contains 31 screenshots from a separate live SUMO session.
+
+\medskip
+\textbf{Keywords:} VANET, adaptive traffic signals, SUMO, emergency priority, route choice, speed advice.
+
+\clearpage
+\begingroup
+\linespread{1.0}\selectfont
+\setlength{\parskip}{2pt}
+\phantomsection
+\addcontentsline{toc}{chapter}{Contents}
+{\linespread{.94}\selectfont\tableofcontents}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+{\small\linespread{1.0}\selectfont
+\listoffigures
+}
+\endgroup

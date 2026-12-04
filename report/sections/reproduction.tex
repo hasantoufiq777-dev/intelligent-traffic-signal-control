@@ -1,0 +1,68 @@
+\chapter{Running the Project}
+\label{app:reproduction}
+
+\section{Start the Website}
+
+Install Python, Node.js, and Eclipse SUMO. On Windows, set \texttt{SUMO\_HOME} to the simulator's installation directory. Run the commands from the repository root. The setup command uses \path{scripts/setup.mjs}. Create an administrator only if the installation does not already have one.
+
+\begin{quote}
+\small\linespread{1.05}\selectfont
+\begin{verbatim}
+npm run setup
+cd server
+npm run create-admin -- you@example.org
+cd ..
+npm run dev
+\end{verbatim}
+\end{quote}
+
+Open \url{http://localhost:5173} and sign in. In Run Control, choose Accident Zone. Use adaptive emergency control with VANET, A* routing, seed 1, and an eco fraction of 0.6. Start the run, then open Work Zone after the incident starts. To try driving, go to My Drive and pick a start and a destination. My Trips shows the record after you finish or return the car.
+
+\section{Run the Experiments}
+
+The first command runs all the experiments. The second runs fewer cases, which is useful for checking the setup. The third creates a summary. Save a copy of the earlier results if you want to compare them with a new run.
+
+\begin{quote}
+\small\linespread{1.05}\selectfont
+\begin{verbatim}
+npm run sim:experiments
+npm run sim:experiments:quick
+npm run sim:report
+\end{verbatim}
+\end{quote}
+
+\begin{reporttable}
+\captionof{table}{Where to find the project files}\label{tab:reproduction}
+\begin{tabularx}{\linewidth}{@{}L{.31\linewidth}Y@{}}
+\toprule
+\textbf{Item} & \textbf{Repository location}\\
+\midrule
+Run data and case settings & \path{results/raw.csv} and \path{sim/scenarios/}.\\
+Summary and tuning results & \path{results/summary.json} and \path{results/ga/}.\\
+Application screenshots & \path{report/ss/}, including the route manifest.\\
+Gateway and database & \path{server/src/app.js}, \path{server/src/userRoutes.js}, and \path{server/src/db.js}.\\
+Software checks & \path{sim/tests/} and \path{tests/e2e/}.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+\section{Main Gateway Interfaces}
+
+\begin{reporttable}
+\captionof{table}{Selected interfaces for reading and controlling a run}\label{tab:interfaces}
+\begin{tabularx}{\linewidth}{@{}L{.43\linewidth}Y@{}}
+\toprule
+\textbf{Interface} & \textbf{Use}\\
+\midrule
+\texttt{GET} \path{/api/health} & Check gateway health and simulation status.\\
+\texttt{GET} \path{/api/live/status} & Read the state of the active run after signing in.\\
+\texttt{POST} \path{/api/live/start} & Start a scenario with a permitted account.\\
+\texttt{POST} \path{/api/live/pause} and \path{/api/live/resume} & Freeze or continue the same simulation clock.\\
+\texttt{GET} \path{/api/runs/:id} & Review a saved run and its events.\\
+\texttt{GET} \path{/api/experiments/summary} & Read the archived evaluation.\\
+Socket messages \texttt{init}, \texttt{state}, and \texttt{event} & Receive the starting snapshot, state updates, and events.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+SQLite uses the run ID to keep events, state updates, final results, and trips together. If a run stops early, its record shows that it did not finish. Table~\ref{tab:reproduction} points to the code that checks access and handles requests.

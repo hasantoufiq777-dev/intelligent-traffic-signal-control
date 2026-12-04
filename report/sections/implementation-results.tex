@@ -1,0 +1,170 @@
+\chapter{Implementation, Results and Discussions}
+\label{ch:results}
+\input{sections/evaluation-tables}
+
+\section{Introduction}
+
+We got the numbers from saved simulation runs. Separate software checks tested the simulator, the server, and the website. The screenshots show one browser session connected to SUMO.
+
+\section{Experimental Setup}
+
+We chose a starting point for each comparison. We used fixed-time lights to compare signal settings. We used adaptive lights without ambulance priority to measure the effect of giving priority. To compare routes, we kept the priority setting the same. We compared the shared lane with a road closure and tested speed advice with and without the advice on the same controller.
+
+\section{Dataset}
+
+The file \path{results/raw.csv} contains 970 runs, saved on 6 November 2026. There are 97 settings, each tested with seeds 1--10. The error column is empty in all rows. A dash means the table has no value for that measure.
+
+\begin{reporttable}
+\captionof{table}{Runs in the archived experiments}\label{tab:dataset}
+\begin{tabularx}{\linewidth}{@{}L{.25\linewidth}Yrr@{}}
+\toprule
+\textbf{Group} & \textbf{Traffic cases} & \textbf{Settings} & \textbf{Runs}\\
+\midrule
+Signals & Normal and congested & 12 & 120\\
+Emergency priority & Emergency & 12 & 120\\
+Navigation & Navigation and incident & 40 & 400\\
+Eco-driving & Normal and congested & 16 & 160\\
+Ambulance routing & Emergency, incident, and congestion & 12 & 120\\
+Work zone & Accident zone & 5 & 50\\
+\midrule
+\textbf{Total} & Six experiment groups & \textbf{97} & \textbf{970}\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+\section{Evaluation Metrics}
+
+\begin{reporttable}
+\captionof{table}{Measurements used in the results}\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}L{.32\linewidth}Y@{}}
+\toprule
+\textbf{Measure} & \textbf{What it tells us}\\
+\midrule
+Waiting and travel time & Waiting time measures delay. Travel time includes movement from start to finish.\\
+Throughput and maximum queue & Throughput is the completion rate in vehicles per hour. Maximum queue is the largest buildup observed during a run.\\
+Queue estimation error (MAE) & Average absolute gap between the VANET estimates and the reference queue counts.\\
+Packet delivery ratio (PDR) & Share of attempted messages that the channel delivered.\\
+Edge-load variation (CV) & How unevenly traffic is spread across road segments. A lower value means a more even spread.\\
+Search time & Total real processing time spent calculating routes in a run.\\
+Stops and carbon dioxide & Stops per vehicle and modelled CO\textsubscript{2} per kilometre.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+The numbers in the tables are averages across the runs. Where a value follows \(\pm\), it shows how much the results varied. It is the sample standard deviation. We compared runs with the same seed. The analysis used the Wilcoxon signed-rank test for at least six pairs and a paired \(t\)-test for smaller eligible sets \cite{evaluation}. We report how large each change was as well as its \(p\)-value, where available. The analysis made several comparisons without adjusting the \(p\)-values for that number.
+
+\section{Implementation and Quantitative Results}
+\subsection{Signal Control and Connected Vehicles}
+
+\normalsignals
+
+In normal traffic, cars waited an average of 19.39~s with fixed lights. They waited 12.11~s when the adaptive lights used SUMO's queue counts. The average rose to 24.74~s when the light used radio reports and only 20\% of cars were connected. At 50\% connection, it fell to 15.74~s. The number of cars completing their trips per hour changed less than waiting time or queue length.
+
+\congestedsignals
+
+In heavy traffic at 50\% connection, cars waited 20.23~s on average instead of 37.44~s with fixed lights. That is a 46.0\% drop (\(p\approx0.002\)). The average of the largest queues fell from 36.10 cars to 13.70. The rate of completed trips rose from 2,140.20 to 2,359.44 vehicles per hour.
+
+\analysisfigure{penetration.pdf}{Waiting and queue error by connected share}{Dashed lines show fixed-time waiting. Solid lines show the VANET results. Queue error is only defined for the VANET cases}{fig:penetration}
+
+In Figure~\ref{fig:penetration}, the queue counts get closer to SUMO's counts as more cars connect. In heavy traffic, however, the shortest average wait occurred at 50\% connection. A better count can still lead to a different green time, depending on how many cars are on each road.
+
+\subsection{Ambulance Priority and Routing}
+
+\emergencytable
+
+The ambulance trip took an average of 87.60~s with adaptive lights and no priority. It took 65.20~s with priority based on SUMO's data. With radio-based priority, relaying turned on, and the configured loss set to zero, the trip took 65.40~s. In that radio test, ordinary traffic waited 12.54~s on average, up from 12.15~s in the no-priority case.
+
+\analysisfigure{emergency-loss.pdf}{Emergency results at different loss settings}{The dashed line shows average ambulance travel time with adaptive control and no priority}{fig:emergency-loss}
+
+At the 0.5 loss setting, roughly half the messages got through. The ambulance took 64.10~s when cars could pass on alerts and 68.70~s when they could not. The difference was smaller at lower loss settings. A light can still act if it gets a useful alert in time.
+
+\ambulancetable
+
+Rerouting helped most when a road on the ambulance's route was blocked. We left priority on in both cases. Changing the route cut average travel from 113.70~s to 63.30~s, a 44.3\% drop (\(p\approx0.002\)). It made a much smaller difference when the original road was open.
+
+\analysisfigure{ambulance-routing.pdf}{Ambulance routing with preemption enabled}{Comparisons with routing on and off under ordinary, blocked, and congested conditions}{fig:ambulance-route}
+
+\subsection{Civilian Navigation and Incident Detection}
+
+\navigationtable
+
+When 30\% of vehicles used navigation, A* brought the measure of uneven road use down from about 0.85 to 0.756. The average trip changed from 104.68~s to 103.84~s (\(p=0.131\)). In this test, the cars spread out more evenly, but the average trip was only slightly shorter.
+
+With the same share of cars using navigation, A* spent about 395~ms searching in a run. Standard ACO spent 22,167~ms, and tuned ACO spent 6,022~ms. These times are from our test setup. A* took the least search time on this grid.
+
+\analysisfigure{navigation.pdf}{Navigation use, road load, and search time}{Search time uses a logarithmic scale because the values differ greatly across methods}{fig:navigation-comparison}
+
+In a separate test, the system found 0 of 10 stopped cars at 20\% connection, 4 of 10 at 50\%, and 10 of 10 at full connection. These totals combine both navigation settings \cite{incident-data}. The reports from the stopped car mattered because other drivers could pass it.
+
+\subsection{Speed Advice and Emissions}
+
+\ecotable
+
+With fixed lights and normal traffic, using speed advice in every car reduced stops from 1.45 to 0.86 per car. Average waiting dropped from 19.39~s to 13.46~s. The modelled CO\textsubscript{2} figure fell from 253.91 to 246.62~g/km, a 2.87\% drop.
+
+\analysisfigure{eco-advice.pdf}{Eco-driving under normal demand}{Stops and modelled carbon dioxide at four levels of advice use}{fig:eco-advice}
+
+In heavy traffic with adaptive lights, giving every car speed advice changed modelled CO\textsubscript{2} by about 0.17\% (\(p\approx0.846\)). An adaptive light can change its timing as cars arrive. That makes it harder to predict when a driver will get a green.
+
+\subsection{The Accident Work Zone}
+
+\zonetable
+
+Sharing a lane between the two directions cut average waiting from 19.44~s with the road closed to 15.24~s. The ambulance trip got longer, from 66.20~s to 74.20~s. Giving the ambulance a route choice as well brought its average trip down to 60.50~s. The two measures show who gained or lost time.
+
+\analysisfigure{work-zone.pdf}{Waiting and ambulance travel at the work zone}{Directional closure compared with alternating lane access, with and without routing options}{fig:work-zone-comparison}
+
+We saw no collisions or conflicts between opposite directions in these ten-seed cases. Before using this setup on a road, we would need to test that the lane clears safely.
+
+\subsection{Checking the Tuned Settings}
+
+\gatuningtable
+
+The chosen signal settings improved the score by 3.82\% under the original radio settings. Six of the ten later seeds improved (\(p=0.193\)). The chosen ACO settings improved the score by 34.64\% with the original radio settings and by 44.42\% with the second set. All ten seeds improved in both ACO cases. The score includes search work. The chosen ACO settings used fewer ants and repeated the search fewer times \cite{ga-archive}.
+
+\section{Qualitative Results and Software Checks}
+
+We took the screenshots on Windows in Microsoft Edge. The run used SUMO 1.28.0, Python 3.12.4, and Node.js 24.14.1. We chose the accident zone, seed 1, VANET ambulance priority, A* navigation, and a 60\% eco-driving share. We signed in with a test account, watched the work zone, and recorded a drive. Appendix~\ref{app:screenshots} has 31 views from 29 pages. Figures~\ref{ss:6}--\ref{ss:9} show how to plan, drive, and review a trip.
+
+\begin{reporttable}
+\captionof{table}{Software checks and what they cover}\label{tab:software-tests}
+\begin{tabularx}{\linewidth}{@{}L{.30\linewidth}Y@{}}
+\toprule
+\textbf{Check} & \textbf{Recorded coverage}\\
+\midrule
+Simulation regression & Compared 12 reference runs with stored outputs.\\
+Playback & Checked that pausing and changing pace preserved the simulated sequence in the tested runs.\\
+Responsive layout & Historical acceptance check covered 18 pages at six screen widths.\\
+Signed-in load & Mock simulator on one machine with 1,000 clients. The API's 95th-percentile response was 20.3~ms; stream delay was 39~ms at the 95th percentile.\\
+Screenshot session & One real-SUMO browser session; no uncaught page errors were reported.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+For the load test on 12 November 2026, the server and the clients ran on one computer with a mock simulator \cite{load-data}. The screenshot session used real SUMO on one workstation.
+
+\section{Analysis of the Results}
+
+Using the same seed helps us compare different settings under similar traffic. Once a car takes another route or a light stays green longer, the cars behind it may behave differently too. An average can also hide a long wait on one road. In future tests, we should look at the longest red times and at how long the slowest groups wait.
+
+We built a small grid and generated the traffic. The radio model leaves out some real conditions, and SUMO estimates fuel and emissions. A study on public roads would need measured traffic and more kinds of roads.
+
+\section{Objectives Achieved}
+
+\begin{reporttable}
+\captionof{table}{How the project objectives were checked}\label{tab:objectives}
+\begin{tabularx}{\linewidth}{@{}L{.34\linewidth}Y@{}}
+\toprule
+\textbf{Objective} & \textbf{Evidence}\\
+\midrule
+Repeat comparable traffic cases & The batch archive records the case settings and ten matched seeds.\\
+Compare controllers and sensing & The normal and congested tests report waiting, flow, queue size, and VANET queue error.\\
+Study disruptions and traffic services & Separate results cover priority, route choice, incidents, the work zone, and speed advice.\\
+Provide a usable dashboard & The browser walkthrough covers live monitoring, research pages, and the trip planner, cockpit, and trip history.\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+\section{Conclusion}
+
+The lights helped when they had useful information about the queue. In some runs, reports from too few cars led to longer waits. It also mattered whether we measured the whole network or just the ambulance. A change that helped regular traffic could still slow down an emergency trip.

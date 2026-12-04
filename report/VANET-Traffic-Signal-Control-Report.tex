@@ -1,0 +1,140 @@
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}}
+  {\setmonofont{texgyrecursor-regular.otf}}
+\usepackage[top=1in,bottom=1in,left=1.2in,right=1.2in,footskip=11mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\graphicspath{{ss/}{figures/}}
+\hypersetup{
+  pdftitle={VANET-Based Intelligent Traffic Signal Control},
+  pdfauthor={Md. Shahriar Emon Saikat and Md. Toufiq Hasan}
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\linespread{1.24}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.70}
+\renewcommand{\textfraction}{.15}
+\DeclareCaptionFont{kuetcaption}{\fontsize{11}{16.5}\selectfont}
+\captionsetup{font=kuetcaption,justification=centering,skip=6pt,hypcap=false}
+\captionsetup[table]{position=top}
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newif\ifprojectappendices
+
+% Chapter openings follow the centered format used in the sample report.
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}
+  {-12pt}{6pt}{\normalfont\fontsize{14}{21}\selectfont\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}
+  {-12pt}{6pt}{\normalfont\normalsize\bfseries}}
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{11mm}
+  {\centering\normalfont
+    {\fontsize{14}{21}\selectfont\bfseries
+      \MakeUppercase{\@chapapp} \ifprojectappendices\thechapter\else\Roman{chapter}\fi\par}
+    \vspace{5mm}{\fontsize{16}{24}\selectfont\bfseries #1\par}}
+  \nobreak\vspace{9mm}\suppressfloats[t]
+}
+\renewcommand{\@makeschapterhead}[1]{%
+  {\centering\normalfont\fontsize{16}{24}\selectfont\bfseries #1\par}
+  \nobreak\vspace{7mm}
+}
+\makeatother
+
+\newenvironment{reporttable}
+  {\begin{table}[tbp]\small\linespread{1.04}\selectfont}
+  {\end{table}}
+\newcommand{\analysisfigure}[4]{%
+  \begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\linewidth,height=86mm,keepaspectratio]{#1}
+    \captionof{figure}[#2]{#2. #3}
+    \label{#4}
+  \end{figure}
+}
+\newcommand{\reportfigure}[5]{%
+  \par\noindent\begin{minipage}{\linewidth}
+    \centering
+    \linespread{1.02}\selectfont
+    \includegraphics[width=\linewidth,height=91mm,keepaspectratio]{#1}
+    \captionof{figure}[#2]{#2. #3}
+    \label{ss:#5}
+    {\footnotesize Application path \texttt{#4}\par}
+  \end{minipage}\par\smallskip
+}
+\newcommand{\rollentry}[2]{#1\\Roll: #2\par}
+\newcommand{\projecttitle}{VANET-Based Intelligent\\Traffic Signal Control}
+\newcommand{\universityblock}{%
+  Department of Computer Science and Engineering\\
+  Khulna University of Engineering \& Technology\\
+  Khulna 9203, Bangladesh\\
+  December 2026}
+\newcommand{\studentblock}{%
+  \rollentry{Md. Shahriar Emon Saikat}{2207002}
+  \smallskip
+  \&\par
+  \smallskip
+  \rollentry{Md. Toufiq Hasan}{2207049}}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{5mm}
+  {\fontsize{14}{21}\selectfont\bfseries CSE 3200: System Development Project\par}
+  \vspace{11mm}
+  {\fontsize{18}{27}\selectfont\bfseries\MakeUppercase{\projecttitle}\par}
+  \vspace{9mm}
+  {\fontsize{14}{21}\selectfont\bfseries By\par}
+  \vspace{7mm}
+  {\fontsize{14}{21}\selectfont\studentblock}
+  \vspace{12mm}
+  \textbf{Supervisor}\par
+  \textbf{Most. Kaniz Fatema Esha}\\
+  Lecturer, Department of CSE, KUET\par
+  \vfill
+  \includegraphics[width=1.14in,height=1in,keepaspectratio]{kuet-logo.png}\par
+  \medskip
+  {\bfseries\universityblock\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+
+\input{sections/front-matter}
+
+\clearpage
+\pagenumbering{arabic}
+\input{sections/introduction}
+\input{sections/related-works}
+\input{sections/methodology}
+\input{sections/implementation-results}
+\input{sections/impact}
+\input{sections/engineering}
+\input{sections/conclusions}
+
+\appendix
+\projectappendicestrue
+\input{sections/screenshots}
+\input{sections/reproduction}
+\input{sections/references}
+\end{document}
