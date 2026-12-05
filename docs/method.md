@@ -393,7 +393,7 @@ The GA optimises on seeds 101-103, which may simply fit those traffic samples. T
 
 With 10 seeds the smallest possible Wilcoxon p-value is about 0.002. Many comparisons are made, so treat single p-values near 0.05 with caution; no multiple-comparison correction is applied.
 
-**Bookkeeping.** Each run appends one row to `results/raw.csv`. A rerun skips finished rows and retries failed ones, so a long evaluation can be stopped and resumed. Configurations that need GA output are skipped with a warning until the tuned files exist. `--quick` uses 2 seeds, fewer factors and 400 s runs, and writes to `results/quick/`.
+**Bookkeeping.** Each run appends one row to `results/csv/experiments/raw.csv`. A rerun skips finished rows and retries failed ones, so a long evaluation can be stopped and resumed. Configurations that need GA output are skipped with a warning until the tuned files exist. `--quick` uses 2 seeds, fewer factors and 400 s runs, and writes to `results/quick/`.
 
 ---
 

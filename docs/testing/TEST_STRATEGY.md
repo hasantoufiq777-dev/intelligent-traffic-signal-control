@@ -36,7 +36,7 @@ tests, by the browser suites (which run against real SUMO), and by the Python su
 
 | Risk | Tests aimed at it |
 |---|---|
-| Web changes alter research results | `sim/tests/test_regression.py` (12 runs, identical to baseline); live-mode run compared with `results/raw.csv`; diff of `sim/` since the last research commit |
+| Web changes alter research results | `sim/tests/test_regression.py` (12 runs, identical to baseline); live-mode run compared with `results/csv/experiments/raw.csv`; diff of `sim/` since the last research commit |
 | UI shows "running" when it is not | lifecycle tests (crash, failed start, exit without result, gateway restart); browser checks of the now-playing bar |
 | Privilege escalation | 401/403 on every route per role; self-promotion; last-admin protection; socket events from unauthorised users; browser journeys per role |
 | Session theft or forgery | hashed tokens, cookie flags, CSRF, origin checks on API and socket, revocation on sign-out, password change, reset and disabling |

@@ -434,7 +434,7 @@ class GeneticTuner:
 
 
 # --------------------------------------------------------------------------- outputs
-def write_outputs(result: Dict[str, Any], out_dir: Path, params_file: Path) -> None:
+def write_outputs(result: Dict[str, Any], out_dir: Path, params_file: Path, *, csv_dir: Optional[Path] = None) -> None:
     from sim.analytics.plots import plot_ga_convergence
 
     target = result["target"]
@@ -442,7 +442,9 @@ def write_outputs(result: Dict[str, Any], out_dir: Path, params_file: Path) -> N
     (out_dir / f"ga_{target}_history.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
 
     gene_names = list(result["best_chromosome"].keys())
-    with open(out_dir / f"ga_{target}_history.csv", "w", newline="", encoding="utf-8") as f:
+    csv_dir = csv_dir or out_dir
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    with open(csv_dir / f"ga_{target}_history.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["generation", "best_fitness", "generation_best_fitness", "mean_fitness", "n_feasible"] + gene_names)
         for g in result["generations"]:
@@ -575,7 +577,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--population", type=int, default=None)
     ap.add_argument("--generations", type=int, default=None)
     ap.add_argument("--max-steps", type=int, default=None, help="Simulated seconds per run (default: ga.eval_max_steps)")
-    ap.add_argument("--out-dir", type=str, default="results/ga", help="History, cache, plots and evaluation")
+    ap.add_argument("--out-dir", type=str, help="Write history, cache, plots and evaluation to this directory")
     ap.add_argument("--params-file", type=str, default=None, help="Where to write the tuned YAML (default from config)")
     ap.add_argument("--skip-eval", action="store_true", help="Do not run the held-out comparison")
     args = ap.parse_args(argv)
@@ -598,7 +600,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         max_steps = args.max_steps
     workers = args.workers if args.workers is not None else int(ga.get("workers", 1))
 
-    out_dir = Path(args.out_dir)
+    out_dir = Path(args.out_dir or "results/ga")
+    csv_dir = None if args.out_dir else PROJECT_ROOT / "results" / "csv" / "ga"
     out_dir = out_dir if out_dir.is_absolute() else PROJECT_ROOT / out_dir
     params_file = Path(args.params_file or ga[f"{args.target}_params_file"])
     params_file = params_file if params_file.is_absolute() else PROJECT_ROOT / params_file
@@ -613,7 +616,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         tuner = GeneticTuner(args.target, cfg, runner, out_dir, population, generations, tune_seeds, max_steps)
         result = tuner.run()
-        write_outputs(result, out_dir, params_file)
+        write_outputs(result, out_dir, params_file, csv_dir=csv_dir)
         logger.info("Best fitness %.3f (defaults %.3f): %s", result["best_fitness"],
                     result["default_fitness"], result["best_chromosome"])
         if not args.skip_eval:

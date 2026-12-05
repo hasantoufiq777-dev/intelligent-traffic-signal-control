@@ -9,7 +9,7 @@ Compares:
   penetration in {0.2, 0.5, 0.8, 1.0} x loss in {0.0, 0.1, 0.3} over 5 seeds.
 
 Outputs:
-- results/vanet_experiments.csv
+- results/csv/experiments/vanet_experiments.csv
 - results/plot_waiting_time_vs_penetration.png
 - results/plot_queue_mae_vs_penetration.png
 - results/plot_pdr_vs_distance.png
@@ -62,7 +62,7 @@ def run_vanet_experiments(
         losses = [0.0, 0.1, 0.3]
 
     if output_csv is None:
-        output_csv = PROJECT_ROOT / "results" / "vanet_experiments.csv"
+        output_csv = PROJECT_ROOT / "results" / "csv" / "experiments" / "vanet_experiments.csv"
     if plots_dir is None:
         plots_dir = PROJECT_ROOT / "results"
 
@@ -314,7 +314,7 @@ def run_vanet_preemption_experiments(
         seeds = [1, 2, 3, 4, 5]
 
     if output_csv is None:
-        output_csv = PROJECT_ROOT / "results" / "vanet_preemption_experiments.csv"
+        output_csv = PROJECT_ROOT / "results" / "csv" / "experiments" / "vanet_preemption_experiments.csv"
     if plots_dir is None:
         plots_dir = PROJECT_ROOT / "results"
 
@@ -598,7 +598,7 @@ def run_navigation_experiments(
         seeds = list(range(1, 11))
 
     if output_csv is None:
-        output_csv = PROJECT_ROOT / "results" / "navigation_experiments.csv"
+        output_csv = PROJECT_ROOT / "results" / "csv" / "experiments" / "navigation_experiments.csv"
     if plots_dir is None:
         plots_dir = PROJECT_ROOT / "results"
 
@@ -829,7 +829,10 @@ def run_incident_experiments(
     penetrations = penetrations or [0.2, 0.5, 1.0]
     nav_modes = nav_modes or ["none", "astar"]
     seeds = seeds or [1, 2, 3, 4, 5]
-    output_csv = output_csv or (PROJECT_ROOT / "results" / "incident_experiments.csv")
+    results_dir = PROJECT_ROOT / "results"
+    # Custom CSV locations still get their Markdown summary alongside them.
+    summary_path = output_csv.with_suffix(".md") if output_csv else results_dir / "incident_experiments.md"
+    output_csv = output_csv or results_dir / "csv" / "experiments" / "incident_experiments.csv"
     plots_dir = plots_dir or (PROJECT_ROOT / "results")
     output_csv.parent.mkdir(parents=True, exist_ok=True)
 
@@ -878,7 +881,7 @@ def run_incident_experiments(
         writer.writerows(records)
     logger.info("Saved %s", output_csv)
 
-    _write_incident_summary(records, output_csv.with_suffix(".md"))
+    _write_incident_summary(records, summary_path)
     _plot_incident_detection(records, plots_dir)
     return records
 

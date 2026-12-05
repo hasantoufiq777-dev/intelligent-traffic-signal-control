@@ -2,7 +2,8 @@
 
 Each configuration runs the same scenario and seeds (same vehicles and departures). The fair measure
 is the whole network: every car's fuel, CO2, stops and travel time, so the comparison does not depend
-on which cars were picked. Output (default results/eco_select/): raw.csv, summary.json, summary.md.
+on which cars were picked. Default outputs: results/csv/eco_select/raw.csv and the summaries in
+results/eco_select/.
 
     python sim/analytics/compare_eco_select.py                 # normal traffic, fixed-time signals, 5 seeds
     python sim/analytics/compare_eco_select.py --fractions 0.3 --seeds 1 2
@@ -70,10 +71,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--penetration", type=float, default=1.0)
     ap.add_argument("--max-steps", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=max(1, min(4, (os.cpu_count() or 2) - 1)))
-    ap.add_argument("--out", default="results/eco_select")
+    ap.add_argument("--out", help="Write all outputs to this directory (default summary: results/eco_select)")
     args = ap.parse_args(argv)
 
-    out = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
+    out = ROOT / (args.out or "results/eco_select")
+    csv_dir = out if args.out else ROOT / "results" / "csv" / "eco_select"
     out.mkdir(parents=True, exist_ok=True)
     configs = [("none", 0.0, "random")]
     for f in args.fractions:
@@ -86,7 +88,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         rows = list(ex.map(run_job, jobs))
 
-    with open(out / "raw.csv", "w", newline="", encoding="utf-8") as f:
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    with open(csv_dir / "raw.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(jobs[0]) + [k for k, _ in METRICS] + ["error"], extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)

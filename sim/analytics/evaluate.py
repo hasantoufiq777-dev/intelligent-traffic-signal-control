@@ -10,7 +10,7 @@ Suites (all on the 2x2 grid, seeds 1-10 by default):
   nav none, astar, aco, aco_tuned at nav-fraction 0.1/0.3/0.5. Baseline: nav none at the
   same penetration.
 
-Every run is one row in results/raw.csv. A rerun skips rows that already exist (resume).
+Every run is one row in results/csv/experiments/raw.csv. A rerun skips rows that already exist (resume).
 Statistics per scenario and configuration: mean, std, 95% CI (t-distribution), percent
 improvement versus the baseline, and a paired test by seed (Wilcoxon signed-rank with at
 least 6 paired seeds, otherwise a paired t-test).
@@ -512,7 +512,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--suite", choices=list(SUITES) + ["all"], default="all")
     ap.add_argument("--quick", action="store_true", help="2 seeds, reduced factors, shorter runs")
     ap.add_argument("--workers", type=int, default=None)
-    ap.add_argument("--raw", type=str, default=None, help="Raw results CSV (default results/raw.csv, quick: results/raw_quick.csv)")
+    ap.add_argument("--raw", type=str, default=None,
+                    help="Raw results CSV (default results/csv/experiments/raw.csv, or raw_quick.csv in quick mode)")
     ap.add_argument("--out-dir", type=str, default=None,
                     help="summary.json, summary.md and plots (default results/, quick: results/quick/)")
     ap.add_argument("--summary-only", action="store_true", help="Do not run simulations; summarise raw.csv")
@@ -528,7 +529,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         q = Path(p)
         return q if q.is_absolute() else PROJECT_ROOT / q
 
-    raw_path = _abs(args.raw or ("results/raw_quick.csv" if args.quick else "results/raw.csv"))
+    raw_name = "raw_quick.csv" if args.quick else "raw.csv"
+    raw_path = _abs(args.raw) if args.raw else PROJECT_ROOT / "results" / "csv" / "experiments" / raw_name
+    legacy_raw = PROJECT_ROOT / "results" / raw_name
+    # Keep an existing checkpoint usable when upgrading an older workspace.
+    if not args.raw and not raw_path.exists() and legacy_raw.exists():
+        raw_path = legacy_raw
     out_dir = _abs(args.out_dir or ("results/quick" if args.quick else "results"))
     out_dir.mkdir(parents=True, exist_ok=True)
 

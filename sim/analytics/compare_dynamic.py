@@ -1,8 +1,9 @@
 """Fixed-time vs dynamic congestion-aware signal control, on the same traffic.
 
 Every controller runs the same scenario, network and seeds (same vehicles, same departure times),
-so the differences come from the signal control alone. Output (default results/dynamic/):
-raw.csv (one row per run), summary.json and summary.md (mean ± standard deviation over the seeds,
+so the differences come from the signal control alone. The default outputs are
+results/csv/dynamic/raw.csv (one row per run), plus summary.json and summary.md in
+results/dynamic/ (mean ± standard deviation over the seeds,
 and the change against fixed-time).
 
     python sim/analytics/compare_dynamic.py                      # normal + congested, 5 seeds
@@ -135,13 +136,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--max-steps", type=int, default=1000)
     ap.add_argument("--quick", action="store_true", help="600 s runs")
     ap.add_argument("--workers", type=int, default=max(1, min(4, (os.cpu_count() or 2) - 1)))
-    ap.add_argument("--out", default="results/dynamic")
+    ap.add_argument("--out", help="Write all outputs to this directory (default summary: results/dynamic)")
     args = ap.parse_args(argv)
 
     max_steps = 600 if args.quick else args.max_steps
-    out = Path(args.out)
-    if not out.is_absolute():
-        out = ROOT / out
+    out = ROOT / (args.out or "results/dynamic")
+    csv_dir = out if args.out else ROOT / "results" / "csv" / "dynamic"
     out.mkdir(parents=True, exist_ok=True)
     jobs = [{"scenario": s, "controller": c, "seed": seed, "network": args.network, "max_steps": max_steps,
              "penetration": args.penetration}
@@ -155,7 +155,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                   f"{' ERROR ' + row['error'] if row.get('error') else ''}", file=sys.stderr)
 
     fields = ["scenario", "controller", "seed", "penetration", "network"] + [k for k, _, _ in METRICS] + ["error", "wall_s"]
-    with open(out / "raw.csv", "w", newline="", encoding="utf-8") as f:
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    with open(csv_dir / "raw.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)

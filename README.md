@@ -125,7 +125,7 @@ python sim/main.py --scenario <normal|congested|emergency|incident|navigation|ev
   - `fixed`, `adaptive` (true queues), `adaptive_vanet` (VANET queues);
   - `adaptive_ev` (+ preemption from true EV positions), `adaptive_ev_vanet` (+ preemption over V2I/V2V);
   - `adaptive_ev_vanet_tuned` (GA-tuned).
-- **Output:** without `--live` it prints one JSON results dict (waiting/travel times, EV travel time, PDR, missed preemptions, navigation, incident, fuel/CO₂ and eco fields). With `--live` it prints the JSON-lines protocol (see `PROJECT_CONTEXT.md`).
+- **Output:** without `--live` it prints one JSON results dict (waiting/travel times, EV travel time, PDR, missed preemptions, navigation, incident, fuel/CO₂ and eco fields). With `--live` it prints the JSON-lines protocol (see the [project context](docs/PROJECT_CONTEXT.md)).
 
 ## 4. Experiments (headless, outside the web UI)
 
@@ -135,7 +135,7 @@ python sim/main.py --scenario <normal|congested|emergency|incident|navigation|ev
 | `npm run sim:experiments:quick` | All suites, 2 seeds, short runs → `results/quick/` | about 5 min |
 | `npm run sim:experiments` | Full evaluation: suites signals, ev, evroute, nav, eco; 10 seeds → `results/summary.json`, `summary.md`, plots | 1-2 h |
 
-The evaluation resumes where it stopped (`results/raw.csv`). It prints a runtime estimate first, and configurations
+The evaluation resumes where it stopped (`results/csv/experiments/raw.csv`). It prints a runtime estimate first, and configurations
 that need GA output are skipped until `npm run sim:tune` has run. The Results page reads `results/summary.json`.
 `npm run sim:report` regenerates the tables in `docs/results_discussion.md` from those files. The discussion
 paragraphs there are written by hand, so regenerating replaces them with placeholders.
@@ -165,7 +165,7 @@ and the [final acceptance report](docs/testing/FINAL_ACCEPTANCE_REPORT.md) gives
 ## 6. Configuration
 
 - **Simulation:** `sim/config.yaml` (controllers, VANET, eco, navigation, ACO, GA, evaluation) and `sim/scenarios/*.yaml`.
-- **Gateway:** `server/.env`, documented in `server/.env.example` and [server/README.md](server/README.md); production values in `deploy/gateway.env.production.example`. The main ones:
+- **Gateway:** `server/.env`, documented in `server/.env.example` and [gateway guide](docs/development/GATEWAY.md); production values in `deploy/gateway.env.production.example`. The main ones:
 
 | Variable | Meaning |
 |---|---|
@@ -194,12 +194,12 @@ All documentation: [docs/README.md](docs/README.md).
 ## 8. Repository
 
 ```
-PROJECT_CONTEXT.md   project rules, interfaces and protocol
+README.md            project overview and quick start
 package.json         root scripts (setup, dev, test, experiments)
 scripts/             setup.mjs, py.mjs
 sim/                 SUMO + Python simulation
   sumo/              network generators and sim.sumocfg
-    xml/             all SUMO XML: networks/, routes/, gui/, generated/ (see sim/sumo/xml/README.md)
+    xml/             all SUMO XML: networks/, routes/, gui/, generated/
   sensing.py         StateProvider (oracle) interface
   vanet/             channel, messages, nodes (RSU/TMC), network, alerts, glosa (eco-driving), sensing_vanet
   navigation/        graph, astar, aco, navigator
@@ -212,7 +212,7 @@ sim/                 SUMO + Python simulation
 server/              Node gateway (src/, test/, loadtest/, playlist.json)
 client/              React dashboard (src/pages, src/components, src/hooks, src/lib)
 results/             experiment outputs (summary.json, summary.md, plots, ga/)
-docs/                guides, architecture, deployment, testing reports, research (index: docs/README.md)
+docs/                project context, guides, development, architecture, deployment, testing, research
 deploy/              production settings, systemd unit, nginx site, backup script
 ```
 
@@ -225,7 +225,7 @@ deploy/              production settings, systemd unit, nginx site, backup scrip
   - The gateway listens on 4000 and the Vite dev server on 5173.
   - On Windows, allow Node.js through the firewall the first time if other computers should connect.
   - On Linux, open the port (`sudo ufw allow 4000`).
-- **Many viewers (Linux):** raise the open-file limit (`ulimit -n 65535`). The nginx reverse-proxy config is in [server/README.md](server/README.md).
+- **Many viewers (Linux):** raise the open-file limit (`ulimit -n 65535`). The nginx reverse-proxy config is in [gateway guide](docs/development/GATEWAY.md).
 - **libsumo:** it may not load on Windows; the simulation then falls back to TraCI automatically (slower, same results).
 
 ## 10. Limitations

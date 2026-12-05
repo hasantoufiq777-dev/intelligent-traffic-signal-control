@@ -91,24 +91,24 @@ site or one listed in `CORS_ORIGIN`. Passwords (10 to 72 characters) are stored 
 
 Errors are JSON `{error, code}` with `code` one of `unauthenticated` (401), `forbidden` (403), `csrf`,
 `bad_origin`, `invalid` (400, with `issues`), `rate_limited` / `locked` (429), `busy` / `not_running` (409), `not_found`. The live socket checks
-the browser `Origin` too. Full list: [docs/architecture/API.md](../docs/architecture/API.md).
+the browser `Origin` too. Full list: [docs/architecture/API.md](../architecture/API.md).
 
 ## API and Socket.io events
 
 The full reference (every route with its role, the error codes and the socket events) is in
-[`docs/architecture/API.md`](../docs/architecture/API.md).
+[`docs/architecture/API.md`](../architecture/API.md).
 
 ## Production notes (1000+ viewers)
 
-Load-test results are in [loadtest/REPORT.md](loadtest/REPORT.md).
+Load-test results are in [loadtest/REPORT.md](../../server/loadtest/REPORT.md).
 
 **Open-file limit (Linux).** Every WebSocket is a file descriptor. Raise the limit before starting the
 gateway, for example `ulimit -n 65535`, or `LimitNOFILE=65535` in a systemd unit. The default of
 1024 fails before 1000 viewers. Windows has no equivalent limit.
 
 **nginx reverse proxy** (WebSocket upgrade, cached static React build). The complete production files (HTTPS,
-systemd unit, production settings, backups) are in [`deploy/`](../deploy/) and explained in
-[`docs/deployment/DEPLOYMENT.md`](../docs/deployment/DEPLOYMENT.md). Minimal example:
+systemd unit, production settings, backups) are in [`deploy/`](../../deploy/) and explained in
+[`docs/deployment/DEPLOYMENT.md`](../deployment/DEPLOYMENT.md). Minimal example:
 
 ```nginx
 map $http_upgrade $connection_upgrade { default upgrade; '' close; }

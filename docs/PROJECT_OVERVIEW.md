@@ -4,7 +4,7 @@
 works, what was built in each module and in the web platform, the results, and how to run and
 deploy it. A step-by-step explanation per module is in [HOW_IT_WORKS.md](HOW_IT_WORKS.md); all
 documents are listed in [README.md](README.md). For deeper technical detail see
-[method.md](method.md) (design and maths), [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md)
+[method.md](method.md) (design and maths), [project context](PROJECT_CONTEXT.md)
 (interfaces and protocol), [results_discussion.md](results_discussion.md) and
 [../results/summary.md](../results/summary.md) (all evaluated numbers).
 

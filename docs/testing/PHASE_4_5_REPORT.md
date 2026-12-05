@@ -66,7 +66,7 @@ defect, fixed and re-run: on `/admin` at 390 px the controller dropdown was 6 px
 ## 3. Regression of research results
 
 `emergency`, `adaptive_ev_vanet`, seed 1, loss 0.1, relay on, run in **live mode** (so the new output
-code runs) and compared with `results/raw.csv`:
+code runs) and compared with `results/csv/experiments/raw.csv`:
 
 | Metric | Stored | Now |
 |---|---|---|

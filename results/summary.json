@@ -10367,6 +10367,6 @@
     "improvement_note": "Percent improvement versus the suite baseline (positive = better), paired by seed.",
     "quick": false,
     "max_steps": null,
-    "raw_file": "results\\raw.csv"
+    "raw_file": "results/csv/experiments/raw.csv"
   }
 }

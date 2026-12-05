@@ -59,6 +59,8 @@ routes_*.rou.xml
 logs/
 results/raw/
 results/*.csv
+results/csv/runs/
+results/csv/experiments/
 *.log
 
 # Editor & OS files

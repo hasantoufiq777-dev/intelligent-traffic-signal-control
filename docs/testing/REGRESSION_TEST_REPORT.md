@@ -50,7 +50,7 @@ Passed in every full Python run, including the final one (138 passed, 12 Novembe
 ### 1.3 Live mode gives the stored results (Phase 4–5)
 
 `emergency`, `adaptive_ev_vanet`, seed 1, 10 % loss, relay on, run in live mode (so the new output
-code runs), compared with `results/raw.csv`:
+code runs), compared with `results/csv/experiments/raw.csv`:
 
 | Metric | Stored | Live mode |
 |---|---|---|

@@ -217,7 +217,7 @@ def test_navigating_vehicles_avoid_blocked_edge(tmp_path: Path) -> None:
 
 
 def test_ev_preemption_works_with_incident_on_route(tmp_path: Path) -> None:
-    csv_path = PROJECT_ROOT / "results" / "preemption_events_incident_adaptive_ev_vanet_s1.csv"
+    csv_path = PROJECT_ROOT / "results" / "csv" / "runs" / "preemption_events_incident_adaptive_ev_vanet_s1.csv"
     if csv_path.exists():
         csv_path.unlink()
     r = _run(tmp_path, "ev", controller="adaptive_ev_vanet", penetration=1.0, max_steps=600)

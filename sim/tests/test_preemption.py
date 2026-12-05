@@ -185,7 +185,7 @@ def test_preemption_events_csv_generated(tmp_path: Path) -> None:
         gui=False,
         live=False,
     )
-    preempt_csv = PROJECT_ROOT / "results" / "preemption_events_emergency_adaptive_ev_s1.csv"
+    preempt_csv = PROJECT_ROOT / "results" / "csv" / "runs" / "preemption_events_emergency_adaptive_ev_s1.csv"
     assert preempt_csv.exists(), f"Missing preemption events CSV at {preempt_csv}"
 
     lines = preempt_csv.read_text(encoding="utf-8").strip().splitlines()

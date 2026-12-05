@@ -17,6 +17,8 @@ server/.env
 .env.*
 !.env.docker.example
 results/tripinfo
+results/csv/runs
+results/csv/experiments
 sim/sumo/xml/generated/*
 !sim/sumo/xml/generated/.gitkeep
 tests/e2e/output

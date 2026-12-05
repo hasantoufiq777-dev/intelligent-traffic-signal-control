@@ -3,7 +3,8 @@
 Configurations: no eco cars; GLOSA; GLOSA + announced light changes; GLOSA + eco-routing; all three.
 Every configuration uses the same scenario, seeds and departures. Whole-network results decide whether a
 feature helps, so a gain for eco cars cannot hide a loss for other traffic. Differences use paired t-tests
-over the seeds. Output (default results/eco_features/): raw.csv, summary.json and summary.md.
+over the seeds. Default outputs: results/csv/eco_features/raw.csv and the summaries in
+results/eco_features/.
 
     python sim/analytics/compare_eco_features.py
     python sim/analytics/compare_eco_features.py --seeds 1 2 --max-steps 600   # short check
@@ -143,17 +144,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--penetration", type=float, default=0.5)
     ap.add_argument("--max-steps", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=max(1, min(4, (os.cpu_count() or 2) - 1)))
-    ap.add_argument("--out", default="results/eco_features")
+    ap.add_argument("--out", help="Write all outputs to this directory (default summary: results/eco_features)")
     args = ap.parse_args(argv)
 
-    out = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
+    out = ROOT / (args.out or "results/eco_features")
+    csv_dir = out if args.out else ROOT / "results" / "csv" / "eco_features"
     out.mkdir(parents=True, exist_ok=True)
     jobs = [{"controller": c, "scenario": s, "config": cfg, "seed": seed, "penetration": args.penetration,
              "max_steps": args.max_steps} for c in args.controllers for s in args.scenarios for cfg in CONFIGS for seed in args.seeds]
     print(f"{len(jobs)} runs on {args.workers} workers", file=sys.stderr)
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         rows = list(ex.map(run_job, jobs))
-    with open(out / "raw.csv", "w", newline="", encoding="utf-8") as f:
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    with open(csv_dir / "raw.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(jobs[0]) + KEYS + ["error"], extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)

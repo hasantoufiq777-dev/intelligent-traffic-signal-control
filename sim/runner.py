@@ -163,7 +163,8 @@ def run_simulation(
     ev_routing: ambulances choose and update their route with A* on the TMC map
     (sim/navigation/ev_router.py). Off: they keep the route from the scenario file.
 
-    output_dir: where tripinfo and the preemption-events CSV go (default results/).
+    output_dir: override the output directory for tripinfo and run CSVs.
+    By default, CSVs go to results/csv/runs/ and tripinfo goes to results/tripinfo/.
     Parallel callers such as the GA pass a private directory so runs never share files.
     """
     global _STOP_REQUESTED
@@ -263,12 +264,12 @@ def run_simulation(
 
     # 3. Setup outputs
     results_dir = Path(output_dir) if output_dir is not None else project_root / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    csv_dir = results_dir if output_dir is not None else results_dir / "csv" / "runs"
 
     tripinfo_path = results_dir / "tripinfo" / f"tripinfo_{file_tag}.xml"
     tripinfo_path.parent.mkdir(parents=True, exist_ok=True)
     if metrics_csv_path is None:
-        metrics_csv_path = results_dir / f"metrics_{scenario_name}_{controller}_s{seed}.csv"
+        metrics_csv_path = csv_dir / f"metrics_{scenario_name}_{controller}_s{seed}.csv"
 
     logger_step = StepMetricsLogger(metrics_csv_path)
 
@@ -1097,7 +1098,8 @@ def run_simulation(
             all_preemption_records.extend(ctrl.preemption_records)
 
     if all_preemption_records:
-        preempt_csv_path = results_dir / f"preemption_events_{scenario_name}_{controller}_s{seed}.csv"
+        csv_dir.mkdir(parents=True, exist_ok=True)
+        preempt_csv_path = csv_dir / f"preemption_events_{scenario_name}_{controller}_s{seed}.csv"
         with open(preempt_csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(
                 f, fieldnames=["time", "tls_id", "vehicle_id", "eta_at_trigger", "duration"]

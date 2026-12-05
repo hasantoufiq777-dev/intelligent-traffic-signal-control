@@ -67,6 +67,6 @@ Role permissions:
 ## 4. Rules kept through all phases
 
 - The simulation's algorithms, execution order and results are not changed; stored results must
-  reproduce (regression check against `results/raw.csv`).
+  reproduce (regression check against `results/csv/experiments/raw.csv`).
 - No fabricated live data: a page shows simulation data or says that none is available.
 - Every phase ends with: Python tests, gateway tests, client tests, build, and an update of the docs.

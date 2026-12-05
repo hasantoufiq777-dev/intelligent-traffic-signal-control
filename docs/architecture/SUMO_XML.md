@@ -1,6 +1,6 @@
 # SUMO XML files
 
-All XML used by the simulation is kept here.
+All XML used by the simulation is kept in [sim/sumo/xml](../../sim/sumo/xml/).
 
 | Folder | Contents | In git |
 |---|---|---|
