@@ -1,17 +1,23 @@
+% !TEX program = xelatex
 \documentclass[a4paper,12pt,oneside]{report}
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}
   {\setmainfont{Times New Roman}}
-  {\setmainfont{texgyretermes-regular.otf}[
-    BoldFont=texgyretermes-bold.otf,
-    ItalicFont=texgyretermes-italic.otf,
-    BoldItalicFont=texgyretermes-bolditalic.otf]}
+  {\setmainfont{STIXGeneral.ttf}[
+    Path=fonts/,
+    BoldFont=STIXGeneralBol.ttf,
+    ItalicFont=STIXGeneralItalic.ttf,
+    BoldItalicFont=STIXGeneralBolIta.ttf]}
 \IfFontExistsTF{Courier New}
   {\setmonofont{Courier New}}
-  {\setmonofont{texgyrecursor-regular.otf}}
+  {\setmonofont{DejaVuSansMono.ttf}[
+    Path=fonts/,
+    BoldFont=DejaVuSansMono-Bold.ttf,
+    ItalicFont=DejaVuSansMono-Oblique.ttf,
+    BoldItalicFont=DejaVuSansMono-BoldOblique.ttf]}
 \usepackage[top=1in,bottom=1in,left=1.2in,right=1.2in,footskip=11mm]{geometry}
 \usepackage{graphicx}
-\usepackage{array,booktabs,tabularx}
+\usepackage{array,tabularx}
 \usepackage{caption}
 \usepackage{needspace}
 \usepackage[unicode,hidelinks]{hyperref}
@@ -19,7 +25,7 @@
 \graphicspath{{ss/}{figures/}}
 \hypersetup{
   pdftitle={VANET-Based Intelligent Traffic Signal Control},
-  pdfauthor={Md. Shahriar Emon Saikat and Md. Toufiq Hasan}
+  pdfauthor={MD. Shahariar Emon Saikat and Md. Toufiq Hasan}
 }
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
@@ -27,7 +33,13 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{2em}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
+\setlength{\arrayrulewidth}{.55pt}
+\renewcommand{\arraystretch}{1.19}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\intextsep}{10pt plus 3pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
 \renewcommand{\topfraction}{.85}
 \renewcommand{\bottomfraction}{.70}
 \renewcommand{\textfraction}{.15}
@@ -46,12 +58,12 @@
 \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}
   {-12pt}{6pt}{\normalfont\normalsize\bfseries}}
 \renewcommand{\@makechapterhead}[1]{%
-  \vspace*{11mm}
+  \vspace*{6mm}
   {\centering\normalfont
     {\fontsize{14}{21}\selectfont\bfseries
       \MakeUppercase{\@chapapp} \ifprojectappendices\thechapter\else\Roman{chapter}\fi\par}
-    \vspace{5mm}{\fontsize{16}{24}\selectfont\bfseries #1\par}}
-  \nobreak\vspace{9mm}\suppressfloats[t]
+    \vspace{3mm}{\fontsize{16}{24}\selectfont\bfseries #1\par}}
+  \nobreak\vspace{6mm}\suppressfloats[t]
 }
 \renewcommand{\@makeschapterhead}[1]{%
   {\centering\normalfont\fontsize{16}{24}\selectfont\bfseries #1\par}
@@ -60,24 +72,29 @@
 \makeatother
 
 \newenvironment{reporttable}
-  {\begin{table}[tbp]\small\linespread{1.04}\selectfont}
+  {\begin{table}[!htbp]\small\linespread{1.04}\selectfont\centering}
   {\end{table}}
-\newcommand{\analysisfigure}[4]{%
-  \begin{figure}[tbp]
+\newcommand{\visualnote}[1]{\par\smallskip{\raggedright\small #1\par}}
+\newcommand{\analysisfigure}[5]{%
+  \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\linewidth,height=86mm,keepaspectratio]{#1}
     \captionof{figure}[#2]{#2. #3}
     \label{#4}
+    \visualnote{#5}
   \end{figure}
 }
-\newcommand{\reportfigure}[5]{%
+\newcommand{\reportfigure}[6]{%
   \par\noindent\begin{minipage}{\linewidth}
     \centering
     \linespread{1.02}\selectfont
-    \includegraphics[width=\linewidth,height=91mm,keepaspectratio]{#1}
+    \setlength{\fboxsep}{0pt}%
+    \setlength{\fboxrule}{.5pt}%
+    \fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxrule\relax,height=87mm,keepaspectratio]{#1}}
     \captionof{figure}[#2]{#2. #3}
     \label{ss:#5}
-    {\footnotesize Application path \texttt{#4}\par}
+    {\footnotesize Page \texttt{#4}\par}
+    \visualnote{#6}
   \end{minipage}\par\smallskip
 }
 \newcommand{\rollentry}[2]{#1\\Roll: #2\par}
@@ -88,9 +105,7 @@
   Khulna 9203, Bangladesh\\
   December 2026}
 \newcommand{\studentblock}{%
-  \rollentry{Md. Shahriar Emon Saikat}{2207002}
-  \smallskip
-  \&\par
+  \rollentry{MD. Shahariar Emon Saikat}{2207002}
   \smallskip
   \rollentry{Md. Toufiq Hasan}{2207049}}
 
@@ -109,7 +124,7 @@
   {\fontsize{14}{21}\selectfont\studentblock}
   \vspace{12mm}
   \textbf{Supervisor}\par
-  \textbf{Most. Kaniz Fatema Esha}\\
+  \textbf{Most. Kaniz Fatema Isha}\\
   Lecturer, Department of CSE, KUET\par
   \vfill
   \includegraphics[width=1.14in,height=1in,keepaspectratio]{kuet-logo.png}\par
@@ -134,6 +149,7 @@
 
 \appendix
 \projectappendicestrue
+\input{sections/system-design-diagrams}
 \input{sections/screenshots}
 \input{sections/reproduction}
 \input{sections/references}

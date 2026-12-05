@@ -26,7 +26,7 @@
   {
     "file": "05-live-traffic.png",
     "title": "Live Traffic dashboard",
-    "description": "Shows live vehicle positions and signal states, network metrics and operator playback controls. The illustrations and decorative watermark are separate from telemetry.",
+    "description": "Shows live vehicle positions and signal states, network metrics and operator playback controls. ",
     "route": "/"
   },
   {

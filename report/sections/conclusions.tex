@@ -3,11 +3,11 @@
 
 \section{Summary}
 
-Our tests show why the source of the queue count matters. With heavy traffic and half the cars connected, waiting fell from 37.44~s to 20.23~s. With normal traffic and one car in five connected, waiting rose from 19.39~s to 24.74~s. Ambulance priority helped at the lights, and taking another route helped most when a road was blocked. A* spread traffic more evenly in some cases. Speed advice worked best when the lights followed a set schedule. The dashboard lets users see these kinds of changes during a live run.
+The effect of VANET control depended on the traffic demand and the share of vehicles that sent reports. In heavy traffic, with half the cars connected, waiting fell from 37.44~s to 20.23~s. In normal traffic, with one car in five connected, waiting rose from 19.39~s to 24.74~s. Ambulance priority reduced time at signals, while rerouting helped most when the road ahead was blocked. A* spread traffic more evenly in some cases. Speed advice helped most with fixed-time lights. The dashboard lets viewers follow those changes during a run.
 
 \section{Limitations}
 
-The tests used a small grid, computer-generated traffic, and a simple radio model. Fuel, emissions, safety, and travel time on public roads need separate tests. The software tests and browser pictures show what happened under the conditions we used.
+The tests used a small grid, generated traffic, and a simplified radio model. The safety, emissions, fuel, and travel-time results apply to those conditions. Field measurements would be needed to assess the same outcomes on public roads.
 
 \section{Recommendations and Future Work}
 

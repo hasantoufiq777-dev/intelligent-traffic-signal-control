@@ -1,30 +1,36 @@
-\clearpage
+% Keep these two preliminary pages in the KUET template style.
+\begingroup
+\makeatletter
+\renewcommand{\@makeschapterhead}[1]{%
+  {\centering\normalfont\fontsize{16}{24}\selectfont\bfseries #1\par}
+  \nobreak\vspace{2\baselineskip}}
+\makeatother
 \chapter*{Acknowledgment}
 \phantomsection
 \addcontentsline{toc}{chapter}{Acknowledgment}
 
-We thank Most. Kaniz Fatema Esha, our supervisor, for guiding this project. We also thank the Department of Computer Science and Engineering at Khulna University of Engineering \& Technology for supporting our CSE 3200 work.
+We thank our supervisor, Most. Kaniz Fatema Isha, for her guidance and feedback throughout the project. Her suggestions helped us refine the simulation tests and present the results more clearly.
 
-We are grateful to the people who develop and maintain Eclipse SUMO and the other open-source tools we used.
+We also thank the Department of Computer Science and Engineering at Khulna University of Engineering \& Technology for supporting the project. We acknowledge the developers and maintainers of Eclipse SUMO and the other open-source tools used in the work.
 
-\medskip
-\hfill\textbf{Authors}\par
+\vspace{2\baselineskip}
+{\raggedleft\textbf{Authors}\par}
 
-\clearpage
 \chapter*{Abstract}
 \phantomsection
 \addcontentsline{toc}{chapter}{Abstract}
 
-This project tests whether traffic lights can use messages from connected vehicles to reduce waiting when some vehicles cannot send updates. The simulation also tests ambulance priority, routing around a blocked road, and alternating traffic through one lane at a crash site.
+This project examines whether traffic lights can use messages from connected vehicles to reduce waiting time. It also tests ambulance priority, rerouting around a road closure, and alternating traffic through a shared lane at a crash site.
 
-SUMO simulates vehicle movement. A Python program processes vehicle messages and controls the traffic lights. A web dashboard lets users watch the same run, review past results, and take turns driving a simulated car.
+Eclipse SUMO simulates the traffic. A Python controller reads vehicle reports and uses them to adjust the signals. The web dashboard displays the live simulation, provides access to saved results, and allows a user to drive a simulated vehicle. The dashboard and simulator were deployed on Railway.
 
-The study used 970 simulation runs in six groups. Each setting was tested with the same ten seeds for a fair comparison. Under normal traffic, average waiting was 19.39~s with fixed-time lights and 12.11~s with adaptive lights using SUMO's queue counts. With radio-based control and 20\% of vehicles connected, average waiting rose to 24.74~s. Under heavy traffic, radio-based control with 50\% of vehicles connected reduced average waiting from 37.44~s to 20.23~s. In a separate road-closure test with ambulance priority enabled, rerouting reduced average ambulance travel time from 113.70~s to 63.30~s.
+The evaluation covered 970 simulation runs across six experiment groups. Each setting was tested with the same ten seeds. In normal traffic, the average wait was 19.39~s with fixed-time lights and 12.11~s with adaptive lights using SUMO's queue counts. With radio-based control and only 20\% of vehicles connected, the average rose to 24.74~s. In heavy traffic, radio-based control with 50\% of vehicles connected reduced the average wait from 37.44~s to 20.23~s. In a separate road-closure test, rerouting reduced average ambulance travel time from 113.70~s to 63.30~s while signal priority remained enabled.
 
-The results show that radio-based traffic control depends on both traffic demand and the share of connected vehicles. Appendix~\ref{app:screenshots} contains 31 screenshots from a separate live SUMO session.
+The results show that the benefits of radio-based control depend on traffic demand and the share of vehicles that can report their position. The findings apply to the simulated scenarios in this report.
 
 \medskip
 \textbf{Keywords:} VANET, adaptive traffic signals, SUMO, emergency priority, route choice, speed advice.
+\endgroup
 
 \clearpage
 \begingroup

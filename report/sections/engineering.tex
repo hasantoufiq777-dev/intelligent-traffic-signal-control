@@ -3,25 +3,24 @@
 
 \section{What Made the Problems Difficult}
 
-The roadside unit cannot count a car that sends no message. Changing a green also changes the next queue, which affects the messages the unit gets. That is why we measured both the error in the count and how long cars actually waited.
+A roadside unit sees only the cars that report, and changing the green changes the queue it will observe next. An ambulance priority request can delay traffic on another road. At a crash site, the shared lane must clear before traffic switches direction.
 
-An ambulance may need a green while cars on another road are already waiting. At a crash site, sharing one lane can help regular traffic and still slow an ambulance. The lane has to clear before changing direction, even when many cars are waiting.
-
-A browser may disconnect while SUMO keeps running. When it reconnects, the server sends a fresh view of the run. Each event, command, and trip has to be tied to the right run so old data cannot be mistaken for a new update.
+The browser can disconnect while SUMO keeps running. The gateway sends a new state snapshot when the browser reconnects, and run IDs keep events and trips attached to the right run.
 
 \begin{reporttable}
 \captionof{table}{Engineering problems and the evidence used to check them}\label{tab:complex-problems}
-\begin{tabularx}{\linewidth}{@{}L{.29\linewidth}YY@{}}
-\toprule
-\textbf{Problem} & \textbf{Design response} & \textbf{Check}\\
-\midrule
-Missing observations & Set connection share, message loss, and freshness explicitly. & Compare queue error and waiting across settings.\\
-Competing priorities & Use matched runs and report ambulance and network outcomes. & Review the emergency and work-zone results.\\
-Shared system state & Use run identifiers and one stream, with access checks for control. & Check browser workflows and gateway behaviour.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.29\linewidth}|Y|Y|}
+\hline
+\textbf{Problem} & \textbf{Design response} & \textbf{Check}\\ \hline
+Missing observations & Set connection share, message loss, and freshness explicitly. & Compare queue error and waiting across settings.\\ \hline
+Competing priorities & Use matched runs and report ambulance and network outcomes. & Review the emergency and work-zone results.\\ \hline
+Shared system state & Use run identifiers and one stream, with access checks for control. & Check browser workflows and gateway behaviour.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:complex-problems} links each engineering problem to a way of checking the design. For example, comparing queue error with waiting time helps show whether a better count actually improves traffic.}
 \end{reporttable}
 
-\section{How We Carried Out the Work}
+\section{Testing and Student Contributions}
 
-We used separate tests for light changes, access to run controls, and browser updates. We saved the seed, settings, and baseline for each comparison. We then tested the tuned settings with different seeds and used the live dashboard to check what a driver or viewer could see.
+We tested signal changes, run permissions, and browser updates separately. For each comparison, we saved the settings, seed, and baseline. We evaluated the tuned settings with different seeds.
+
+\textbf{MD. Shahariar Emon Saikat} worked on the dashboard, driver tools, the accident work zone, on-demand ambulance dispatch, and system checks. \textbf{Md. Toufiq Hasan} worked on the simulator and signal control, ambulance routing, queue levelling, speed advice, and the experiment comparisons.

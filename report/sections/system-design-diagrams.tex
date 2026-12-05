@@ -1,0 +1,28 @@
+\chapter{System Design Diagrams}
+\label{app:design-diagrams}
+
+Figure~\ref{fig:system} shows the application layers. The views below describe user access, the simulation lifecycle, deployment, and the database.
+
+\newcommand{\designview}[4]{%
+  \par\noindent\begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[page=#1,width=\linewidth,height=86mm,keepaspectratio]{system-design-views.pdf}
+    \captionof{figure}[#2]{#2. #3}
+    \label{fig:design-#1}
+    \visualnote{#4}
+  \end{minipage}\par\smallskip
+}
+
+\designview{2}{Use cases}{Signed-in users can monitor traffic or drive. Researchers can control runs within their permissions. Administrators also manage accounts and reports.}{Figure~\ref{fig:design-2} places signed-in users, researchers, and administrators outside the system. Signed-in users share monitoring and driving tasks. Run control and account management require additional permissions.}
+
+\designview{3}{Run activity}{The gateway validates the request before starting a run. A pause holds the current simulation step.}{In Figure~\ref{fig:design-3}, the gateway checks a run request before starting SUMO. A valid request enters the simulation loop. Pausing holds the step and resuming continues that same run.}
+
+\designview{4}{Run sequence}{The Python runner exchanges traffic state with SUMO. The gateway sends updates to the browser.}{Read Figure~\ref{fig:design-4} from top to bottom. The browser sends the request to the gateway, which starts Python. The state returned by SUMO passes back through the runner and gateway to the browser.}
+
+\designview{5}{Run lifecycle}{A normally completed run returns to Stopped. A playback pause remains within Running.}{Figure~\ref{fig:design-5} separates startup, running, and shutdown from error recovery. A paused run stays in the Running state because its process and run ID are still active.}
+
+\designview{6}{Classes and responsibilities}{The gateway creates LiveChannel, which starts the runner and manages the driver seat.}{In Figure~\ref{fig:design-6}, the gateway creates LiveChannel to manage the run and stream its state. LiveChannel also creates DriverSeat so driving commands can be checked against the user who holds the seat.}
+
+\designview{7}{Railway deployment}{The gateway and headless simulator run in one container. A mounted volume holds the SQLite database.}{Figure~\ref{fig:design-7} separates the GitHub build source from the running Railway service. The browser connects to the gateway over HTTPS. The SQLite file is written to a mounted volume so it survives container replacement.}
+
+\designview{8}{SQLite entity relationships}{Solid connectors denote foreign keys. Dashed connectors show references maintained by the application.}{The run ID in Figure~\ref{fig:design-8} links results, events, state samples, and driver trips to their run. Solid lines represent enforced SQLite foreign keys. Dashed lines show links the application maintains itself.}

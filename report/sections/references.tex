@@ -1,5 +1,5 @@
 \clearpage
-\normalsize\linespread{1.02}\selectfont
+\small\linespread{1.0}\selectfont\raggedright
 \setlength{\parskip}{0pt}
 \renewcommand{\bibname}{REFERENCES}
 \makeatletter
@@ -10,7 +10,7 @@
 \begin{thebibliography}{99}
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
-\setlength{\itemsep}{6pt}
+\setlength{\itemsep}{3pt}
 
 \bibitem{sumo-paper}
 P. Alvarez Lopez et al., ``Microscopic Traffic Simulation using SUMO'', 2018 IEEE Intelligent Transportation Systems Conference, 2018.
@@ -50,15 +50,18 @@ T.-H. Nguyen, H.-N. Nguyen, D.-N. Lu, and D.-N. Nguyen, ``A Hybrid Method Based 
 Eclipse SUMO, ``OpenStreetMap,'' SUMO Documentation. Accessed: Dec. 4, 2026. [Online]. Available: \url{https://sumo.dlr.de/docs/Networks/Import/OpenStreetMap.html}.
 
 \bibitem{evaluation}
-VANET project, archived simulation measurements, Nov. 6, 2026. [Data set]. \path{results/raw.csv} and \path{results/summary.json}.
+VANET project, archived simulation measurements, Nov. 6, 2026. [Data set]. \path{results/csv/experiments/raw.csv} and \path{results/summary.json}.
 
 \bibitem{incident-data}
-VANET project, incident-detection run measurements. [Data set]. \path{results/incident_experiments.csv}.
+VANET project, incident-detection run measurements. [Data set]. \path{results/csv/experiments/incident_experiments.csv}.
 
 \bibitem{ga-archive}
 VANET project repository, held-out signal and ACO optimization evaluations. \path{results/ga/ga_signals_evaluation.json} and \path{results/ga/ga_aco_evaluation.json}.
 
 \bibitem{load-data}
 VANET project, gateway load-test measurements, Nov. 12, 2026. [Data set]. \path{docs/testing/data/final-load-steps.json}.
+
+\bibitem{railway-docs}
+Railway, official documentation on \href{https://docs.railway.com/services}{Services} and \href{https://docs.railway.com/volumes}{Using Volumes}.
 
 \end{thebibliography}

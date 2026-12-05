@@ -1,17 +1,15 @@
 \chapter{Introduction}
 \label{ch:introduction}
 
-\section{Introduction}
-
-We studied whether a traffic light could use reports from cars to decide when to turn green. We also built a website where users can watch traffic, compare saved runs, and drive a car in the simulation.
+A traffic light can use reports from connected vehicles to decide which approach should get a green. We test how well that decision works when some cars cannot send a report. The dashboard lets users watch the traffic, check saved results, or drive a simulated car.
 
 \section{Background and Problem}
 
-A fixed-time light gives each direction a set amount of green time. Suppose one road gets busy while the other is almost empty. The busy road can build up a queue while the empty road still gets its full green. An adaptive light can switch when it sees that traffic has changed.
+Fixed-time lights serve each approach on a set schedule. This works poorly when cars are queuing on one road while the other road is almost empty. An adaptive light can change the green as the queue grows.
 
-Some cars can send their speed and location to equipment at the roadside. This is a vehicular ad hoc network, or VANET. Other cars still take up space in the queue, even if they cannot send a message. A light may see only a few cars on a road where many are waiting.
+Cars with a connection send their speed and position to a roadside unit through a vehicular ad hoc network (VANET). Cars without a connection still take up space in the queue. The roadside unit must estimate how many are waiting from the reports it receives.
 
-A longer green can move a queue, as long as the road ahead has room for more cars. We used four junctions so that we could see how a change at one light affects the next road. The test cases also include a crash and an ambulance.
+Extending a green only helps if there is room on the next road. We used four junctions to see how a change at one light affects traffic further along the route. Some runs also included a crash or an ambulance.
 
 \section{Objectives}
 
@@ -25,51 +23,32 @@ A longer green can move a queue, as long as the road ahead has room for more car
 
 \section{Scope and Tools}
 
-Most tests used a computer-built grid with four lights. Some used one junction, and the crash test used a grid with one lane shared by two directions. We could change how far radio messages travelled, how long they took, and how often they got lost. The results describe traffic in these models.
+Most experiments used a four-junction grid. Others used a single junction or a crash scenario with a lane shared by both directions. In the radio model, we varied message range, delay, and loss.
 
-Eclipse SUMO runs the traffic. Python uses TraCI to read the simulation and control the lights. Express and Socket.IO carry updates to the React website. SQLite saves run records and driving trips.
+Eclipse SUMO moves the cars. Python controls the simulation through TraCI, while Express and Socket.IO send updates to the React dashboard. SQLite stores run and trip records.
 
 \section{What Was New to the Project}
 
-SUMO knows where every car is. A roadside unit has to work with the messages it receives. We used SUMO's queue count for one set of tests and the roadside estimate for another. We also kept the simulation clock separate from the speed at which users watch a run. Pause stops the clock. Changing the playback speed changes how quickly the steps appear.
+The key comparison is between a controller that receives SUMO's full queue count and one that estimates it from beacons. Both operate on the same network. Playback is separate from the traffic rules, so changing the viewing speed does not change the steps.
 
-We used the same system to test ambulance routes and a crash work zone. Chapter~\ref{ch:related} explains how earlier signal and routing studies helped shape the work.
+The same setup lets us compare disruptions, such as a crash or a blocked ambulance route. Chapter~\ref{ch:related} explains how earlier work informed these tests.
 
-\section{Work Plan and Responsibilities}
+\section{Work Plan}
 
 \begin{reporttable}
 \captionof{table}{Project plan by development phase}\label{tab:work-plan}
-\begin{tabularx}{\linewidth}{@{}Yccccc@{}}
-\toprule
-\textbf{Work} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5}\\
-\midrule
-Road layout, demand, and fixed-time baseline & \rule{9mm}{1.3pt} & & & &\\
-VANET estimates and adaptive signals & & \rule{9mm}{1.3pt} & & &\\
-Priority, route choice, and driving advice & & \rule{9mm}{1.3pt} & \rule{9mm}{1.3pt} & &\\
-Web dashboard, work zone, and driver tools & & & \rule{9mm}{1.3pt} & \rule{9mm}{1.3pt} &\\
-Batch evaluation, system checks, and reporting & & & & \rule{9mm}{1.3pt} & \rule{9mm}{1.3pt}\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.20\linewidth}|Y|}
+\hline
+\textbf{Phase} & \textbf{Work completed}\\ \hline
+1 & Road layout, traffic demand, and the fixed-time baseline.\\ \hline
+2 & Queue estimates from vehicle messages, adaptive signals, and early priority and routing work.\\ \hline
+3 & Ambulance priority, route choice, and speed advice, followed by the first dashboard and driver tools.\\ \hline
+4 & Work-zone and driver features, batch experiments, and system checks.\\ \hline
+5 & Final evaluation, system checks, and the report.\\ \hline
 \end{tabularx}
+\visualnote{The first phase in Table~\ref{tab:work-plan} established the road network and the fixed-time baseline. That gave us a repeatable case to compare with the later controllers before we added the dashboard and driver tools.}
 \end{reporttable}
-
-In Table~\ref{tab:work-plan}, each column is a stage of the project. A bar shows when we worked on that part.
-
-\begin{reporttable}
-\captionof{table}{Student contributions recorded in the project}\label{tab:contributions}
-\begin{tabularx}{\linewidth}{@{}L{.31\linewidth}Y@{}}
-\toprule
-\textbf{Student} & \textbf{Documented work}\\
-\midrule
-Md. Shahriar Emon Saikat & Web platform and driver workflow, the accident work zone, on-demand ambulance dispatch, and browser and system checks.\\
-Md. Toufiq Hasan & Core simulator and traffic-control modules, ambulance route choice, queue-levelling control, eco-driving options, and comparative results.\\
-\bottomrule
-\end{tabularx}
-\end{reporttable}
-
-Table~\ref{tab:contributions} summarizes contributions drawn from the project's Git history. The areas overlap where the simulation and web interface meet.
 
 \section{Uses and Report Outline}
 
-In a demonstration, a user can follow an ambulance or watch what happens to a queue after a light changes. A researcher can run the same traffic again with different settings.
-
-Chapter~\ref{ch:related} covers earlier work. Chapter~\ref{ch:methodology} explains the design, and Chapter~\ref{ch:results} presents the results and tests. Chapters~\ref{ch:impact}--\ref{ch:conclusions} discuss wider effects, engineering challenges, and future work. The appendices contain the application screenshots and instructions for running the project.
+Chapter~\ref{ch:related} reviews previous work. Chapter~\ref{ch:methodology} describes the system, and Chapter~\ref{ch:results} reports the experiments. Chapters~\ref{ch:impact}--\ref{ch:conclusions} cover wider effects, engineering problems, and future work. The appendices contain the design diagrams, browser captures, and instructions for running the project.

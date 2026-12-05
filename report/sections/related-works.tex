@@ -1,31 +1,27 @@
 \chapter{Related Works}
 \label{ch:related}
 
-\section{Introduction}
-
-We used earlier studies to decide what to measure and which methods to compare. This chapter covers the simulator, traffic lights, vehicle messages, and route search.
-
 \section{Traffic Simulation}
 
-Alvarez Lopez and colleagues describe SUMO, a tool that follows vehicles one at a time \cite{sumo-paper}. This lets us watch a queue grow or follow an ambulance through several lights. SUMO has a control interface called TraCI. Our Python code uses it to read traffic and change lights or routes during a run \cite{traci}.
+Alvarez Lopez and colleagues describe SUMO as a simulator that models vehicles individually \cite{sumo-paper}. This matters because we need to follow queues and ambulance journeys through several lights. Our Python program uses TraCI to read vehicle positions and change signals or routes during a run \cite{traci}.
 
 \section{Adaptive Signals}
 
-Varaiya's method looks at queues on both sides of a junction \cite{varaiya}. Consider a road with a long queue and a full road ahead. Giving it a longer green may do little to move traffic. Our congestion-aware controller also checks whether the next road has space.
+Varaiya's max-pressure method considers queues on both sides of an intersection \cite{varaiya}. Even a long green may achieve little if the road ahead is full. Our congestion-aware controller also checks whether that road has space.
 
-Smith and colleagues tested SURTRAC on real streets. Its lights make schedules based on vehicles approaching each junction \cite{surtrac}. We use a simulator to compare an adaptive light that gets a full queue count with one that estimates the count from vehicle messages.
+Smith and colleagues tested SURTRAC on real streets \cite{surtrac}. It schedules green time based on approaching traffic. We use simulation to compare adaptations based on a full queue count and a count estimated from vehicle reports.
 
 \section{Vehicle Communication}
 
-Sommer, German, and Dressler built Veins to link a traffic simulator with a radio network simulator \cite{veins}. Cars change which radios can reach one another as they move. A message can then affect where a car goes. Our Python model focuses on three parts of that process: range, delay, and lost messages.
+Veins links a traffic simulator with a communication simulator \cite{veins}. As cars move, their radio connections change. Our simpler model focuses on the effects of range, delay, and message loss.
 
-Cai et al.\ studied whether reports from cars farther away could help a traffic light choose its timing \cite{cai-vanet}. In their system, a car can pass a message to the next car. The system also estimates traffic where messages cannot get through. In our system, the light estimates its queue from recent reports received at the roadside. It uses rules for the shortest and longest green times and for how long other roads can wait. Cars can also pass on ambulance alerts. Chapter~\ref{ch:results} shows what happened when we changed the number of connected cars and the rate of message loss.
+Cai et al. use vehicle reports passed along by other cars to help a signal choose its timing \cite{cai-vanet}. Their method estimates traffic when messages cannot cross a road segment. In our project, the roadside unit estimates the queue from recent local beacons and applies limits to green time. Cars can also relay ambulance alerts. Chapter~\ref{ch:results} compares different connection and loss settings.
 
 \section{Finding Routes}
 
-A* compares the cost of the route so far with an estimate of the cost left to reach the destination \cite{astar}. Ant Colony Optimization (ACO) tries several routes and uses past choices to guide later searches \cite{aco}. We compared both on the same map and measured trip times, road use, and time spent finding a route.
+A* ranks candidate paths by the cost so far and an estimate of the remaining cost \cite{astar}. Ant Colony Optimization (ACO) uses earlier route choices to guide later searches \cite{aco}. We compared the two methods on the same network using trip time, road load, and search time.
 
-Nguyen et al.\ used a genetic algorithm to tune Ant Colony System (ACS). They tested it against A* and standard ACS on a road map brought into VANETsim \cite{nguyen-gacs}. We used the idea of tuning settings in advance, then tested our own ACO settings with different seeds in SUMO. We also measured how much time the computer spent on each search.
+Nguyen et al. tuned Ant Colony System with a genetic algorithm and compared it with A* and the untuned version in VANETsim \cite{nguyen-gacs}. We used a genetic algorithm to tune our ACO settings in SUMO. The chosen settings were tested with different seeds so the evaluation did not reuse the tuning runs.
 
 \section{Road Network Sources}
 
@@ -35,19 +31,18 @@ SUMO's \texttt{netconvert} tool can turn an OpenStreetMap file into a road netwo
 
 \begin{reporttable}
 \captionof{table}{Earlier work and how it relates to this project}\label{tab:related}
-\begin{tabularx}{\linewidth}{@{}L{.29\linewidth}Y@{}}
-\toprule
-\textbf{Earlier work} & \textbf{Use in this project}\\
-\midrule
-SUMO and TraCI & Model traffic and read or change a running simulation.\\
-Max pressure and SURTRAC & Explain why queue size, downstream space, and arrival patterns matter.\\
-Veins & Shows how movement and communication can affect each other.\\
-Cai et al. & Uses vehicles farther from the signal to choose timing. Our controller uses recent local beacons and clearance rules.\\
-A* and ACO & Provide two approaches for choosing routes.\\
-Nguyen et al. & Tunes ACS in VANETsim. Our implementation tunes ACO and tests it on separate SUMO runs.\\
-SUMO OSM import & Provides a way to extend the experiments to a real network.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.29\linewidth}|Y|}
+\hline
+\textbf{Earlier work} & \textbf{Use in this project}\\ \hline
+SUMO and TraCI & Model traffic and read or change a running simulation.\\ \hline
+Max pressure and SURTRAC & Explain why queue size, downstream space, and arrival patterns matter.\\ \hline
+Veins & Shows how movement and communication can affect each other.\\ \hline
+Cai et al. & Uses vehicles farther from the signal to choose timing. Our controller uses recent local beacons and clearance rules.\\ \hline
+A* and ACO & Provide two approaches for choosing routes.\\ \hline
+Nguyen et al. & Tunes ACS in VANETsim. Our implementation tunes ACO and tests it on separate SUMO runs.\\ \hline
+SUMO OSM import & Provides a way to extend the experiments to a real network.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:related} links each source to a design choice. For example, Veins helped frame the communication problem, while SUMO and TraCI provided the traffic model and the interface used in this project.}
 \end{reporttable}
 
-The project puts these ideas into one tool: a test that can be run again, a site where several users can watch it, and a view for the driver. Signal and message code is in \path{sim/controllers/} and \path{sim/vanet/}. Route search and tuning code is in \path{sim/navigation/} and \path{sim/optimizer/}. Chapter~\ref{ch:results} gives the numbers. Appendix~\ref{app:screenshots} shows the website.
+In this project the controllers, radio model, and routing methods run on the same road layout. This allows the effect of each setting to be measured and the result to be viewed in the browser.

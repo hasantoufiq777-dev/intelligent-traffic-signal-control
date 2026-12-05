@@ -3,7 +3,7 @@
 
 \section{Ethical Considerations and Fair Access}
 
-A shorter average wait does not tell us whether one road had to wait longer. Some roads may also have more cars with radios than others. A larger study should check the longest waits and red times on each road. Where needed, it should include people walking or cycling and vehicles used for public transport.
+A lower network average can hide longer waits on individual roads, especially where fewer vehicles report their positions. A larger study should check delays by approach and include walking, cycling, and public transport where relevant.
 
 \section{Safety Considerations}
 
@@ -11,15 +11,14 @@ At the work zone, both lights stay red until the shared lane and its entrances a
 
 \begin{reporttable}
 \captionof{table}{Safety checks before a field trial}\label{tab:safety}
-\begin{tabularx}{\linewidth}{@{}L{.32\linewidth}Y@{}}
-\toprule
-\textbf{Risk} & \textbf{What a trial would need to check}\\
-\midrule
-Conflicting work-zone entry & Verify that detectors still identify an occupied lane when a sensor fails.\\
-Unreliable priority requests & Check phase changes on real controller hardware and test stale or missing alerts.\\
-Unclear speed advice & Test whether drivers understand the message and respond without distraction.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.32\linewidth}|Y|}
+\hline
+\textbf{Risk} & \textbf{What a trial would need to check}\\ \hline
+Conflicting work-zone entry & Verify that detectors still identify an occupied lane when a sensor fails.\\ \hline
+Unreliable priority requests & Check phase changes on real controller hardware and test stale or missing alerts.\\ \hline
+Unclear speed advice & Test whether drivers understand the message and respond without distraction.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:safety} lists checks that would be needed before a field trial. These checks involve real detectors, controllers, or drivers and go beyond what the simulator results can establish.}
 \end{reporttable}
 
 \section{Legal Considerations}
@@ -28,7 +27,7 @@ Before a test on public roads, the road authority would need to approve how the 
 
 \section{Privacy and Intellectual Property Considerations}
 
-A trip linked to an account can show where someone has been. The pictures here use test accounts and simulated cars. A public system would need rules about which records to save, who can read them, and when to delete them. For some studies, a count of cars is enough.
+A trip tied to an account can reveal where the user travelled. The screenshots use test accounts and simulated vehicles. For any public use, the operator would have to decide which records to keep, who may read them, and when to delete them.
 
 Anyone sharing the software must keep the notices required by the tools' licences. If someone else supplies a map or a trip record, the team should check what permission is needed to use or publish it.
 
@@ -40,4 +39,4 @@ A road test in Khulna would need to account for local vehicles, school crossings
 
 \section{Environment and Sustainability}
 
-Speed advice helped more when the lights followed a fixed schedule. We used SUMO to estimate fuel and carbon dioxide. On real roads, we would need measurements or a model checked against the types of vehicles that drive there.
+Speed advice worked better when green times were easier to predict. The emissions and fuel figures are SUMO estimates. A road study would need measurements or a model checked against local vehicles.

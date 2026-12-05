@@ -3,82 +3,87 @@
 
 \section{Introduction}
 
-The simulator moves the cars, the controller makes traffic decisions, and the website shows what happened. The same traffic rules are used in saved experiments and in the live view.
+SUMO moves the vehicles and applies the signal changes requested by the Python controller. The dashboard shows the resulting state. Batch experiments and live runs use the same traffic rules.
 
 \section{Problem Design and Analysis}
 
-We run several tests at once to collect results. A live run sends updates to the website so users can watch and control it. A scenario tells SUMO which roads to use, how much traffic to add, and when an event such as a crash happens. A seed is a number that lets us repeat the same random choices. We use the same seeds when we compare two settings.
+Each scenario defines the roads, traffic demand, and events such as a crash. A seed lets us repeat the random choices, so we used the same seeds when comparing settings. Batch experiments collect results across cases. A live run sends each update to the dashboard.
 
 \begin{reporttable}
 \captionof{table}{Main requirements and how the project meets them}\label{tab:functional}
-\begin{tabularx}{\linewidth}{@{}L{.31\linewidth}Y@{}}
-\toprule
-\textbf{Requirement} & \textbf{Implementation}\\
-\midrule
-Repeat traffic experiments & Save the scenario, controller, settings, and seed.\\
-Test incomplete observations & Use message range, loss, and the connected vehicle share to estimate queues.\\
-Handle disruptions & Add ambulance priority, rerouting, incident detection, and work-zone signals.\\
-Show one live run to several people & Send new viewers a snapshot, followed by updates for the shared run.\\
-Manage access and driving & Check roles on the server and assign one driver seat at a time.\\
-Keep research and live records & Save the batch results separately from live runs, events, and trips.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.31\linewidth}|Y|}
+\hline
+\textbf{Requirement} & \textbf{Implementation}\\ \hline
+Repeat traffic experiments & Save the scenario, controller, settings, and seed.\\ \hline
+Test incomplete observations & Use message range, loss, and the connected vehicle share to estimate queues.\\ \hline
+Handle disruptions & Add ambulance priority, rerouting, incident detection, and work-zone signals.\\ \hline
+Show one live run to several people & Send new viewers a snapshot, followed by updates for the shared run.\\ \hline
+Manage access and driving & Check roles on the server and assign one driver seat at a time.\\ \hline
+Keep research and live records & Save the batch results separately from live runs, events, and trips.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:functional} separates the needs of the experiments from those of the live website. Saved scenarios and seeds make the comparisons repeatable, while a shared stream lets several browsers watch the same run.}
 \end{reporttable}
 
 \section{Overall Framework}
 
-\analysisfigure{system-architecture.pdf}{System architecture}{SUMO runs the traffic, Python makes decisions, and the gateway connects the simulation to the browser}{fig:system}
+\analysisfigure{system-architecture.pdf}{System architecture}{SUMO runs the traffic, Python makes decisions, and the gateway connects the simulation to the browser}{fig:system}{Figure~\ref{fig:system} follows a run from SUMO to the browser. Python uses TraCI to read positions and change lights, then sends updates to the Express gateway as JSON lines. The gateway checks access, streams the live state to React, and stores run and trip records in SQLite.}
 
-Figure~\ref{fig:system} shows the path from SUMO to the browser. Python uses TraCI to read positions and change the lights. The Express server starts the Python program, checks who is allowed to control it, and forwards its updates to React. SQLite keeps records of runs and driving trips. The main code for this link is in \path{sim/runner.py} and \path{server/src/app.js}.
+The main code is in \path{sim/runner.py} and \path{server/src/app.js}.
 
 \section{Traffic Network and Simulation Clock}
 
-The grid has four controlled junctions. Drivers can take another road when part of their route is busy or blocked. The crash version puts a temporary light at each end of a shared lane. A standard step represents one second, and the default limit is 1,000 steps. Faster playback still uses those same steps.
+The grid has four signalized junctions. In the crash scenario, temporary signals control both ends of the shared lane. Each standard simulation step represents one second, and the default run lasts 1,000 steps. Faster playback changes how quickly those steps appear.
 
 \section{Communication and Queue Estimates}
 
-Connected cars send short updates called beacons. Each update includes where the car is and how fast it is moving. The roadside unit uses them to estimate the queue. It can also tell cars which light is on and when it is expected to change. This information is called signal phase and timing (SPaT). The traffic management centre (TMC) collects road information from the roadside units. Other connected cars can pass on ambulance alerts when relaying is enabled.
+Connected cars send short position and speed updates called beacons. The roadside unit estimates the queue and shares signal phase and timing (SPaT) information. The traffic management centre (TMC) gathers information from the roadside units. Vehicles can forward ambulance alerts when relaying is on.
 
 The model has a maximum radio range \(R\). A packet sent over a distance \(d\) inside that range is lost with probability
-\[
-  p_{\mathrm{loss}}(d)=p_0+(p_{\max}-p_0)(d/R)^2.
-\]
-A message sent from too far away is lost. If a message gets through, the model adds a short delay. The normal range is 300~m. The default delay is 10~ms, with up to another 5~ms added at random. The model leaves out effects such as signals bouncing off buildings and several radios trying to send at once.
+\begin{equation}
+  p_{\mathrm{loss}}(d)=\left\{\begin{array}{ll}
+    p_0+(p_{\max}-p_0)\left(\frac{d}{R}\right)^2,&0\leq d\leq R,\quad R>0,\\
+    1,& d>R\ \mbox{or}\ R\leq 0.
+  \end{array}\right.
+  \label{eq:packet-loss}
+\end{equation}
+Here, \(p_0\) is the loss probability at zero distance and \(p_{\max}\) is the loss probability at the range limit.
+The default radio range is 300~m. A delivered message has a base delay of 10~ms plus up to 5~ms of random delay. The model leaves out effects such as reflections off buildings and interference between radios.
 
-By default, the roadside unit counts a car if its last message puts it within 100~m of the light and at a speed of 1~m/s or less. It ignores messages older than 3~s. If it counts \(b\) cars and the connected share is \(\pi\), the estimated queue is
-\[
-  \widehat Q=\mathrm{round}\bigl(b/\max(\pi,0.01)\bigr).
-\]
-For example, when 20\% of cars are connected, one report gives an estimate of five cars. The estimate can be wrong if a particular road has more cars without radios. We compare the estimate with SUMO's count and measure the size of the difference.
+The roadside unit counts a vehicle when its last report is at most 3~s old, places it within 100~m of the light, and gives a speed of 1~m/s or less. If it counts \(b\) vehicles and the connected share is \(\pi\), it estimates the queue as follows.
+\begin{equation}
+  \widehat{Q}=\mathrm{round}\left(\frac{b}{\max(\pi,0.01)}\right).
+  \label{eq:queue-estimate}
+\end{equation}
+Here, \(\widehat{Q}\) is the estimated queue size for one approach. A minimum connected fraction of \(0.01\) prevents division by zero.
+At 20\% connection, one received report gives an estimate of five vehicles. The estimate can miss a queue if connected cars are unevenly distributed across approaches. SUMO's count provides the reference for measuring this error.
 
 \section{Signal Control and Emergency Priority}
 
 \begin{reporttable}
 \captionof{table}{Signal controllers used in the project}\label{tab:controllers}
-\begin{tabularx}{\linewidth}{@{}L{.24\linewidth}YY@{}}
-\toprule
-\textbf{Controller} & \textbf{How it decides} & \textbf{Typical setting}\\
-\midrule
-Fixed time & Alternates green on a preset schedule. & 30~s green per paired direction.\\
-Basic adaptive & Checks queues and can extend or switch service. & 10--50~s green; checks every 5~s.\\
-Congestion-aware & Uses queues, waiting, arrivals, and receiving space. & 5--45~s green.\\
-Queue levelling & Serves the longest queue and reassesses as queues become closer. & 8--45~s green.\\
-Emergency priority & Clears conflicting traffic before serving the ambulance approach. & Yellow, all red, priority green, and recovery.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.24\linewidth}|Y|Y|}
+\hline
+\textbf{Controller} & \textbf{How it decides} & \textbf{Typical setting}\\ \hline
+Fixed time & Alternates green on a preset schedule. & 30~s green per paired direction.\\ \hline
+Basic adaptive & Checks queues and can extend or switch service. & 10--50~s green; checks every 5~s.\\ \hline
+Congestion-aware & Uses queues, waiting, arrivals, and receiving space. & 5--45~s green.\\ \hline
+Queue levelling & Serves the longest queue and reassesses as queues become closer. & 8--45~s green.\\ \hline
+Emergency priority & Clears conflicting traffic before serving the ambulance approach. & Yellow, all red, priority green, and recovery.\\ \hline
 \end{tabularx}
+\visualnote{In Table~\ref{tab:controllers}, only the fixed-time controller gives green on a preset schedule. The adaptive modes use traffic conditions to decide when to switch, while emergency priority adds a clearance step before serving the ambulance.}
 \end{reporttable}
 
 We tested the basic adaptive light with SUMO's queue counts and with radio-based estimates. The separate queue-levelling mode follows other rules and can also use a detector at the stop line. The basic model normally shows yellow for 3~s, then red in every direction for 2~s.
 
-A recent ambulance alert helps the roadside unit estimate when the ambulance will arrive. If the ambulance is close enough, the light gives other traffic time to clear. It then turns green for the ambulance's road and returns to normal after the vehicle passes or the priority time runs out.
+A recent alert lets the roadside unit estimate the ambulance's arrival. If the vehicle is close enough, the signal clears other traffic before giving its approach a green. Normal timing resumes after the vehicle passes or the priority time expires.
 
-\analysisfigure{preemption-sequence.pdf}{Emergency priority sequence}{The yellow and all-red stages clear conflicting movements before priority starts}{fig:priority}
+\analysisfigure{preemption-sequence.pdf}{Emergency priority sequence}{The yellow and all-red stages clear conflicting movements before priority starts}{fig:priority}{Figure~\ref{fig:priority} shows that priority begins only after the yellow and all-red stages have cleared conflicting movements. After the ambulance passes or its priority time ends, the controller clears the junction and returns to normal service.}
 
 Giving an ambulance a green is called preemption. If a road is blocked or slow, the ambulance can also take a different route. The priority request follows the new route. The router switches only when the new choice offers enough improvement.
 
 \section{Navigation, Incidents, and Work Zones}
 
-The traffic centre keeps a map of the roads and their estimated speeds. To estimate the time on a road, it divides the road length by its speed. It uses a minimum speed to avoid dividing by zero and can add time for the lights. A closure makes a road less useful or removes it from the search. A* uses distance to help choose where to look. ACO tries several paths and gives more weight to promising ones. The system waits between route changes.
+The traffic centre estimates travel time from road length and speed, with a minimum speed to avoid division by zero. It can include signal delay and exclude a closed road from the search. A* uses distance to guide the search, while ACO reinforces paths that have worked well. The system waits between route changes.
 
 The detector looks for a car that stays stopped on a road for at least 30~s. It ignores stops within 30~m of a stop line so a normal queue is less likely to be reported as an incident. Connected cars waiting behind a closure can help reveal it. A single stopped car may be harder to find if other drivers can go around it.
 
@@ -88,16 +93,17 @@ Two lights take turns letting traffic into the shared lane. Green can last from 
 
 The speed guide uses the next light's timing to suggest how fast to approach it. This is called Green Light Optimal Speed Advisory (GLOSA). It can skip the advice if a message is old, the light's timing is uncertain, or there is a queue ahead. Some simulation modes can apply a suitable speed on their own. In My Drive, the user chooses among Go, Ease off, and Stop. SUMO still handles spacing and stops at red lights.
 
-One person can drive at a time. The server checks who has the seat before sending a command to SUMO. After a trip it can save the time, distance, stops, and fuel. The 3D view uses the positions sent to the browser, as shown in Figure~\ref{ss:8}. We ran the batch tests without a person at the controls.
+The gateway checks who holds the single driver seat before sending a command to SUMO. Trip records can include elapsed time, distance, stops, and fuel. Figure~\ref{ss:8} shows how live positions are used in the 3D browser view. No user drove in the batch experiments.
 
 A genetic algorithm tries different settings for the signal controller or ACO. Seeds 101--103 were used to search for settings. Seeds 1--10 were used later to check them on separate runs. Each part uses its own score, so the scores for the signal and the route search mean different things.
 
+\Needspace{8\baselineskip}
 \section{Live Web Application}
 
-The server checks who is allowed to watch and who can control the run. When a browser connects, it gets the latest state and recent events. It then receives live updates. Pause holds the current simulation step until someone presses Resume. Starting a run and restarting it are separate actions. Appendix~\ref{app:reproduction} lists the main interfaces.
+The gateway checks the user's access before it sends the run state or accepts a command. A new browser receives a snapshot of traffic and recent events. It then receives changes through a Socket.IO connection. If the connection drops, the browser requests a fresh snapshot when it reconnects. This lets the live map recover without asking SUMO to restart.
 
-The live map shows what is happening now. The Results pages show numbers from saved test runs. My Drive lets a user take a car into the live simulation.
+Pause keeps the current simulation step and Resume continues from that point. The playback speed changes the time between steps. Starting another scenario creates a new run, so its queues, signals, and vehicle positions are recorded separately.
 
-\section{Conclusion}
+SQLite records run identifiers, events, and trip results. This makes it possible to trace a recorded trip to the run in which it started. The live map follows the current traffic, while the Results page reads the archived experiments. The same dashboard can therefore be used to watch a demonstration or to review a repeatable comparison.
 
-The radio model produces the messages, the controller decides what to do, and SUMO applies those decisions. Chapter~\ref{ch:results} explains how we checked the outcome.
+Appendix~\ref{app:reproduction} lists the main interfaces and explains how the hosted site was checked.

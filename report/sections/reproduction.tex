@@ -1,7 +1,30 @@
 \chapter{Running the Project}
 \label{app:reproduction}
 
-\section{Start the Website}
+\section{Deployment on Railway}
+\label{sec:railway-deployment}
+
+We deployed the project as one Railway service linked to GitHub. Railway built the image from the root \path{Dockerfile} \cite{railway-docs}. The gateway serves the React frontend and starts the Python runner. SUMO 1.28.0 runs without opening its desktop window, so users can watch the traffic through the same public URL.
+
+\begin{reporttable}
+\captionof{table}{Settings used for the Railway service}\label{tab:railway}
+\begin{tabularx}{\linewidth}{|L{.28\linewidth}|Y|}
+\hline
+\textbf{Setting} & \textbf{Value and purpose}\\ \hline
+Source & GitHub repository, \texttt{main} branch, root \path{Dockerfile}.\\ \hline
+Networking & Port 4000. Railway provides the HTTPS address for the dashboard and its API.\\ \hline
+Simulator & \texttt{USE\_MOCK=false}, \texttt{SIM\_GUI=false}, and \texttt{LIVE\_LOOP=true}.\\ \hline
+Persistent storage & A 500 MB Railway volume mounted at \path{/app/server/data}. SQLite uses \path{/app/server/data/gateway.db}.\\ \hline
+Write permission & \texttt{RAILWAY\_RUN\_UID=0} allows this image to write to the root-owned mount.\\ \hline
+\end{tabularx}
+\visualnote{Table~\ref{tab:railway} separates the settings used to run the application from those used to keep its data. SUMO runs inside the service, while the mounted volume keeps the SQLite records when the container is replaced.}
+\end{reporttable}
+
+We attached a fresh volume before creating the administrator. The gateway created the database and applied the schema updates on startup. The mounted volume keeps the accounts, trips, and run records across deployments \cite{railway-docs}. We removed the setup password from the service variables after the account was saved.
+
+The public dashboard is available at \href{https://intelligent-traffic-signal-control-production.up.railway.app/}{the Railway deployment}. The checks at the end of this appendix show how the hosted service was tested.
+
+\section{Run the Website Locally}
 
 Install Python, Node.js, and Eclipse SUMO. On Windows, set \texttt{SUMO\_HOME} to the simulator's installation directory. Run the commands from the repository root. The setup command uses \path{scripts/setup.mjs}. Create an administrator only if the installation does not already have one.
 
@@ -33,36 +56,40 @@ npm run sim:report
 
 \begin{reporttable}
 \captionof{table}{Where to find the project files}\label{tab:reproduction}
-\begin{tabularx}{\linewidth}{@{}L{.31\linewidth}Y@{}}
-\toprule
-\textbf{Item} & \textbf{Repository location}\\
-\midrule
-Run data and case settings & \path{results/raw.csv} and \path{sim/scenarios/}.\\
-Summary and tuning results & \path{results/summary.json} and \path{results/ga/}.\\
-Application screenshots & \path{report/ss/}, including the route manifest.\\
-Gateway and database & \path{server/src/app.js}, \path{server/src/userRoutes.js}, and \path{server/src/db.js}.\\
-Software checks & \path{sim/tests/} and \path{tests/e2e/}.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.31\linewidth}|Y|}
+\hline
+\textbf{Item} & \textbf{Repository location}\\ \hline
+Run data and case settings & \path{results/csv/experiments/raw.csv} and \path{sim/scenarios/}.\\ \hline
+Summary and tuning results & \path{results/summary.json} and \path{results/ga/}.\\ \hline
+Application screenshots & \path{report/ss/}, including the route manifest.\\ \hline
+Gateway and database & \path{server/src/app.js}, \path{server/src/userRoutes.js}, and \path{server/src/db.js}.\\ \hline
+Software checks & \path{sim/tests/} and \path{tests/e2e/}.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:reproduction} shows where to find the inputs, outputs, and checks needed to repeat the work. The scenario files define the test cases and the CSV archive records the runs used in the comparisons.}
 \end{reporttable}
 
 \section{Main Gateway Interfaces}
 
 \begin{reporttable}
 \captionof{table}{Selected interfaces for reading and controlling a run}\label{tab:interfaces}
-\begin{tabularx}{\linewidth}{@{}L{.43\linewidth}Y@{}}
-\toprule
-\textbf{Interface} & \textbf{Use}\\
-\midrule
-\texttt{GET} \path{/api/health} & Check gateway health and simulation status.\\
-\texttt{GET} \path{/api/live/status} & Read the state of the active run after signing in.\\
-\texttt{POST} \path{/api/live/start} & Start a scenario with a permitted account.\\
-\texttt{POST} \path{/api/live/pause} and \path{/api/live/resume} & Freeze or continue the same simulation clock.\\
-\texttt{GET} \path{/api/runs/:id} & Review a saved run and its events.\\
-\texttt{GET} \path{/api/experiments/summary} & Read the archived evaluation.\\
-Socket messages \texttt{init}, \texttt{state}, and \texttt{event} & Receive the starting snapshot, state updates, and events.\\
-\bottomrule
+\begin{tabularx}{\linewidth}{|L{.43\linewidth}|Y|}
+\hline
+\textbf{Interface} & \textbf{Use}\\ \hline
+\texttt{GET} \path{/api/health} & Check gateway health and simulation status.\\ \hline
+\texttt{GET} \path{/api/live/status} & Read the state of the active run after signing in.\\ \hline
+\texttt{POST} \path{/api/live/start} & Start a scenario with a permitted account.\\ \hline
+\texttt{POST} \path{/api/live/pause} and \path{/api/live/resume} & Freeze or continue the same simulation clock.\\ \hline
+\texttt{GET} \path{/api/runs/:id} & Review a saved run and its events.\\ \hline
+\texttt{GET} \path{/api/experiments/summary} & Read the archived evaluation.\\ \hline
+Socket messages \texttt{init}, \texttt{state}, and \texttt{event} & Receive the starting snapshot, state updates, and events.\\ \hline
 \end{tabularx}
+\visualnote{Table~\ref{tab:interfaces} separates requests that read data from commands that change a run. The browser also receives live state over the socket, so it does not have to request every simulation step.}
 \end{reporttable}
 
 SQLite uses the run ID to keep events, state updates, final results, and trips together. If a run stops early, its record shows that it did not finish. Table~\ref{tab:reproduction} points to the code that checks access and handles requests.
+
+\section{Deployment Checks}
+
+On the hosted deployment, a request to \path{/api/health} confirmed that the gateway was up, the mock simulator was disabled, and a live run was active. The mounted database passed SQLite's integrity check and contained saved simulation samples. An administrator sign-in was also tested over HTTPS. These checks show that the hosted demonstration works. The archived results in Chapter~\ref{ch:results} come from the separate batch experiments.
+
+After a redeploy, check \path{/api/health}, then open Live Traffic and watch the clock. If the clock stays still, check the SUMO startup logs. If SQLite cannot open the database, check the mount path and write permissions.

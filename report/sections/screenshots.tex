@@ -1,76 +1,34 @@
-\chapter{Application Screenshots}
+\chapter{Visual captures}
 \label{app:screenshots}
 
-These screenshots come from a test session with SUMO running. They show sign-in, live traffic, how to drive a car, saved results, and pages for administrators. The text under each picture gives the page's address within the site. The original images are in \path{report/ss/}.
+These screenshots follow the main tasks in a live SUMO session. They show how to sign in, monitor traffic, drive a trip, and review results. Each caption explains the screen and gives its page path.
 
-\Needspace{112mm}
-\section{Sign-in and account recovery}
-\reportfigure{01-sign-in.png}{Sign in}{Users sign in here to open the dashboard.}{/login}{1}
+\Needspace{117mm}
+\section{Getting started and driving}
+\reportfigure{01-sign-in.png}{Sign-in}{The entry screen asks for an email or username and password before opening the dashboard.}{/login}{1}{Figure~\ref{ss:1} is the gateway to the live dashboard. Requiring sign-in lets the application check which pages and controls an account can use.}
 
-\reportfigure{02-registration.png}{Create an account}{Users can sign up when an administrator allows it.}{/register}{2}
+\reportfigure{05-live-traffic.png}{Live Traffic}{The intersection map shows moving vehicles and signal states. The dashboard also reports the current vehicle count, waiting time, and traffic flow.}{/}{5}{The intersection map in Figure~\ref{ss:5} lets a viewer relate moving vehicles to the current signal states. The live counts describe the same running scenario as the map.}
 
-\reportfigure{03-forgot-password.png}{Password recovery}{The user requests password recovery without accessing the dashboard.}{/forgot-password}{3}
+\reportfigure{06-my-drive.png}{Trip planner}{The driver chooses a start and destination on the current network before taking control of a simulated car.}{/drive}{6}{Figure~\ref{ss:6} shows the two choices made before a drive begins. The start and destination define a trip on the active network.}
 
-\reportfigure{04-reset-password.png}{Set a new password}{This form is opened from a reset link. The capture shows the form before submission.}{/reset-password}{4}
+\reportfigure{07-my-drive-cockpit.png}{Driving cockpit}{The cockpit shows speed, speed advice, and trip progress. It also provides controls for slowing down or stopping.}{/drive}{7}{A driver can use Figure~\ref{ss:7} to compare current speed with the advice from the next signal. The trip display helps track the drive without leaving the controls.}
 
-\Needspace{112mm}
-\section{Live dashboard and driving workflow}
-\reportfigure{05-live-traffic.png}{Live Traffic dashboard}{The map shows cars and traffic lights. The page also shows traffic counts and controls for the run.}{/}{5}
+\reportfigure{08-my-drive-3d.png}{3D driving view}{The chase camera follows the simulated vehicle. The road view shows the lane ahead and displays live driving information.}{/drive}{8}{Figure~\ref{ss:8} follows the car from behind using the positions sent by the simulation. It provides a road-level view of the same drive shown in the cockpit.}
 
-\reportfigure{06-my-drive.png}{My Drive trip planner}{The shared driver seat is available. The user selects an origin and a destination from the current network.}{/drive}{6}
+\reportfigure{09-my-trips.png}{Trip history}{A completed drive appears with its recorded status and measurements, such as time, distance, and stops when available.}{/trips}{9}{The list in Figure~\ref{ss:9} lets a user return to a completed trip. Available measurements can be reviewed after the user has handed the car back.}
 
-\reportfigure{07-my-drive-cockpit.png}{Driving cockpit}{Shows the current speed, signal advice, controls and trip progress once the vehicle enters the network.}{/drive}{7}
+\Needspace{117mm}
+\section{Traffic control and safety}
+\reportfigure{11-signals.png}{Signal control}{The signal page links each junction's current phase to queues and the controller's latest decision.}{/signals}{11}{Figure~\ref{ss:11} lets the operator relate a junction's phase to its queue and controller decision. This is useful when checking why a green was held or changed.}
 
-\reportfigure{08-my-drive-3d.png}{3D driving view}{The chase camera and driving overlay follow live vehicle data. Buildings and trees provide visual context.}{/drive}{8}
+\reportfigure{12-vanet.png}{VANET monitoring}{The page shows which messages reach the roadside units. It reports delivery, latency, and queue estimates from connected vehicles.}{/vanet}{12}{The delivery and latency values in Figure~\ref{ss:12} describe the messages the roadside units received. The page also lets a viewer inspect the queue estimates that depend on those reports.}
 
-\reportfigure{09-my-trips.png}{My trips}{Shows the trip recorded during this demonstration, including its status and available measurements.}{/trips}{9}
+\reportfigure{13-emergency.png}{Emergency priority}{The emergency page shows the ambulance and its priority events when the current scenario provides them.}{/emergency}{13}{Figure~\ref{ss:13} lets a viewer follow the ambulance and check whether a priority event was recorded. The information depends on the current scenario and run state.}
 
-\Needspace{112mm}
-\section{Traffic monitoring and application modules}
-\reportfigure{10-live-overview.png}{Live overview}{Shows junction states and charts for queues, waiting time and network throughput.}{/live}{10}
+\reportfigure{16-work-zone.png}{Work zone}{Temporary signals let traffic use the shared lane in alternating directions. The page shows the current stage and the lane-clearance rules.}{/work-zone}{16}{Figure~\ref{ss:16} shows which direction can enter the shared lane during the accident scenario. The stage and clearance rules explain when access can switch.}
 
-\reportfigure{11-signals.png}{Signal control}{Shows signal stages, measured queues and controller decisions by approach.}{/signals}{11}
+\Needspace{117mm}
+\section{Experiment results and run control}
+\reportfigure{20-results.png}{Experiment results}{Users compare saved batch results by scenario or control method. These values come from the evaluation archive.}{/results}{20}{Figure~\ref{ss:20} is used to compare completed batch cases under different settings. It reads the experiment archive, independently of the traffic currently shown on the live map.}
 
-\reportfigure{12-vanet.png}{Vehicular ad hoc network}{Shows packet delivery, air-interface latency and roadside queue estimates.}{/vanet}{12}
-
-\reportfigure{13-emergency.png}{Emergency priority}{Shows ambulance information and priority events when available in the selected run.}{/emergency}{13}
-
-\reportfigure{14-navigation.png}{Navigation}{Shows the selected routing mode and available route analytics.}{/navigation}{14}
-
-\reportfigure{15-incidents.png}{Incidents}{Shows observed and detected disruptions in the current scenario.}{/incidents}{15}
-
-\reportfigure{16-work-zone.png}{Work zone}{Shows the alternating shared-lane rules and current state when the scenario enters the work zone.}{/work-zone}{16}
-
-\reportfigure{17-eco-driving.png}{Eco driving}{Compares available fuel, emissions and speed-advice telemetry.}{/eco}{17}
-
-\reportfigure{18-driving-advice.png}{Signal timing and driving advice}{Shows signal phase and timing used to produce driver advice.}{/glosa}{18}
-
-\reportfigure{19-events.png}{Event centre}{Lists simulation and gateway events with chronological filters.}{/events}{19}
-
-\Needspace{112mm}
-\section{Research, demonstration, and run control}
-\reportfigure{20-results.png}{Experiment results}{Displays the separate batch evaluation, with scenario filters and exports.}{/results}{20}
-
-\reportfigure{21-ga.png}{Genetic algorithm optimisation}{Shows tuning history and held-out evaluation for the available parameter targets.}{/ga}{21}
-
-\reportfigure{22-runs.png}{Run history}{Lists saved scenario runs and exposes recorded results for later inspection.}{/runs}{22}
-
-\reportfigure{23-documentation.png}{Documentation}{Explains the system architecture and simulation method.}{/docs}{23}
-
-\reportfigure{24-guided-demo.png}{Guided demo}{Presents the sequence of demonstration scenarios and corresponding navigation.}{/demo}{24}
-
-\reportfigure{25-run-control.png}{Run control}{Exposes scenario and controller settings, playback commands and the explicit Stop action.}{/admin}{25}
-
-\Needspace{112mm}
-\section{Administration, reports, and driver records}
-\reportfigure{26-administration.png}{Administration}{Manages accounts, sessions and operational settings. The listed accounts are isolated test fixtures.}{/administration}{26}
-
-\reportfigure{27-account.png}{Account settings}{Shows the name and password update forms.}{/account}{27}
-
-\reportfigure{28-report-incident.png}{Report an incident}{Provides a road selection and a description field for an incident report.}{/report}{28}
-
-\reportfigure{29-profile.png}{My profile}{Shows the user profile, assigned vehicle and available driving statistics.}{/profile}{29}
-
-\reportfigure{30-drivers.png}{Drivers}{Shows the administrator's driver list and each available profile.}{/drivers}{30}
-
-\reportfigure{31-driver-detail.png}{Driver detail}{Shows the selected driver's profile, assigned vehicle and available trip statistics.}{/drivers/1}{31}
+\reportfigure{25-run-control.png}{Run control}{An authorized operator selects simulation settings and starts the run. Pause and Resume hold or continue that run, while Stop ends it.}{/admin}{25}{Figure~\ref{ss:25} is where an authorized user sets up and controls a run. Pause retains its current state, while stopping ends that run.}
