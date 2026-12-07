@@ -1,0 +1,57 @@
+# Alert rules for the ITSC gateway (shown on Prometheus's Alerts page and in Grafana).
+groups:
+  - name: itsc-gateway
+    rules:
+      - alert: GatewayDown
+        expr: up{job="itsc-gateway"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: The ITSC gateway does not answer /metrics
+          description: Prometheus could not scrape {{ $labels.instance }} for a minute.
+
+      - alert: SimulationFailed
+        expr: itsc_sim_lifecycle{state="FAILED"} == 1
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: The live simulation has stopped after repeated failures
+          description: The playlist gave up after MAX_SIM_FAILURES failed runs; start a run from Run control.
+
+      - alert: SimulationRecovering
+        expr: increase(itsc_sim_runs_ended_total{status="error"}[10m]) >= 2
+        labels: { severity: warning }
+        annotations:
+          summary: Live runs are crashing
+          description: "{{ $value }} runs ended in an error in the last 10 minutes."
+
+      - alert: MapFramesUneven
+        # Cars glide smoothly only when map frames arrive on an even beat (see client/src/lib/simPlayout.js)
+        expr: histogram_quantile(0.95, sum by (le) (rate(itsc_map_frame_interval_seconds_bucket[5m]))) > 2.5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Map frames reach viewers late
+          description: 95 % of map frames are more than 2.5 s apart; the host may be overloaded.
+
+      - alert: EventLoopLag
+        expr: nodejs_eventloop_lag_p99_seconds > 0.2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: The gateway's event loop is lagging
+          description: p99 event-loop lag {{ $value | humanizeDuration }}; broadcasts to viewers are delayed.
+
+      - alert: DatabaseWriteErrors
+        expr: increase(itsc_gateway_persist_errors_total[5m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: The gateway could not store run data
+          description: SQLite writes failed during the live run (disk full or locked?).
+
+      - alert: HighHttpErrorRate
+        expr: sum(rate(itsc_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(itsc_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 5 % of API requests fail with a server error

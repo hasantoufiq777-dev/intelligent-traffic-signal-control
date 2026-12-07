@@ -1,0 +1,34 @@
+# Railway upload exclusions (mirrors .dockerignore; keeps the Dockerfile Railway builds from)
+
+.git
+.github
+.vscode
+.claude
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+.venv
+venv
+client/dist
+server/data
+server/.env
+.env
+.env.*
+!.env.docker.example
+results/tripinfo
+results/csv/runs
+results/csv/experiments
+sim/sumo/xml/generated/*
+!sim/sumo/xml/generated/.gitkeep
+tests/e2e/output
+**/*.log
+docker-compose.yml
+.devcontainer
+# Not needed in the image (large, or local test output)
+report
+docs
+tests
+monitoring
+.cph
+results/ui-review

@@ -9,8 +9,9 @@ VANET estimates, an Adapter), not the decision logic.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Type
+from typing import Any, Dict
 
+from design_patterns.factory import Registry
 from sim.controllers.adaptive import AdaptiveController
 from sim.controllers.base import BaseController
 from sim.controllers.dynamic import DynamicController
@@ -20,7 +21,7 @@ from sim.controllers.preemption import PreemptionController
 from sim.sensing import StateProvider
 
 # name -> controller class (the provider decides whether it sees exact data or VANET estimates)
-CONTROLLERS: Dict[str, Type[BaseController]] = {
+CONTROLLERS: Registry[BaseController] = Registry("controller", {
     "level": LevelingController,  # default mode: longest queue down to the next one, then repeat
     "level_vanet": LevelingController,
     "fixed": FixedTimeController,
@@ -32,13 +33,12 @@ CONTROLLERS: Dict[str, Type[BaseController]] = {
     "adaptive_ev_tuned": PreemptionController,
     "adaptive_ev_vanet": PreemptionController,
     "adaptive_ev_vanet_tuned": PreemptionController,
-}
+})
 
 
 def create_controller(controller_name: str, tls_id: str, params: Dict[str, Any], provider: StateProvider,
                       sumo_api: Any = None) -> BaseController:
     """The controller for one junction, with its parameters and state provider injected."""
-    cls = CONTROLLERS.get(controller_name.lower())
-    if cls is None:
+    if controller_name not in CONTROLLERS:
         raise ValueError(f"Controller '{controller_name}' is not supported or not implemented yet.")
-    return cls(tls_id, params=params, provider=provider, sumo_api=sumo_api)
+    return CONTROLLERS.create(controller_name, tls_id, params=params, provider=provider, sumo_api=sumo_api)

@@ -1,0 +1,6 @@
+{
+  "name": "itsc-design-patterns",
+  "private": true,
+  "type": "module",
+  "description": "Design pattern implementations shared by the gateway (ES modules, no dependencies)"
+}

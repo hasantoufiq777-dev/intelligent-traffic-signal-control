@@ -1,0 +1,27 @@
+# Prometheus for the ITSC gateway (docker compose --profile monitoring up -d).
+# Scrapes the gateway's /metrics over the internal Docker network; nothing here is published publicly.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    project: itsc-vanet
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: itsc-gateway
+    metrics_path: /metrics
+    scrape_interval: 5s # the live run changes every second; 5 s keeps the dashboards responsive
+    static_configs:
+      - targets: ["itsc:4000"]
+        labels:
+          service: gateway
+    # With METRICS_TOKEN set on the gateway, give Prometheus the same token:
+    # authorization:
+    #   type: Bearer
+    #   credentials_file: /etc/prometheus/metrics_token
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

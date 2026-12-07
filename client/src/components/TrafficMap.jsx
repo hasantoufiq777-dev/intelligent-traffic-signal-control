@@ -1,9 +1,10 @@
 // Live traffic map. Everything drawn comes from the simulation's messages (road network, vehicle
 // rows, signal states, road speeds, incidents, ambulance routes, accident zone); nothing is made up
-// in the browser. Vehicles glide between the once-a-second positions with a CSS transition.
+// in the browser. Vehicles glide on the simulation's clock between the received positions (lib/simPlayout.js).
 import { phaseName } from '../lib/labels.js';
+import { rankRoads } from '../lib/ranking.js';
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CATEGORY_LABEL, categoryOf, continuousAngle, FLAG, fieldIndex, has, KIND_LABEL, sizeOf, vehicleKind } from '../lib/vehicles.js';
+import { CATEGORY_LABEL, categoryOf, FLAG, fieldIndex, has, KIND_LABEL, sizeOf, vehicleKind } from '../lib/vehicles.js';
 import { useVehiclePlayback } from '../hooks/useVehiclePlayback.js';
 import { CarBody, CarIcon } from './CarShape.jsx';
 import { usePersistentState } from '../hooks/usePersistentState.js';
@@ -93,11 +94,8 @@ function offsetPts(points, off) {
 const GROUP_SHORT = { NS: 'N+S', EW: 'E+W', N: 'North', S: 'South', E: 'East', W: 'West' };
 
 /** Roads of a junction ranked by the dynamic controller's priority score: approach -> rank (1 = highest). */
-function priorityRanks(dyn) {
-  const roads = dyn?.roads || {};
-  const order = Object.keys(roads).sort((a, b) => (roads[b].score ?? 0) - (roads[a].score ?? 0));
-  return Object.fromEntries(order.map((d, i) => [d, i + 1]));
-}
+/** Rank of each road at a junction, in the order the controller serves them (lib/ranking.js). */
+const priorityRanks = rankRoads;
 
 /** One line under a junction: who has green, for how long, or what comes next. */
 function junctionCaption(dyn) {
@@ -391,17 +389,52 @@ function TrafficMapInner({
   network, vehicles: liveVehicles, tlsState, zoneState, edgeSpeeds, incidents, evRoutes, followId, onSelect,
   selectedJunction, onSelectJunction, stale, routeOverlay = null, compactDetails = false,
 }) {
-  const vehicles = useVehiclePlayback(liveVehicles);
   const geo = useMemo(() => (network ? buildGeometry(network) : null), [network]);
+  // Cars are moved on every animation frame from the playout clock, outside React's render: each car's
+  // <g> registers itself here, and the draw callback writes its interpolated transform.
+  const carEls = useRef(new Map());
+  const carRefs = useRef(new Map());
+  const followEl = useRef(null);
+  const live = useRef({ geo, followId });
+  live.current = { geo, followId };
+  const place = (el, id, sim, p, ring = false) => {
+    const g = live.current.geo;
+    const t = sim ?? p.frames[0]?.t; // before the first animation frame: the oldest received position
+    const pose = g && t != null ? p.sample(id, t) : null;
+    if (!pose) return;
+    const [px, py] = g.pt(pose.x, pose.y);
+    el.style.transform = ring ? `translate(${px}px, ${py}px)` : `translate(${px}px, ${py}px) rotate(${pose.angle}deg)`;
+  };
+  const { frame: vehicles, playout } = useVehiclePlayback(liveVehicles, (sim, p) => {
+    for (const [id, el] of carEls.current) place(el, id, sim, p);
+    if (followEl.current && live.current.followId != null) place(followEl.current, live.current.followId, sim, p, true);
+  });
+  const carRef = (id) => {
+    let fn = carRefs.current.get(id);
+    if (!fn) {
+      fn = (el) => {
+        if (el) {
+          carEls.current.set(id, el);
+          place(el, id, playout.sim, playout); // drawn in place right away, before the next animation frame
+        } else {
+          carEls.current.delete(id);
+          carRefs.current.delete(id);
+        }
+      };
+      carRefs.current.set(id, fn);
+    }
+    return fn;
+  };
+  const followRef = (el) => {
+    followEl.current = el;
+    if (el && live.current.followId != null) place(el, live.current.followId, playout.sim, playout, true);
+  };
   const hatchId = `no-heavy-${useId().replace(/[^a-zA-Z0-9]/g, '')}`; // unique per map on the page
   const svgRef = useRef(null);
   const drag = useRef(null);
   const [layers, setLayers] = useState(loadLayers);
   const [showLayers, setShowLayers] = useState(false);
   const { view, zoomAt, panBy, reset, maxZoom } = useView(geo);
-
-  // Last drawn (continuous) heading per car, so rotations between frames always go the short way
-  const headings = useRef(new Map());
 
   const toggleLayer = (id) => setLayers((l) => {
     const next = { ...l, [id]: !l[id] };
@@ -484,10 +517,6 @@ function TrafficMapInner({
   const kindIdx = fieldIndex(vehicles, 'kind');
   const followed = rows.find((r) => r[0] === followId);
   const connected = rows.filter((r) => has(r[4], FLAG.EQUIPPED)).length;
-  const prevHeadings = headings.current;
-  const nextHeadings = new Map();
-  for (const [id, , , angle] of rows) nextHeadings.set(id, continuousAngle(prevHeadings.get(id), angle));
-  headings.current = nextHeadings; // cars that left the map are dropped
 
   const actual = incidents?.actual || {};
   const known = incidents?.known || {};
@@ -502,7 +531,6 @@ function TrafficMapInner({
       <svg
         ref={svgRef}
         className={`map-svg${zoomed ? ' zoomed' : ''}`}
-        style={{ '--vehicle-frame-duration': `${(vehicles?.displayInterval ?? 1000) + 60}ms` }}
         viewBox={`0 0 ${geo.width} ${geo.height}`}
         role="application"
         aria-label={`Traffic map with ${rows.length} vehicles. Arrow keys move the map, plus and minus zoom. Select a car or a junction for details.`}
@@ -678,19 +706,18 @@ function TrafficMapInner({
           {layers.vehicles && (
             <g>
               {rows.map((row) => {
-                const [id, x, y, , flags] = row;
+                const [id, , , , flags] = row;
                 const kind = vehicleKind(flags);
                 const category = categoryOf(kindIdx >= 0 ? row[kindIdx] : null, flags);
                 const [realL, realW] = sizeOf(category, network.vehicle_types);
                 // The city map is zoomed out to show the whole ring: vehicles are drawn larger there to stay visible
                 const len = geo.isCity ? realL * CITY_VEHICLE_SCALE : realL + EXTRA_L;
                 const wid = geo.isCity ? realW * CITY_VEHICLE_SCALE : Math.max(2, realW * WIDTH_SCALE);
-                const [px, py] = geo.pt(x, y);
                 return (
                   <g
                     key={id}
+                    ref={carRef(id)}
                     className="car-g"
-                    style={{ transform: `translate(${px}px, ${py}px) rotate(${nextHeadings.get(id)}deg)` }}
                     onClick={clickUnlessDragged(() => onSelect?.(id))}
                   >
                     <title>{`${id} – ${CATEGORY_LABEL[category]}, ${KIND_LABEL[kind].toLowerCase()}${has(flags, FLAG.ADVISED) ? ' (slowing for green)' : ''}`}</title>
@@ -760,15 +787,12 @@ function TrafficMapInner({
             </text>
           ))}
 
-          {followed && (() => {
-            const [fx, fy] = geo.pt(followed[1], followed[2]);
-            return (
-              <g className="car-g" style={{ transform: `translate(${fx}px, ${fy}px)` }} pointerEvents="none">
-                <circle r={12} fill="none" stroke="var(--text-primary)" strokeWidth={1.8} />
-                <text y={-16} textAnchor="middle" className="map-label strong">{followed[0]}</text>
-              </g>
-            );
-          })()}
+          {followed && (
+            <g ref={followRef} className="car-g follow-ring" pointerEvents="none">
+              <circle r={12} fill="none" stroke="var(--text-primary)" strokeWidth={1.8} />
+              <text y={-16} textAnchor="middle" className="map-label strong">{followed[0]}</text>
+            </g>
+          )}
         </g>
       </svg>
       {/* bottom right of the map itself, so it never covers the legend below */}
@@ -793,7 +817,7 @@ function TrafficMapInner({
       {showLayers && (
         <fieldset className="map-layers">
           <legend>Layers</legend>
-          {LAYERS.map((l) => (
+          {LAYERS.filter(({ id }) => (id !== 'incidents' || Boolean(incidents || zoneState)) && (id !== 'routes' || Boolean(evRoutes))).map((l) => (
             <label key={l.id}><input type="checkbox" checked={Boolean(layers[l.id])} onChange={() => toggleLayer(l.id)} /> {l.label}</label>
           ))}
           <p className="small muted">Ctrl + scroll or the buttons zoom; drag moves the map.</p>
@@ -836,8 +860,12 @@ function TrafficMapInner({
             </>
           )}
           <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="var(--series-1)" stroke="#fff" strokeWidth="1" /></svg>Roof dot: VANET radio (no dot: not connected)</span>
-          <span><CarIcon kind="emergency" len={8} />Ambulance</span>
-          <span><svg width="26" height="8"><path d="M1 4 H25" stroke="var(--ev-route)" strokeWidth="2.6" strokeDasharray="7 5" /></svg>Ambulance route</span>
+          {evRoutes && (
+            <>
+              <span><CarIcon kind="emergency" len={8} />Ambulance</span>
+              <span><svg width="26" height="8"><path d="M1 4 H25" stroke="var(--ev-route)" strokeWidth="2.6" strokeDasharray="7 5" /></svg>Ambulance route</span>
+            </>
+          )}
           <span><CarIcon kind="driven" />Driven by a viewer</span>
           <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.6" fill="var(--sig-green)" stroke="#0b0d12" strokeWidth="1.2" /></svg>Signal (green / yellow / red) with seconds left</span>
           <span><svg width="20" height="14"><rect x="1" y="1" width="18" height="12" rx="6" fill="var(--surface-1)" stroke="var(--border-strong)" /><text x="10" y="10.5" textAnchor="middle" fontSize="9" fill="var(--text-primary)">5</text></svg>Vehicles waiting</span>

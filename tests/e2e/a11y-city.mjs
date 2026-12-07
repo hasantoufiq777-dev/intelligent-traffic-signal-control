@@ -1,5 +1,5 @@
 // Accessibility audit of the supervisor features in the states the general audit (a11y.mjs) does not
-// reach: the city map with its legend, the route explorer with results, the driving panel with the
+// reach: the city map with its legend, the driving panel with the
 // fuel-efficient speed advice, and the driver perspective (3D view with its speed display), in both
 // themes. Starts the "city" scenario as the given administrator or researcher, and drives a car.
 // Usage: node tests/e2e/a11y-city.mjs <url> <email> <password>
@@ -21,7 +21,7 @@ await page.locator('main').waitFor();
 const csrf = await page.evaluate(async () => (await (await fetch('/api/auth/me')).json()).csrf);
 const st = await page.evaluate(async (c) => (await fetch('/api/live/start', { method: 'POST',
   headers: { 'content-type': 'application/json', 'x-csrf-token': c },
-  body: JSON.stringify({ scenario: 'city', controller: 'adaptive_vanet', nav: 'astar' }) })).status, csrf);
+  body: JSON.stringify({ scenario: 'city', controller: 'level_vanet' }) })).status, csrf);
 if (st !== 202) throw new Error(`starting the city scenario answered ${st}`);
 
 let failed = false;
@@ -40,12 +40,6 @@ for (const theme of ['light', 'dark']) {
   await page.locator('.map-svg').waitFor({ timeout: 60_000 });
   await page.waitForFunction(() => document.querySelectorAll('.car-g').length > 10, null, { timeout: 90_000 });
   await audit(`${theme}: city map and legend`);
-
-  await page.getByRole('tab', { name: 'Routes' }).click();
-  const rx = page.locator('section[aria-labelledby="routes-h"]');
-  await rx.getByRole('button', { name: 'Find routes' }).click();
-  await rx.getByRole('region', { name: 'Route alternatives' }).waitFor({ timeout: 15_000 });
-  await audit(`${theme}: route explorer with results`);
 
   await page.getByRole('tab', { name: 'Vehicle' }).click();
   const dp = page.locator('section[aria-labelledby="drive-h"]');

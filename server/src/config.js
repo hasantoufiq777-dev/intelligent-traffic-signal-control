@@ -19,6 +19,8 @@ const EnvSchema = z.object({
   SIM_ENTRY: z.string().default('sim/main.py'),
   MOCK_ENTRY: z.string().default('sim/mock_sim.py'),
   USE_MOCK: bool.default(false),
+  // For isolated experiments only. The public gateway runs the partial VANET controller.
+  RESEARCH_MODE: bool.default(false),
   // ---- accounts and security -------------------------------------------------
   NODE_ENV: z.string().default('development'),
   // First administrator, created at start-up when no admin account exists (or use: npm run create-admin)
@@ -38,6 +40,9 @@ const EnvSchema = z.object({
   // State samples (one per SAMPLE_EVERY_SIM_S per run) are the bulky telemetry: deleted after this
   // many days. Runs, their results and their events are kept.
   SAMPLE_RETENTION_DAYS: z.coerce.number().positive().default(14),
+  // Size limit of the database in MB (0 = none): above it the oldest state samples are deleted, and a disk
+  // that is already full is repaired at start-up (storage.js). Set it well below the size of a small disk.
+  DB_MAX_MB: z.coerce.number().min(0).default(0),
   // Hard cap on concurrent live connections (Socket.io); further connections are refused with "capacity"
   MAX_CONNECTIONS: z.coerce.number().int().positive().default(1000),
   // Consecutive failed runs after which the playlist stops retrying (lifecycle FAILED)
@@ -74,6 +79,11 @@ const EnvSchema = z.object({
   DRIVER_CMDS_PER_S: z.coerce.number().positive().default(2), // command rate limit (burst: 2 x this)
   DRIVER_STEP_DELAY: z.coerce.number().min(0).default(0.5), // live pacing while someone drives (real SUMO)
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
+  // ---- monitoring --------------------------------------------------------------
+  // Prometheus metrics at /metrics and actuator endpoints at /actuator/* (metrics.js)
+  METRICS_ENABLED: bool.default(true),
+  // Optional bearer token for /metrics and /actuator/* (the liveness/readiness probes stay open)
+  METRICS_TOKEN: z.string().optional(),
 });
 
 /** Load and validate configuration. `overrides` (used by tests) win over the environment. */

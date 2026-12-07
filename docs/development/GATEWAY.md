@@ -50,6 +50,7 @@ On Windows set `PYTHON_BIN=../.venv/Scripts/python.exe`; on Linux `PYTHON_BIN=..
 | `RESET_LINK_MINUTES` | `60` | Lifetime of a password-reset link |
 | `AUDIT_RETENTION_DAYS` | `180` | Audit entries older than this are deleted |
 | `SAMPLE_RETENTION_DAYS` | `14` | State samples (telemetry) older than this are deleted; runs, results and events are kept |
+| `DB_MAX_MB` | `0` (off) | Size limit of the database: above it the oldest state samples are deleted. Also repairs a full disk at start-up by removing all state samples. Railway (500 MB disk): `250` |
 | `MAX_CONNECTIONS` | `1000` | Limit on concurrent Socket.io connections; more get `connect_error` with code `capacity` |
 | `MAX_SIM_FAILURES` | `3` | Failed runs in a row after which the playlist stops retrying (lifecycle `FAILED`) |
 | `LIVE_LOOP` | `false` | Loop `playlist.json` forever |

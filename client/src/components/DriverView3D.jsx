@@ -8,14 +8,12 @@ import { fmt, isNum, kmh } from '../lib/format.js';
 import { accText, FOLLOW_TEXT, normalise } from '../lib/following.js';
 import { categoryOf, CATEGORY_LABEL, ECO_COLOR, fieldIndex, FLAG, has, sizeOf } from '../lib/vehicles.js';
 import { buildScenery, hash, surfaceTexture } from './DriverScenery.js';
-import { retargetMotion, sampleMotion } from '../lib/vehicleMotion.js';
 import { useVehiclePlayback } from '../hooks/useVehiclePlayback.js';
 
 const PAINT = ['#f2f2ef', '#c4c7cb', '#2a2c30', '#c8302c', '#2f6fd0', '#22406e', '#f0c419', '#e8772e', '#1e9aa0',
   '#b08a5a', '#7a2e3a'];
 const SIG = { G: '#22c55e', g: '#22c55e', y: '#facc15', r: '#ef4444' };
 const SIG_OFF = '#1f2937';
-const FRAME_MS = 1000; // simulated frames arrive once a second
 
 /** SUMO (x, y, heading in degrees clockwise from north) -> three.js (x right, z south, y up). */
 const P = (x, y, h = 0) => new THREE.Vector3(x, h, -y);
@@ -279,8 +277,16 @@ function vehicleModel(category, size, paint) {
   return g;
 }
 
+/** Put a car model at a SUMO pose (front-bumper position, heading in degrees). */
+function placeModel(m, { x, y, angle }) {
+  const rad = THREE.MathUtils.degToRad(angle);
+  // SUMO's position is the front bumper; the model's origin is its centre
+  m.obj.position.copy(P(x - Math.sin(rad) * m.size[0] / 2, y - Math.cos(rad) * m.size[0] / 2, 0));
+  m.obj.rotation.y = yawOf(angle);
+}
+
 export default function DriverView3D({ network, vehicles: liveVehicles, tlsState, incidents, egoId, detail, drive }) {
-  const vehicles = useVehiclePlayback(liveVehicles);
+  const { frame: vehicles, playout } = useVehiclePlayback(liveVehicles);
   const mountRef = useRef(null);
   const stateRef = useRef(null);
   const [mode, setMode] = useState('seat'); // seat | behind
@@ -336,10 +342,11 @@ export default function DriverView3D({ network, vehicles: liveVehicles, tlsState
       const elapsed = Math.min(now - (st.lastRender ?? now), 100);
       st.lastRender = now;
       const ego = st.models.get(st.egoId);
-      for (const m of st.models.values()) {
-        sampleMotion(m.motion, now, m.pose);
-        m.obj.position.set(m.pose.x, 0, m.pose.z);
-        m.obj.rotation.y = m.pose.yaw;
+      // Every car on the simulation's clock (lib/simPlayout.js): the same playout as the 2D map
+      const sim = playout.time(now);
+      for (const [id, m] of st.models) {
+        const pose = sim == null ? null : playout.sample(id, sim);
+        if (pose) placeModel(m, pose);
         m.obj.visible = m !== ego || modeRef.current !== 'seat';
       }
       if (ego) {
@@ -388,9 +395,8 @@ export default function DriverView3D({ network, vehicles: liveVehicles, tlsState
       renderer.domElement.remove();
       stateRef.current = null;
     };
-  }, [network]);
+  }, [network, playout]);
 
-  // Interpolate over the observed frame cadence and hold the last position when playback pauses.
   useEffect(() => {
     if (stateRef.current) stateRef.current.egoId = egoId;
   }, [egoId, network]);
@@ -400,40 +406,21 @@ export default function DriverView3D({ network, vehicles: liveVehicles, tlsState
     if (!st || !vehicles) return;
     const kindIdx = fieldIndex(vehicles, 'kind');
     const seen = new Set();
-    const now = performance.now();
-    // Use the gateway's send times where available so browser batching does not change the pacing.
-    const previousFrame = st.lastVehicleFrame;
-    const sentAt = vehicles.sent_at;
-    const frameGap = isNum(sentAt) && isNum(previousFrame?.sentAt) ? sentAt - previousFrame.sentAt
-      : previousFrame ? now - previousFrame.arrived : FRAME_MS;
-    const interval = THREE.MathUtils.clamp(frameGap, 220, 1400);
-    st.lastVehicleFrame = { arrived: now, sentAt };
-    const cadence = st.vehicleCadence == null ? interval : st.vehicleCadence * 0.65 + interval * 0.35;
-    st.vehicleCadence = cadence;
-    const duration = Math.min(1450, Math.max(cadence, interval) + 45);
     for (const row of vehicles.rows ?? []) {
       const [id, x, y, angle, flags] = row; // compact map row: id, x, y, angle, flags, kind
       seen.add(id);
       const category = categoryOf(kindIdx >= 0 ? row[kindIdx] : null, flags);
       const size = sizeOf(category, network?.vehicle_types);
-      const yaw = yawOf(angle);
-      // SUMO's position is the front bumper; the model's origin is its centre
-      const centre = P(x - Math.sin(THREE.MathUtils.degToRad(angle)) * size[0] / 2,
-        y - Math.cos(THREE.MathUtils.degToRad(angle)) * size[0] / 2, 0);
-      const target = { x: centre.x, z: centre.z, yaw };
       let m = st.models.get(id);
       if (!m) {
         const driven = has(flags, FLAG.DRIVER);
         const paint = driven ? '#8a44d6' : category === 'eco_car' ? ECO_COLOR : category === 'bus' ? '#f2b418'
           : PAINT[hash(id) % PAINT.length];
         const obj = vehicleModel(category, size, paint);
-        obj.position.copy(centre);
-        obj.rotation.y = yaw;
         st.cars.add(obj);
-        m = { obj, motion: retargetMotion(null, target, now, duration, interval), pose: { ...target }, size };
+        m = { obj, size };
+        placeModel(m, playout.sample(id, playout.sim ?? vehicles.t) ?? { x, y, angle });
         st.models.set(id, m);
-      } else {
-        m.motion = retargetMotion(m.motion, target, now, duration, interval);
       }
     }
     for (const [id, m] of st.models) {
@@ -442,7 +429,7 @@ export default function DriverView3D({ network, vehicles: liveVehicles, tlsState
       m.obj.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
       st.models.delete(id);
     }
-  }, [vehicles, network]);
+  }, [vehicles, network, playout]);
 
   // Signal colours
   useEffect(() => {

@@ -1,5 +1,4 @@
-// Live details added in Phase 10, against a gateway with the REAL simulation: measured VANET jitter,
-// the navigator's latest route decision with ACO probabilities, the traffic demand setting, and
+// Live details against a gateway with the real simulation: measured VANET jitter, traffic demand and
 // simulation events in the event centre. Starts runs as the given administrator or researcher.
 // Usage: node tests/e2e/live-details.mjs <url> <email> <password>
 import { chromium } from 'playwright-core';
@@ -28,14 +27,12 @@ await page.locator('main').waitFor({ timeout: 30_000 }); // no run may be playin
 
 await step('run control starts a run with half the traffic demand', async () => {
   await page.goto(`${url}/admin`);
-  await page.getByLabel(/^Scenario/).selectOption('navigation');
-  await page.getByLabel(/^Signal control/).selectOption('adaptive_vanet');
-  await page.getByLabel(/^Route guidance/).selectOption('aco');
+  await page.getByLabel(/^Scenario/).selectOption('normal');
   await page.getByLabel(/^Traffic demand/).fill('0.5');
   await page.getByRole('button', { name: 'Start live run' }).click();
   await page.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
   const entry = await page.evaluate(async () => (await (await fetch('/api/live/status')).json()).entry?.entry);
-  if (entry?.demand !== 0.5 || entry?.nav !== 'aco') throw new Error(`entry ${JSON.stringify(entry)}`);
+  if (entry?.demand !== 0.5 || entry?.nav !== 'none' || entry?.controller !== 'level_vanet') throw new Error(`entry ${JSON.stringify(entry)}`);
 });
 await step('the event centre lists the simulation start', async () => {
   await page.goto(`${url}/events`);
@@ -51,17 +48,6 @@ await step('the VANET page shows the measured jitter', async () => {
   }, null, { timeout: 60_000 });
   console.log(`     ${(await tile.textContent()).replace(/\s+/g, ' ').trim()}`);
 });
-await step('the navigation page shows the latest ACO decision with probabilities adding up to 100 %', async () => {
-  await page.goto(`${url}/navigation`);
-  const table = page.getByRole('region', { name: 'Route alternatives' });
-  await table.waitFor({ timeout: 120_000 }); // first route searches after about 30 simulated seconds
-  const probs = await table.locator('tbody tr td:nth-child(3)').allTextContents();
-  const sum = probs.reduce((a, p) => a + Number(p.replace(/[^\d.]/g, '')), 0);
-  if (!probs.length || Math.abs(sum - 100) > 2) throw new Error(`probabilities ${probs.join(', ')}`);
-  if ((await table.locator('tbody td', { hasText: '✓' }).count()) !== 1) throw new Error('no single chosen route');
-  console.log(`     ${probs.length} alternatives: ${probs.join(', ')}`);
-});
-
 await browser.close();
 if (problems.length) {
   console.log('\nProblems:\n' + problems.join('\n'));

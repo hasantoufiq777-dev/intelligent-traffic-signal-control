@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fmt, isNum } from '../lib/format.js';
 import ChartTooltip from './ChartTooltip.jsx';
-import TrafficAnalytics from './TrafficAnalytics.jsx';
 
 const LIVE_METRICS = {
   vehicles: { label: 'Active vehicles', unit: 'vehicles', read: state => state.metrics?.n_vehicles },
@@ -55,19 +54,13 @@ function LiveTrafficChart({ states, connection, nowPlaying, metric, onMetricChan
   );
 }
 
-/** Default to live measurements and keep the evaluated and saved comparisons one click away. */
-export default function DashboardAnalytics({ states, connection, nowPlaying, result, selection, onSelectionChange }) {
-  const { mode, metric } = selection;
-  const setMode = nextMode => onSelectionChange({ mode: nextMode, metric });
+/** Display the current partial VANET run's traffic measurements. */
+export default function DashboardAnalytics({ states, connection, nowPlaying, metric, onMetricChange }) {
   return (
     <section className="card traffic-analytics" aria-labelledby="traffic-analytics-heading">
       <div className="card-head"><h2 id="traffic-analytics-heading" tabIndex={-1}>Traffic Analytics</h2></div>
-      <div className="analytics-mode row" role="group" aria-label="Analytics source">
-        <button type="button" className={`btn${mode === 'live' ? ' primary' : ''}`} aria-pressed={mode === 'live'} onClick={() => setMode('live')}>Live trends</button>
-        <button type="button" className={`btn${mode === 'results' ? ' primary' : ''}`} aria-pressed={mode === 'results'} onClick={() => setMode('results')}>Compare results</button>
-      </div>
-      {mode === 'live' ? <LiveTrafficChart states={states} connection={connection} nowPlaying={nowPlaying} metric={metric}
-        onMetricChange={nextMetric => onSelectionChange({ mode, metric: nextMetric })} /> : <TrafficAnalytics result={result} />}
+      <LiveTrafficChart states={states} connection={connection} nowPlaying={nowPlaying} metric={metric}
+        onMetricChange={onMetricChange} />
     </section>
   );
 }

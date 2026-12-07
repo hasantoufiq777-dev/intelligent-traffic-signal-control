@@ -1,48 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
+import { SimPlayout } from '../lib/simPlayout.js';
 
-// Cover the live provider's 500 ms update batching before it reaches the animation.
-const BUFFER_MS = 650;
-const RESET_GAP_MS = 3500;
-
-/** Replay position frames on the gateway's clock instead of the browser's uneven arrival times. */
-export function useVehiclePlayback(frame) {
-  const [visible, setVisible] = useState(frame);
-  const clock = useRef(null);
-
-  useEffect(() => () => {
-    for (const timer of clock.current?.timers ?? []) clearTimeout(timer);
-    clock.current = null;
-  }, []);
+/**
+ * Replay map frames on the simulation's clock (see lib/simPlayout.js).
+ *
+ * Returns `{ frame, playout }`: `frame` is the received frame under the playout position (which cars
+ * are on the map; it changes about once a second), and `playout` gives each car's interpolated
+ * position for every animation frame. `draw(sim, playout)`, when given, is called on each animation
+ * frame so the caller can move its cars without a React render.
+ */
+export function useVehiclePlayback(liveFrame, draw) {
+  const playout = useRef(null);
+  if (!playout.current) playout.current = new SimPlayout();
+  const [frame, setFrame] = useState(() => liveFrame ?? null);
+  const drawRef = useRef(draw);
+  drawRef.current = draw;
 
   useEffect(() => {
-    const previous = clock.current;
-    const sentAt = frame?.sent_at;
-    if (!Number.isFinite(sentAt)) {
-      for (const timer of previous?.timers ?? []) clearTimeout(timer);
-      clock.current = null;
-      setVisible(frame);
+    if (!liveFrame) {
+      playout.current.reset(null);
+      setFrame(null);
       return;
     }
+    playout.current.push(liveFrame, performance.now());
+  }, [liveFrame]);
 
-    const now = performance.now();
-    const gap = previous ? sentAt - previous.lastSent : Infinity;
-    const sameRun = previous?.runId === frame.run_id;
-    if (sameRun && gap === 0) return;
-    const reset = !sameRun || gap < 0 || gap > RESET_GAP_MS;
-    if (reset) {
-      for (const timer of previous?.timers ?? []) clearTimeout(timer);
-      clock.current = { runId: frame.run_id, offset: now - sentAt, lastSent: sentAt, timers: new Set() };
-      if (previous && !sameRun) setVisible(null);
-    }
-    const queue = clock.current;
-    queue.lastSent = sentAt;
-    const displayInterval = reset ? 1000 : Math.max(220, Math.min(1400, gap));
-    const timer = setTimeout(() => {
-      queue.timers.delete(timer);
-      setVisible({ ...frame, displayInterval });
-    }, Math.max(0, sentAt + queue.offset + BUFFER_MS - now));
-    queue.timers.add(timer);
-  }, [frame]);
+  useEffect(() => {
+    const p = playout.current;
+    let raf = 0;
+    let shown = -1;
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const sim = p.time(now);
+      if (sim == null) return;
+      if (p.version !== shown) {
+        shown = p.version;
+        setFrame(p.current());
+      }
+      drawRef.current?.(sim, p);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
-  return visible;
+  return { frame, playout: playout.current };
 }

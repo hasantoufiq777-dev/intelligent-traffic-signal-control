@@ -80,3 +80,6 @@ server/loadtest/last-stdout.json
 results/ga/*_cache.json
 results/preemption_example/
 results/ui-review/
+
+# System test output
+tests/system/output/

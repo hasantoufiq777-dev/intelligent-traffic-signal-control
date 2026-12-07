@@ -1,7 +1,5 @@
-// Guided demonstration for a teacher or evaluator: thirteen steps through the project. A step
-// with a scenario starts it on the shared simulation (administrators and researchers) and says
-// what to watch for and when; the live map shows the run that is actually playing.
-import { controllerName, nameOf, scenarioName } from '../lib/labels.js';
+import { scenarioName } from '../lib/labels.js';
+import { ACTIVE_CONTROLLER } from '../lib/runForm.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -10,48 +8,33 @@ import TrafficMap from '../components/TrafficMap.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLive } from '../hooks/useLiveSocket.js';
 
-const STEP_KEY = 'itsc-demo-step';
+const STEP_KEY = 'itsc-demo-queue-step';
+
+// Use the same controller for each demonstration. Individual steps vary traffic, sensing or advice.
+const gridRun = { controller: ACTIVE_CONTROLLER, network: 'grid2x2', nav: 'none', seed: 1 };
 
 export const STEPS = [
   { title: 'Project overview', page: ['/docs', 'Open the documentation'],
-    text: 'Traffic lights, ambulance priority, navigation and speed advice are controlled with information cars exchange over a vehicular radio network (VANET). SUMO simulates the traffic; this site shows it live.',
-    watch: ['The documentation explains the problem, the architecture and each algorithm with its formula.'] },
+    text: 'Partial VANET (PVANET) uses messages from connected vehicles to estimate traffic queues. SUMO simulates the traffic, and the dashboard shows it live.',
+    watch: ['The documentation covers the system architecture, queue levelling and the radio model.'] },
   { title: 'The road network', page: ['/', 'Open the live map'],
-    text: 'Four signalised junctions (J0–J3) on a 2×2 grid, 250 m apart, two lanes each way. Each junction has a roadside unit that listens to the cars.',
-    watch: ['On the map, open Layers and switch on “VANET radio range” to see the 300 m range of each roadside unit.', 'Select a junction to see its signals and queues.'] },
-  { title: 'Normal traffic, fixed-time signals', entry: { scenario: 'normal', network: 'grid2x2', controller: 'fixed', nav: 'none', seed: 1 },
-    text: 'The baseline: every direction gets 30 s of green whether or not anyone is waiting.',
-    watch: ['Signals count down from 30 s.', 'Cars wait at red even when the cross road is empty.'] },
-  { title: 'Congested traffic', entry: { scenario: 'congested', network: 'grid2x2', controller: 'fixed', nav: 'none', seed: 1 },
-    text: 'The same fixed-time signals with heavy traffic.',
-    watch: ['Queue counts at the junctions grow; roads turn amber and red on the map.', 'The Congestion tile rises to Moderate or Heavy.'] },
-  { title: 'Adaptive signal control', entry: { scenario: 'congested', network: 'grid2x2', controller: 'adaptive_vanet', nav: 'none', seed: 1 }, page: ['/signals', 'Open Signals'],
-    text: 'The controller compares the queues of the two directions every 5 s and gives green where it is needed (10–50 s, no approach waits more than 60 s).',
-    watch: ['Greens now have different lengths.', 'Queues are shorter than in the previous step (evaluated: waiting −41 % when congested).'] },
-  { title: 'VANET monitoring', entry: { scenario: 'normal', network: 'grid2x2', controller: 'adaptive_vanet', nav: 'none', seed: 1, penetration: 0.5, loss: 0.1 }, page: ['/vanet', 'Open VANET'],
-    text: 'Only half the cars have a radio and at least 10 % of the messages are lost. The roadside units still estimate the queues.',
-    watch: ['Delivery ratio, loss and delay.', 'The roadside-unit table compares the estimated queue with the true one.'] },
-  { title: 'Ambulance preemption', entry: { scenario: 'emergency', network: 'grid2x2', controller: 'adaptive_ev_vanet', nav: 'none', seed: 2, loss: 0.1, relay: 'on' }, page: ['/emergency', 'Open Emergency'],
-    text: 'An ambulance enters after 120 simulated seconds (about 30 s here). Its alerts reach the junctions over the radio network.',
-    watch: ['Its route is drawn on the map; each junction ahead shows AMBULANCE and turns green for it.', 'Events list “Preemption started”.'] },
-  { title: 'Accident detection', entry: { scenario: 'incident', controller: 'adaptive_ev_vanet', nav: 'astar', seed: 1 }, page: ['/incidents', 'Open Incidents'],
-    text: 'At 150 s a crash closes the road J0→J1. Nobody tells the system: a roadside unit notices cars that have been stopped for 30 s.',
-    watch: ['The road is marked “Road closed · not yet detected”, then detected at about 183 s.', 'After that, navigating cars avoid the road.'] },
-  { title: 'Road closure and the ambulance', entry: { scenario: 'ev_incident', controller: 'adaptive_ev_vanet', nav: 'none', seed: 1, ev_routing: 'on' }, page: ['/', 'Open the live map'],
-    text: 'A closure lies on the ambulance’s route. With route choice on, it plans around it on the traffic centre’s map.',
-    watch: ['Road J1→J3 closes at 150 s.', 'At about 242 s the ambulance’s route (pink) changes to go around; the junctions on the new route give it green.'] },
-  { title: 'Contraflow at an accident', entry: { scenario: 'accident_zone', controller: 'adaptive_ev_vanet', nav: 'none', seed: 1 }, page: ['/work-zone', 'Open Work zone'],
-    text: 'A crash blocks the westbound side of the J2–J3 road. Both directions share one open lane, one at a time, with automatic signals.',
-    watch: ['From about 183 s: the shared lane with arrows for the current direction; both ends red while it clears.', 'At about 300 s an ambulance gets the next turn.', 'At about 530 s the road returns to normal.'] },
-  { title: 'Navigation', entry: { scenario: 'navigation', controller: 'adaptive_vanet', nav: 'aco', seed: 3 }, page: ['/navigation', 'Open Navigation'],
-    text: 'Navigating cars choose routes from the live speed map. Ant colony optimisation spreads them over alternative roads.',
-    watch: ['Trip time of navigating cars against the others.', 'Route changes are listed as events.'] },
-  { title: 'Genetic algorithm and ACO tuning', page: ['/ga', 'Open GA optimisation'],
-    text: 'A genetic algorithm tuned the ACO and signal parameters offline and was checked on seeds it had never seen.',
-    watch: ['The convergence curve.', 'ACO fitness improved by 35 % on held-out seeds; the signal parameters by about 4 %, which is not significant.'] },
+    text: 'The grid has four signalised junctions. Each junction has a roadside unit that listens for messages from connected cars.',
+    watch: ['Open Layers on the map to see each roadside unit?s radio range.', 'Select a junction to see its signals and queues.'] },
+  { title: 'Normal traffic', entry: { ...gridRun, scenario: 'normal', penetration: 0.5 }, page: ['/signals', 'Open Signals'],
+    text: 'Queue levelling serves the longest observed queue first.',
+    watch: ['Watch how a green phase changes as the queue clears.'] },
+  { title: 'Congested traffic', entry: { ...gridRun, scenario: 'congested', penetration: 0.7 },
+    text: 'Use the same controller with heavier traffic and 70% of eligible vehicles configured to connect.',
+    watch: ['Compare junction queues and waiting time with the normal run.'] },
+  { title: 'VANET monitoring', entry: { ...gridRun, scenario: 'normal', penetration: 0.5, loss: 0.1 }, page: ['/vanet', 'Open VANET'],
+    text: 'Half the cars are connected, and the simulated base chance of losing a wireless message is 10%.',
+    watch: ['Check message delivery, loss and delay.', 'Compare roadside queue estimates with the measured queues.'] },
+  { title: 'Eco Driving', entry: { ...gridRun, scenario: 'normal', penetration: 0.7, eco_fraction: 0.6, eco_commit: 8 }, page: ['/eco', 'Open Eco Driving'],
+    text: 'Selected cars receive speed advice when the next signal change can be predicted.',
+    watch: ['Check which vehicles are receiving advice and compare their stops and fuel-use estimates.'] },
   { title: 'Research results', page: ['/results', 'Open Results'],
-    text: 'All comparisons over 10 seeds with statistical tests: signals, ambulance, navigation, eco-driving, ambulance routing and the work zone.',
-    watch: ['Each table gives the mean, the spread, the change against the baseline and the p-value.', 'Results can be downloaded as CSV.'] },
+    text: 'Recorded experiments compare the signal controls and other evaluated configurations.',
+    watch: ['Open the tables for measured results. Results can be downloaded as CSV.'] },
 ];
 
 /** Guide the viewer through the existing scenarios while keeping playback controls connected to the live run. */
@@ -80,14 +63,14 @@ export default function Demo() {
   const np = live.nowPlaying;
   const cur = np?.current?.entry;
   const playing = Boolean(s.entry && np?.running && cur
-    && Object.entries(s.entry).every(([k, v]) => k === 'network' || cur[k] === v));
+    && Object.entries(s.entry).every(([k, v]) => cur[k] === v));
 
   async function start() {
     setBusy(true);
     setMsg(null);
     try {
       await api.start({ ...s.entry, label: `Demo ${step + 1}: ${s.title}` });
-      setMsg({ text: 'Started. The simulation runs four times faster than real time.' });
+      setMsg({ text: 'Started the scenario on the shared simulation.' });
     } catch (err) {
       setMsg({ error: true, text: err.message });
     } finally {
@@ -158,9 +141,9 @@ export default function Demo() {
             )}
             {s.entry && (
               <p className="small muted" style={{ margin: 0 }}>
-                {scenarioName(s.entry.scenario)} · {controllerName(s.entry.controller)}{s.entry.nav !== 'none' ? ` · ${nameOf('nav', s.entry.nav)}` : ''}
+                {scenarioName(s.entry.scenario)} · Queue levelling (PVANET)
                 {s.entry.penetration != null ? ` · ${Math.round(s.entry.penetration * 100)} % of cars connected` : ''}
-                {s.entry.loss ? ` · base loss ${s.entry.loss}` : ''}{s.entry.ev_routing === 'on' ? ' · ambulance route choice on' : ''} · seed {s.entry.seed}.
+                {s.entry.loss ? ` · base loss ${Math.round(s.entry.loss * 100)} %` : ''} · seed {s.entry.seed}.
                 Starting it replaces the run everyone is watching.
               </p>
             )}
@@ -168,8 +151,8 @@ export default function Demo() {
           </section>
           {s.entry && (
             <section className="card map-card" aria-label="Live map">
-              <TrafficMap network={live.network} vehicles={live.vehicles} tlsState={live.latest?.tls} zoneState={live.latest?.zone}
-                edgeSpeeds={live.latest?.edge_speeds} incidents={live.latest?.incidents} evRoutes={live.latest?.ev_routes}
+              <TrafficMap network={live.network} vehicles={live.vehicles} tlsState={live.latest?.tls}
+                edgeSpeeds={live.latest?.edge_speeds}
                 followId={live.followId} onSelect={live.follow}
                 stale={!np?.running ? 'The simulation is not running' : !playing ? 'Another scenario is playing: start this step’s scenario to see it'
                   : paused ? `Paused at simulated second ${live.latest?.t ?? '–'}` : null} />

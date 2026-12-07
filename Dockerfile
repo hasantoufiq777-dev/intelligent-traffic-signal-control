@@ -24,6 +24,14 @@ RUN npm --prefix server ci --omit=dev --no-audit --no-fund
 # ---- stage 2: runtime ------------------------------------------------------------------------
 FROM python:3.12-slim-bookworm AS runtime
 
+ARG VERSION=dev
+ARG REVISION=unknown
+LABEL org.opencontainers.image.title="itsc-vanet" \
+      org.opencontainers.image.description="VANET-based intelligent traffic signal control: dashboard, gateway and SUMO simulation" \
+      org.opencontainers.image.source="https://github.com/hasantoufiq777-dev/intelligent-traffic-signal-control" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
+
 # SUMO's binaries need a few shared libraries that the slim image does not have
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libatomic1 libxml2 libgl1 libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 libfontconfig1 curl \
@@ -42,7 +50,8 @@ RUN pip install --no-cache-dir -r sim/requirements.txt eclipse-sumo==1.28.0 \
 ENV SUMO_HOME=/opt/sumo \
     PATH=/opt/sumo/bin:$PATH
 
-# Application code
+# Application code (design_patterns/: Factory, Singleton, State, Observer used by sim/ and server/)
+COPY design_patterns/ design_patterns/
 COPY sim/ sim/
 COPY server/ server/
 COPY pytest.ini ./
@@ -68,8 +77,9 @@ ENV NODE_ENV=production \
     PYTHONUNBUFFERED=1
 
 EXPOSE 4000
+# Readiness probe of the actuator endpoints (database reachable); Prometheus metrics at /metrics
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS http://127.0.0.1:4000/api/health || exit 1
+  CMD curl -fsS "http://127.0.0.1:${PORT:-4000}/actuator/health/readiness" || exit 1
 
 WORKDIR /app/server
 CMD ["node", "src/index.js"]

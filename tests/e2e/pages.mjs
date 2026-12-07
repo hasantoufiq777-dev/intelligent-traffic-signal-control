@@ -30,27 +30,26 @@ const PAGES = [
   ['Live overview', '/live', 'Queued vehicles per junction'],
   ['Signals', '/signals', 'Signal history'],
   ['VANET', '/vanet', 'Roadside units'],
-  ['Emergency', '/emergency', 'Junction priority'],
-  ['Navigation', '/navigation', 'How a route is chosen'],
-  ['Incidents', '/incidents', 'Incident timeline'],
-  ['Work zone', '/work-zone', 'Evaluated results'],
   ['Eco driving', '/eco', 'Eco score of each car'],
   ['Driving', '/glosa', 'Signal phase and timing (SPaT)'],
   ['Events', '/events', 'important only'],
-  ['GA optimisation', '/ga', 'Check on held-out seeds'],
   ['Documentation', '/docs', 'Problem and objectives'],
+  ['Future Work', '/future-work', 'Research extensions'],
   ['Run control', '/admin', 'Live run control'],
   ['Administration', '/administration', 'Add a user'],
 ];
 // Not in the sidebar (hidden), but they still open by address and keep their title
 const HIDDEN = [
   ['Results', '/results', 'Download this table (CSV)'],
+  ['GA optimisation', '/ga', 'Check on held-out seeds'],
   ['Run history', '/runs', 'stored'],
-  ['Guided demo', '/demo', 'Step 1 of 13'],
+  ['Guided demo', '/demo', 'Step 1 of 7'],
 ];
-await step('the sidebar shows only GA optimisation and Documentation under Research', async () => {
+await step('archived and secondary pages are absent from the sidebar', async () => {
   const links = await page.locator('.sidebar .nav-item').allTextContents();
-  for (const [link] of HIDDEN) if (links.includes(link)) throw new Error(`${link} should be hidden`);
+  for (const link of [...HIDDEN.map(([name]) => name), 'Emergency', 'Work zone']) {
+    if (links.includes(link)) throw new Error(`${link} should be hidden`);
+  }
 });
 for (const [link, path, text] of HIDDEN) {
   await step(`${link} (${path}) by address`, async () => {
@@ -71,10 +70,12 @@ for (const [link, path, text] of PAGES) {
   });
 }
 
-await step('work-zone results table shows the evaluated rows', async () => {
-  await page.goto(`${url}/work-zone`);
-  await page.getByRole('cell', { name: 'closure', exact: true }).waitFor();
-  await page.getByRole('cell', { name: /^95\.3/ }).first().waitFor();
+await step('archived simulator routes open Future Work', async () => {
+  for (const path of ['/emergency', '/work-zone', '/navigation', '/incidents', '/report']) {
+    await page.goto(`${url}${path}`);
+    await page.waitForURL('**/future-work');
+    await page.getByRole('heading', { name: 'Research extensions' }).waitFor();
+  }
 });
 await step('GA page shows both targets with real numbers', async () => {
   await page.goto(`${url}/ga`);
@@ -101,11 +102,11 @@ await step('run history compares two stored runs', async () => {
 });
 await step('guided demo starts step 3 and the map shows that run', async () => {
   await page.goto(`${url}/demo`);
-  await page.getByRole('button', { name: /Normal traffic, fixed-time signals/ }).click();
+  await page.getByRole('button', { name: /Normal traffic/ }).click();
   await page.getByRole('button', { name: 'Start this scenario' }).click();
   await page.getByText('this scenario is playing').waitFor({ timeout: 30_000 });
   await page.waitForFunction(() => document.querySelectorAll('svg.map-svg g.car-g').length > 3, null, { timeout: 60_000 });
-  await page.getByText('normal · fixed', { exact: false }).first().waitFor();
+  await page.getByText('Normal traffic · Queue levelling (PVANET)', { exact: false }).first().waitFor();
 });
 await step('the guided demo pauses the run to explain and resumes it', async () => {
   await page.getByRole('button', { name: 'Pause to explain' }).click();

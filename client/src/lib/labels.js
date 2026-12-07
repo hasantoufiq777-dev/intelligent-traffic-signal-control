@@ -12,7 +12,7 @@ const NAMES = {
     adaptive_ev: 'Adaptive with ambulance priority', adaptive_ev_vanet: 'Adaptive with ambulance priority (VANET)',
     adaptive_ev_vanet_tuned: 'Adaptive with ambulance priority (VANET, tuned)',
   },
-  nav: { none: 'Off', astar: 'A* search', aco: 'Ant colony (ACO)', aco_tuned: 'Ant colony, tuned' },
+  nav: { none: 'Off', astar: 'A* search', aco: 'Ant colony (ACO)', aco_tuned: 'Ant colony, GA-tuned' },
   network: { single: 'Single junction', grid2x2: 'Grid, 2 × 2 junctions', city: 'City' },
   switch: { on: 'On', off: 'Off' },
   eco_select: { data: 'By measured fuel use', random: 'At random' },
@@ -43,7 +43,8 @@ export const FIELD_LABEL = {
 // One line for a run: "Congested traffic · Queue levelling (VANET)".
 export function describeRun(entry) {
   if (!entry) return null;
-  const parts = [scenarioName(entry.scenario), controllerName(entry.controller)];
+  const partial = entry.controller === 'level_vanet' && entry.penetration > 0 && entry.penetration < 1;
+  const parts = [scenarioName(entry.scenario), partial ? 'Queue levelling (PVANET)' : controllerName(entry.controller)];
   if (entry.nav && entry.nav !== 'none') parts.push(nameOf('nav', entry.nav));
   if (entry.eco_fraction > 0) parts.push(`${Math.round(entry.eco_fraction * 100)} % eco cars`);
   return parts.join(' · ');

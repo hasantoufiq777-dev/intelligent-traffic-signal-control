@@ -109,7 +109,6 @@ export function StatusStrip({ latest, network, running }) {
   const stale = running && age !== null && age > 5;
   const m = latest?.metrics;
   const cong = running ? congestionLevel(latest) : null;
-  const incidents = latest?.incidents ? new Set([...Object.keys(latest.incidents.actual || {}), ...Object.keys(latest.incidents.known || {})]).size : null;
   const comm = latest?.comm;
   const vanet = network?.vanet?.active;
   const dash = '–';
@@ -127,8 +126,6 @@ export function StatusStrip({ latest, network, running }) {
         <Tile k="Avg speed" v={isNum(m?.avg_speed_kmh) ? `${fmt(m.avg_speed_kmh, 0)} km/h` : dash} trend={series('speed')} unit=" km/h" />
         <Tile k="Avg waiting" v={isNum(m?.avg_wait) ? `${fmt(m.avg_wait, 1)} s` : dash} sub="of vehicles on the road" trend={series('wait')} digits={1} unit=" s" />
         <Tile k="Congestion" v={cong?.text ?? dash} cls={cong?.cls} sub={cong?.sub} />
-        <Tile k="Incidents" v={incidents ?? dash} cls={incidents ? 'bad' : undefined} sub="closures and blockages" />
-        <Tile k="Ambulances" v={latest?.ev ? latest.ev.length : dash} cls={latest?.ev?.length ? 'bad' : undefined} sub="on the road now" />
         <Tile k="VANET delivery" v={vanet && isNum(comm?.pdr) ? `${fmt(comm.pdr * 100, 0)} %` : dash}
           sub={vanet ? `${fmt((comm?.penetration ?? network.vanet.penetration) * 100, 0)} % of cars connected` : 'no VANET in this run'}
           trend={vanet ? series('pdr') : null} unit=" %" />

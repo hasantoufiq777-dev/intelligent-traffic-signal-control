@@ -29,6 +29,8 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from design_patterns.singleton import lazy_singleton
+
 CURVES_FILE = Path(__file__).resolve().parent / "data" / "fuel_curves.json"
 LOOKAHEAD_M = 300.0
 LEADER_RANGE_M = 60.0
@@ -36,14 +38,10 @@ TIME_VALUE = 1.5  # travel time valued at this many seconds of idling fuel per s
 UNKNOWN_RED_S = 20.0  # red time assumed when the light's next green is not known
 TOLERANCE_MS = 1.0  # within this of the recommendation counts as "maintain"
 
-_CURVES: Optional[Dict[str, Any]] = None
-
-
+@lazy_singleton
 def curves() -> Dict[str, Any]:
-    global _CURVES
-    if _CURVES is None:
-        _CURVES = json.loads(CURVES_FILE.read_text(encoding="utf-8"))["types"]
-    return _CURVES
+    """The fuel/CO2 curves, read once per process on first use (Singleton, design_patterns/singleton.py)."""
+    return json.loads(CURVES_FILE.read_text(encoding="utf-8"))["types"]
 
 
 def _curve_for(kind: str) -> Dict[str, Any]:

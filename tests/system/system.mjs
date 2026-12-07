@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(new URL('../../server/package.json', import.meta.url));
 const { io } = require('socket.io-client');
+const { SimPlayout } = await import('../../client/src/lib/simPlayout.js');
 
 const [base, email, password] = process.argv.slice(2);
 if (!base || !email || !password) {
@@ -202,6 +203,52 @@ await check('S15', 'the live status reports the running run', async () => {
   const controller = r.json.entry?.entry?.controller;
   expect(r.json.entry?.run_id === runId, `running ${r.json.entry?.run_id}, expected ${runId}`);
   expect(controller === 'level_vanet', `controller ${controller}`);
+});
+
+await check('S19', 'cars move smoothly: the map playout keeps an even pace (no stop-and-go)', async () => {
+  // Frames from the gateway at 4x carry an uneven number of simulated seconds; replay them through the
+  // dashboard's playout clock (client/src/lib/simPlayout.js) at 60 fps and measure its pace
+  const frames = [];
+  const onFrame = (m) => { if (m.run_id === runId) frames.push({ m, at: performance.now() }); };
+  socket.on('vehicles', onFrame);
+  await new Promise((r) => setTimeout(r, 9000));
+  socket.off('vehicles', onFrame);
+  expect(frames.length >= 6, `only ${frames.length} map frames in 9 s`);
+  const p = new SimPlayout();
+  const clock = [];
+  let next = 0;
+  for (let now = frames[0].at; now <= frames.at(-1).at; now += 1000 / 60) {
+    while (next < frames.length && frames[next].at <= now) p.push(frames[next++].m, now);
+    clock.push([now, p.time(now)]);
+  }
+  const body = clock.slice(clock.findIndex(([now]) => now > frames[0].at + 2500));
+  const pace = (a, b) => (b[1] - a[1]) / (b[0] - a[0]);
+  const overall = pace(body[0], body.at(-1));
+  const ratios = [];
+  for (let i = 15; i < body.length; i += 15) ratios.push(pace(body[i - 15], body[i]) / overall);
+  const min = Math.min(...ratios);
+  const max = Math.max(...ratios);
+  expect(overall > 0, 'the playout clock did not advance');
+  expect(min > 0.45 && max < 1.8, `uneven pace: ${min.toFixed(2)}x to ${max.toFixed(2)}x of the mean`);
+  return `${frames.length} frames, ${(overall * 1000).toFixed(2)} simulated s per s, pace ${min.toFixed(2)}-${max.toFixed(2)}x`;
+});
+
+await check('S20', 'monitoring: actuator health and Prometheus metrics report the run', async () => {
+  const headers = process.env.SYSTEM_METRICS_TOKEN ? { Authorization: `Bearer ${process.env.SYSTEM_METRICS_TOKEN}` } : {};
+  const health = await fetch(`${url}/actuator/health`, { headers });
+  const h = await health.json();
+  expect(health.status === 200 && h.status === 'UP', `health ${health.status}: ${JSON.stringify(h)}`);
+  expect(h.components?.simulation?.details?.lifecycle === 'RUNNING', `simulation ${JSON.stringify(h.components?.simulation)}`);
+  const res = await fetch(`${url}/metrics`, { headers });
+  const text = await res.text();
+  expect(res.status === 200, `metrics status ${res.status}`);
+  expect(/^itsc_sim_lifecycle\{state="RUNNING"[^}]*\} 1$/m.test(text), 'lifecycle gauge does not show RUNNING');
+  const lines = text.split(/\r?\n/);
+  const started = lines.filter((l) => l.startsWith('itsc_sim_runs_started_total{')).reduce((a, l) => a + Number(l.split(' ').pop()), 0);
+  expect(started >= 1, 'no run counted');
+  const ready = await fetch(`${url}/actuator/health/readiness`);
+  expect(ready.status === 200, `readiness ${ready.status}`);
+  return `${started} run(s) counted, ${lines.filter((l) => l && !l.startsWith('#')).length} samples`;
 });
 
 await check('S16', 'the administrator stops the run', async () => {

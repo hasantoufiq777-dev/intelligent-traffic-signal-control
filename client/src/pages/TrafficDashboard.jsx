@@ -3,17 +3,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { isActiveRun, liveRunEntry, liveRunOptions } from '../lib/runForm.js';
 import DrivePanel from '../components/DrivePanel.jsx';
 import EcoOverview from '../components/EcoOverview.jsx';
 import EventLog from '../components/EventLog.jsx';
 import Icon from '../components/Icon.jsx';
 import JunctionPanel from '../components/JunctionPanel.jsx';
 import MyCarPanel from '../components/MyCarPanel.jsx';
-import { AmbulanceList, IncidentList, StatusStrip } from '../components/NetworkStatus.jsx';
+import { StatusStrip } from '../components/NetworkStatus.jsx';
 import NowPlaying from '../components/NowPlaying.jsx';
 import TrafficMap from '../components/TrafficMap.jsx';
-import RouteExplorer from '../components/RouteExplorer.jsx';
-import ZonePanel from '../components/ZonePanel.jsx';
 import { useLive } from '../hooks/useLiveSocket.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { FLAG } from '../lib/vehicles.js';
@@ -23,10 +22,9 @@ import { useAuth } from '../hooks/useAuth.js';
 import TrafficMetrics from '../components/TrafficMetrics.jsx';
 const DashboardAnalytics = lazy(() => import('../components/DashboardAnalytics.jsx'));
 
-const DASHBOARD_EVENTS = new Set(['preempt_start', 'preempt_end', 'incident_start', 'incident_detected', 'incident_end', 'ev_reroute',
-  'reroute', 'driver_start', 'driver_end', 'zone_activated', 'zone_guided', 'zone_ev_priority', 'zone_deactivated']);
+const DASHBOARD_EVENTS = new Set(['driver_start', 'driver_end']);
 const JUNCTION_ORDER = ['J2', 'J3', 'J0', 'J1']; // as on the map: J2 J3 north, J0 J1 south
-const DETAIL_TABS = [['overview', 'Overview'], ['junction', 'Junction'], ['vehicle', 'Vehicle'], ['routes', 'Routes']];
+const DETAIL_TABS = [['overview', 'Overview'], ['junction', 'Junction'], ['vehicle', 'Vehicle']];
 // three.js is loaded only when the driver perspective is opened
 const DriverView3D = lazy(() => import('../components/DriverView3D.jsx'));
 const VIEW_STORAGE_KEY = 'itsc-view';
@@ -49,14 +47,10 @@ export default function TrafficDashboard() {
   const [params] = useSearchParams();
   const requestedVehicle = params.get('follow'); // demo links: ?follow=eco | ?follow=ambulance | ?follow=<vehicle id>
   const { followId, follow } = live;
-  const [tab, setTab] = usePersistentState('live-tab', 'overview');
+  const [savedTab, setTab] = usePersistentState('live-tab', 'overview');
+  const tab = DETAIL_TABS.some(([id]) => id === savedTab) ? savedTab : 'overview';
   const [junction, setJunction] = usePersistentState('live-junction', null);
-  const [analytics, setAnalytics] = useState({ mode: 'live', metric: 'vehicles' });
-  const runId = live.nowPlaying?.current?.run_id ?? null;
-  const [routeStore, setRouteStore] = usePersistentState('live-routes', null); // route explorer answer, for one run
-  const routes = routeStore?.runId === runId ? routeStore.data : null;
-  const setRoutes = (data) => setRouteStore(data ? { runId, data } : null);
-  const [routeSel, setRouteSel] = usePersistentState('live-route-selected', 0);
+  const [analyticsMetric, setAnalyticsMetric] = useState('vehicles');
   const [view, setViewState] = useState(() => {
     try {
       return localStorage.getItem(VIEW_STORAGE_KEY) === 'driver' ? 'driver' : 'map';
@@ -119,7 +113,7 @@ export default function TrafficDashboard() {
   };
 
   const inspectMetric = (metric) => {
-    setAnalytics({ mode: 'live', metric });
+    setAnalyticsMetric(metric);
     document.getElementById('traffic-analytics-heading')?.focus();
   };
 
@@ -131,8 +125,9 @@ export default function TrafficDashboard() {
       if (canPlay) {
         await (paused ? api.resume() : api.pause());
       } else if (canStart) {
-        const entry = nowPlaying.current?.entry ?? (await api.options()).defaults;
-        await api.startIfIdle(entry);
+        const options = liveRunOptions(await api.options());
+        const lastEntry = nowPlaying.current?.entry;
+        await api.startIfIdle(liveRunEntry(isActiveRun(lastEntry) ? lastEntry : null, options));
       }
     } catch (error) {
       setPlaybackError(error.message);
@@ -196,7 +191,7 @@ export default function TrafficDashboard() {
           )}
           {view === 'driver' ? (
             <Suspense fallback={<div className="notice" role="status">Loading the 3D view…</div>}>
-              <DriverView3D network={live.network} vehicles={live.vehicles} tlsState={latest?.tls} incidents={latest?.incidents}
+              <DriverView3D network={live.network} vehicles={live.vehicles} tlsState={latest?.tls}
                 egoId={perspectiveVehicleId} detail={live.followed} drive={live.myDrive?.active ? live.myDrive.last : null} />
             </Suspense>
           ) : (
@@ -205,16 +200,12 @@ export default function TrafficDashboard() {
             network={live.network}
             vehicles={live.vehicles}
             tlsState={latest?.tls}
-            zoneState={latest?.zone}
             edgeSpeeds={latest?.edge_speeds}
-            incidents={latest?.incidents}
-            evRoutes={latest?.ev_routes}
             followId={live.followId}
             onSelect={selectCar}
             selectedJunction={junction}
             onSelectJunction={selectJunction}
             stale={stale}
-            routeOverlay={routes ? { routes: routes.routes, selected: routeSel } : null}
           />
           )}
         </section>
@@ -222,7 +213,7 @@ export default function TrafficDashboard() {
       <section className="dashboard-overview" aria-labelledby="dashboard-overview-heading">
         <header className="dashboard-heading">
           <h2 id="dashboard-overview-heading">Traffic Overview</h2>
-          <p>Track vehicle counts, waiting time, traffic flow and congestion during a run.</p>
+          <p>Track queues, waiting time and traffic flow during a partial VANET run.</p>
         </header>
         <NowPlaying nowPlaying={nowPlaying} latest={latest} viewers={live.viewers} status={live.status} />
         {connected && !running && (!nowPlaying?.lifecycle || ['STOPPED', 'FAILED'].includes(nowPlaying.lifecycle)) && (
@@ -231,10 +222,6 @@ export default function TrafficDashboard() {
               : finished ? <span>This run reached the end of the scenario. A new run starts from the beginning.</span>
               : canControl ? <span>Start a run to see moving traffic, signal changes and live measurements.</span>
               : <span>Live traffic appears when an operator starts a run.</span>}
-            <button type="button" className="btn" onClick={() => {
-              setAnalytics(previous => ({ ...previous, mode: 'results' }));
-              document.getElementById('traffic-analytics-heading')?.focus();
-            }}>View recorded results</button>
           </div>
         )}
         <TrafficMetrics latest={latest} running={running && connected} onInspect={inspectMetric} />
@@ -251,9 +238,6 @@ export default function TrafficDashboard() {
             {tab === 'overview' && (
               <>
                 <EcoOverview eco={latest?.eco} onFollow={selectCar} />
-                <ZonePanel zone={latest?.zone} />
-                <IncidentList incidents={latest?.incidents} zone={latest?.zone} />
-                <AmbulanceList ev={latest?.ev} routes={latest?.ev_routes} onFollow={selectCar} />
                 <EventLog events={live.events} limit={10} filter={(k) => DASHBOARD_EVENTS.has(k)} />
               </>
             )}
@@ -270,10 +254,6 @@ export default function TrafficDashboard() {
                 <DrivePanel live={live} />
               </>
             )}
-            {tab === 'routes' && (
-              <RouteExplorer live={live} result={routes} onResult={(r) => { setRoutes(r); if (r) setView('map'); }}
-                selected={routeSel} onSelect={setRouteSel} />
-            )}
           </div>
         </div>
         <details className="network-details"><summary>More network metrics</summary>
@@ -281,8 +261,8 @@ export default function TrafficDashboard() {
         </details>
       </div>
       <Suspense fallback={<section className="card" role="status">Loading traffic analytics…</section>}>
-        <DashboardAnalytics states={live.states} connection={live.connection} nowPlaying={nowPlaying} result={live.result}
-          selection={analytics} onSelectionChange={setAnalytics} />
+        <DashboardAnalytics states={live.states} connection={live.connection} nowPlaying={nowPlaying}
+          metric={analyticsMetric} onMetricChange={setAnalyticsMetric} />
       </Suspense>
     </div>
   );

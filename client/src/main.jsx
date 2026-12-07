@@ -7,8 +7,22 @@ import { registerServiceWorker } from './hooks/useInstallPrompt.js';
 import './styles.css';
 import './dashboard.css';
 
-// Installable app (PWA): only in the built dashboard, not on the dev server
-if (import.meta.env.PROD) registerServiceWorker();
+if (import.meta.env.PROD) {
+  registerServiceWorker();
+  // A tab opened before a deploy can still request a chunk from the previous build. Reload once.
+  window.addEventListener('vite:preloadError', (event) => {
+    if (!navigator.onLine) return;
+    try {
+      const key = 'itsc-last-build-reload';
+      if (Date.now() - Number(sessionStorage.getItem(key)) < 60_000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+      event.preventDefault();
+      window.location.reload();
+    } catch {
+      // The original error remains visible when session storage is unavailable.
+    }
+  });
+}
 
 // The dashboard has one prescribed light palette, independent of an older saved theme preference.
 document.documentElement.setAttribute('data-theme', 'light');

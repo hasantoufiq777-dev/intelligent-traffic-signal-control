@@ -5,8 +5,12 @@
 # Share it with a temporary public HTTPS link (free, no account, no domain):
 #   docker compose --profile public up --build -d
 #   docker compose logs tunnel | grep trycloudflare  (prints https://<random-words>.trycloudflare.com)
+# Monitoring (Prometheus + Grafana, on this computer only):
+#   docker compose --profile monitoring up --build -d
+#   Grafana http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD), Prometheus http://localhost:9090
+#   Gateway health: http://localhost:4100/actuator/health   metrics: http://localhost:4100/metrics
 # Logs:    docker compose logs -f
-# Stop:    docker compose --profile public down     (the database and results volumes are kept)
+# Stop:    docker compose --profile public --profile monitoring down   (the volumes are kept)
 #
 # Settings come from .env next to this file (copy .env.docker.example to .env first).
 # For a rented server with your own HTTPS address, use docker-compose.prod.yml instead.
@@ -29,9 +33,53 @@ services:
       # First administrator (created only when no admin exists yet)
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Optional bearer token for /metrics and /actuator/* (then also set it in monitoring/prometheus)
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
     volumes:
       - itsc-data:/app/server/data
       - itsc-results:/app/results
+
+  # Prometheus: scrapes the gateway's /metrics every 5 s and evaluates the alert rules.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: itsc-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      itsc:
+        condition: service_healthy
+
+  # Grafana: the "ITSC gateway and live simulation" dashboard, provisioned with its Prometheus source.
+  grafana:
+    image: grafana/grafana:12.1.1
+    container_name: itsc-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/itsc-gateway.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
 
   # Cloudflare quick tunnel: a public https://*.trycloudflare.com link to the dashboard while this
   # computer is on. The link changes every time the tunnel starts. Only runs with --profile public.
@@ -48,3 +96,5 @@ services:
 volumes:
   itsc-data:
   itsc-results:
+  prometheus-data:
+  grafana-data:

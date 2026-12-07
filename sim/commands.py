@@ -45,6 +45,42 @@ class CommandReader:
                 return out
 
 
+# ---------------------------------------------------------------------------- pacing
+class Pacer:
+    """Wall-clock pacing of live runs on a fixed beat.
+
+    Sleeping a fixed delay *after* each step made every simulated second last ``delay`` plus the time
+    SUMO and the controllers took, which varies from step to step. The dashboard then received frames
+    unevenly and slower than the chosen speed. The pacer sleeps until the next beat instead, so the
+    simulation emits one step every ``delay`` seconds whatever the step cost. When a step overruns by
+    more than one beat, the beat restarts from now (no burst of catch-up steps).
+    """
+
+    def __init__(self, clock: Any = None, sleep: Any = None) -> None:
+        import time
+
+        self._clock = clock or time.monotonic
+        self._sleep = sleep or time.sleep
+        self._next: float | None = None
+
+    def wait(self, delay: float) -> None:
+        if delay <= 0.0:
+            self._next = None
+            return
+        now = self._clock()
+        if self._next is None or now - self._next > delay:
+            self._next = now + delay  # first step, or far behind: restart the beat
+        else:
+            self._next += delay
+        pause = self._next - now
+        if pause > 0.0:
+            self._sleep(pause)
+
+    def restart(self) -> None:
+        """Forget the beat (after a pause), so resuming does not try to catch up."""
+        self._next = None
+
+
 # ---------------------------------------------------------------------------- playback
 SPEEDS = (0.5, 1.0, 2.0, 4.0)  # allowed playback speeds, relative to the run's --step-delay
 PLAYBACK_COMMANDS = ("pause", "resume", "speed")

@@ -290,8 +290,6 @@ export default function MyDrive() {
           <ul className="feature-list">
             <li><Icon name="signal" aria-hidden="true" /><div><strong>Signal advice</strong>
               <p className="muted small">See when to keep going, slow down or prepare to stop.</p></div></li>
-            <li><Icon name="ambulance" aria-hidden="true" /><div><strong>Ambulance warnings</strong>
-              <p className="muted small">Get an alert when an ambulance is approaching.</p></div></li>
             <li><Icon name="leaf" aria-hidden="true" /><div><strong>Trip results</strong>
               <p className="muted small">Review your eco score and driving history after the trip.</p></div></li>
           </ul>

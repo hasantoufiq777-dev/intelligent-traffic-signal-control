@@ -8,6 +8,11 @@
 #
 # No domain? Use the server's public IP with sslip.io, e.g. DOMAIN=20-55-1-2.sslip.io for 20.55.1.2.
 # The server's firewall must allow ports 80 and 443. Full guide: docs/deployment/DEPLOYMENT.md §14.
+#
+# Monitoring: docker compose -f docker-compose.prod.yml --profile monitoring up -d
+# Prometheus and Grafana listen on the server's loopback only; reach Grafana through an SSH tunnel:
+#   ssh -L 3000:127.0.0.1:3000 you@server   then open http://localhost:3000
+# Caddy does not publish /metrics or the actuator details to the internet (deploy/Caddyfile).
 services:
   itsc:
     build: .
@@ -26,9 +31,49 @@ services:
       SIM_STEP_DELAY: ${SIM_STEP_DELAY:-1.0}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
     volumes:
       - itsc-data:/app/server/data
       - itsc-results:/app/results
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: itsc-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      itsc:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    container_name: itsc-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin} # set it in .env; "admin" must be changed at first sign-in
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/itsc-gateway.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
 
   caddy:
     image: caddy:2.8.4
@@ -50,5 +95,7 @@ services:
 volumes:
   itsc-data:
   itsc-results:
+  prometheus-data:
+  grafana-data:
   caddy-data:
   caddy-config:

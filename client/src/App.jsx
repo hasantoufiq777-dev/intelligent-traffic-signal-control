@@ -14,20 +14,17 @@ const Administration = lazy(() => import('./pages/Administration.jsx'));
 const Account = lazy(() => import('./pages/Account.jsx'));
 const MyDrive = lazy(() => import('./pages/MyDrive.jsx'));
 const MyTrips = lazy(() => import('./pages/MyTrips.jsx'));
-const ReportIncident = lazy(() => import('./pages/ReportIncident.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Drivers = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.Drivers })));
 const DriverDetail = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.DriverDetail })));
 const Docs = lazy(() => import('./pages/Docs.jsx'));
+const FutureWork = lazy(() => import('./pages/FutureWork.jsx'));
 const Demo = lazy(() => import('./pages/Demo.jsx'));
 const modulePage = (name) => lazy(() => import('./pages/TrafficModules.jsx').then((m) => ({ default: m[name] })));
 const researchPage = (name) => lazy(() => import('./pages/ResearchPages.jsx').then((m) => ({ default: m[name] })));
 const Signals = modulePage('Signals');
 const Vanet = modulePage('Vanet');
-const Emergency = modulePage('Emergency');
 const Navigation = modulePage('Navigation');
-const Incidents = modulePage('Incidents');
-const WorkZone = modulePage('WorkZone');
 const Glosa = modulePage('Glosa');
 const EcoDriving = modulePage('EcoDriving');
 const GaPage = researchPage('GaPage');
@@ -51,10 +48,7 @@ function SignedIn() {
             <Route path="/live" element={<LiveOverview />} />
             <Route path="/signals" element={<Signals />} />
             <Route path="/vanet" element={<Vanet />} />
-            <Route path="/emergency" element={<Emergency />} />
             <Route path="/navigation" element={<Navigation />} />
-            <Route path="/incidents" element={<Incidents />} />
-            <Route path="/work-zone" element={<WorkZone />} />
             <Route path="/eco" element={<EcoDriving />} />
             <Route path="/glosa" element={<Glosa />} />
             <Route path="/events" element={<EventsPage />} />
@@ -62,13 +56,17 @@ function SignedIn() {
             <Route path="/ga" element={<GaPage />} />
             <Route path="/runs" element={<Runs />} />
             <Route path="/docs" element={<Docs />} />
+            <Route path="/future-work" element={<FutureWork />} />
+            <Route path="/emergency" element={<Navigate to="/future-work" replace />} />
+            <Route path="/work-zone" element={<Navigate to="/future-work" replace />} />
+            <Route path="/incidents" element={<Navigate to="/future-work" replace />} />
+            <Route path="/report" element={<Navigate to="/future-work" replace />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/admin" element={<Restricted allow={canControl}><Admin /></Restricted>} />
             <Route path="/administration" element={<Restricted allow={isAdmin}><Administration /></Restricted>} />
             <Route path="/account" element={<Account />} />
             <Route path="/drive" element={<MyDrive />} />
             <Route path="/trips" element={<MyTrips />} />
-            <Route path="/report" element={<ReportIncident />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/drivers" element={<Restricted allow={isAdmin}><Drivers /></Restricted>} />
             <Route path="/drivers/:id" element={<Restricted allow={isAdmin}><DriverDetail /></Restricted>} />

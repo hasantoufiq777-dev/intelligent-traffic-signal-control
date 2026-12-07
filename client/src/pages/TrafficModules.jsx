@@ -71,7 +71,7 @@ const PHASE_COLOR = { N_GREEN: 'var(--series-1)', S_GREEN: 'var(--series-1)', E_
   NS_GREEN: 'var(--series-1)', EW_GREEN: 'var(--series-3)', NS_YELLOW: 'var(--sig-yellow)', EW_YELLOW: 'var(--sig-yellow)',
   ALL_RED: 'var(--sig-red)', EV_GREEN: 'var(--ev-route)' };
 const PHASE_LEGEND = [['NS_GREEN', 'North and/or south green'], ['EW_GREEN', 'East and/or west green'], ['NS_YELLOW', 'Yellow'], ['ALL_RED', 'All red'],
-  ['EV_GREEN', 'Ambulance green'], [null, 'Other / transition']];
+  [null, 'Other / transition']];
 
 /** Phase of one junction over the stored history (last two simulated minutes), as a strip. */
 function PhaseStrip({ id, states }) {
@@ -201,8 +201,6 @@ export function Signals() {
       )}
       <TimeChart title="Vehicles waiting per junction" unit="vehicles" data={data} series={ids.map((id) => ({ key: id, name: id }))} />
       <SignalComparison />
-      <EventTable events={live.events} kinds={['preempt_start', 'preempt_end']} title="Emergency preemption"
-        empty="No preemption in this run so far." />
     </Shell>
   );
 }
@@ -215,11 +213,6 @@ export function Vanet() {
   const vanet = live.network?.vanet;
   const tls = live.latest?.tls || {};
   const ids = junctionIds(tls);
-  const counts = useMemo(() => {
-    const c = {};
-    for (const e of live.events) c[e.kind] = (c[e.kind] || 0) + 1;
-    return c;
-  }, [live.events]);
   const used = Boolean(comm?.sent);
   return (
     <Shell lead="Car-to-roadside messages: delivery, delay and loss.">
@@ -230,12 +223,8 @@ export function Vanet() {
         <Tile k="Lost" v={used ? `${comm.lost} of ${comm.sent}` : '–'} sub={used ? `${fmt((100 * comm.lost) / comm.sent, 1)} % loss` : undefined} />
         <Tile k="Average delay" v={used ? `${fmt(comm.latency_ms, 1)} ms` : '–'} sub="channel: base 10 ms + up to 5 ms" />
         <Tile k="Jitter" v={used && isNum(comm.jitter_ms) ? `${fmt(comm.jitter_ms, 2)} ms` : '–'} sub="measured: spread (standard deviation) of the delay" />
-        <Tile k="Relay hops" v={used && isNum(comm.avg_hops) ? fmt(comm.avg_hops, 2) : '–'} sub="ambulance alerts, V2V" />
-        <Tile k="Alert lead time" v={used && isNum(comm.ev_alert_delivery_time) ? `${fmt(comm.ev_alert_delivery_time, 1)} s` : '–'}
-          sub="alert reached the junction before the ambulance" />
-        <Tile k="Missed preemptions" v={used ? comm.missed_preemptions ?? '–' : '–'} />
       </div>
-      {!used && live.latest && <div className="notice">The controller of this run reads the simulation directly, so no VANET messages are sent. Runs with a “vanet” controller use the radio channel.</div>}
+      {!used && live.latest && <div className="notice">No roadside-unit messages have been recorded for this run yet.</div>}
       <div className="module-grid">
         <VanetPanel comm={comm} states={live.states} />
         <div className="stack">
@@ -258,18 +247,8 @@ export function Vanet() {
               </table>
             </div>
           </section>
-          <section className="card stack" aria-labelledby="msg-h">
-            <div className="card-head"><h2 id="msg-h">Ambulance alert messages</h2><span className="small muted">events of this run (latest 200 kept)</span></div>
-            <div className="tiles">
-              <Tile k="Sent (EV_ALERT)" v={counts.alert_sent ?? 0} />
-              <Tile k="Delivered to an RSU" v={counts.alert_delivered ?? 0} />
-              <Tile k="Lost" v={counts.alert_lost ?? 0} />
-            </div>
-          </section>
         </div>
       </div>
-      <EventTable events={live.events} kinds={['alert_sent', 'alert_delivered', 'alert_lost', 'incident_detected']} title="Message activity"
-        empty="No alert or incident messages in this run so far." />
     </Shell>
   );
 }
@@ -362,8 +341,8 @@ export function Navigation() {
   const nav = live.latest?.nav;
   const off = !nav || nav.mode === 'none';
   return (
-    <Shell lead="Route guidance with A* search and ant colony optimisation.">
-      {live.latest && off && <div className="notice">Navigation is off in this run. The scenarios “navigation” and “incident” with A* or ACO show it.</div>}
+    <Shell lead="Route guidance with A* search, ant colony optimisation (ACO) and ACO tuned by the genetic algorithm.">
+      {live.latest && off && <div className="notice">Route guidance is off in this run. Choose A* search, Ant colony (ACO) or Ant colony, GA-tuned under Route guidance in Run control.</div>}
       <div className="module-grid">
         <NavPanel nav={nav} states={live.states} />
         <div className="stack">
@@ -560,7 +539,7 @@ export function Glosa() {
             </tbody>
           </table>
         </div>
-        <p className="small muted" style={{ margin: 0 }}>A range means the adaptive controller may end the green anywhere in that window; a dash means it cannot be predicted (for example during ambulance priority). Follow a car on the <Link to="/">live map</Link> to see its own advice here.</p>
+        <p className="small muted" style={{ margin: 0 }}>A range means the adaptive controller may end the green anywhere in that window; a dash means it cannot be predicted. Follow a car on the <Link to="/">live map</Link> to see its own advice here.</p>
       </section>
     </Shell>
   );

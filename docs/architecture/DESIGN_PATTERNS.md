@@ -13,6 +13,10 @@ documented here; three were introduced in November 2026 (marked **new**).
 | [Observer](#observer) | Gateway: simulation output → live channel → Socket.io rooms (viewers, followers) | existing |
 | [Singleton](#singleton) | Fuel curves cache; one live channel and configuration per gateway | existing (composition root) |
 
+The reusable implementation of each pattern (Factory `Registry`, `StateMachine`, `EventBus`, `lazy_singleton`)
+lives in the top-level [`design_patterns/`](../../design_patterns/README.md) folder (December 2026); the gateway's
+lifecycle is a checked `StateMachine`, and the Prometheus collector observes the live channel through its `EventBus`.
+
 ---
 
 ## Strategy

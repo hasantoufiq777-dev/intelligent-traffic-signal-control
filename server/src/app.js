@@ -14,14 +14,17 @@ import { Server as SocketServer } from 'socket.io';
 import { createAuth } from './auth.js';
 import { loadConfig, makeLogger } from './config.js';
 import { openDatabase } from './db.js';
+import { repairFullDisk } from './storage.js';
 import { registerUserRoutes } from './userRoutes.js';
 import { createWeatherService } from './weather.js';
 import { LiveChannel } from './liveChannel.js';
-import { AmbulanceSchema, OPTIONS, PLAYBACK_SPEEDS, PlaybackSpeedSchema, PlaylistSchema, RunEntrySchema } from './protocol.js';
+import { createMetrics, mountMetrics } from './metrics.js';
+import { AmbulanceSchema, OPTIONS, PLAYBACK_SPEEDS, PlaybackSpeedSchema, PlaylistSchema, PvanetPlaylistSchema,
+  PvanetRunEntrySchema, PVANET_OPTIONS, RunEntrySchema } from './protocol.js';
 
-export function loadPlaylist(file, logger) {
+export function loadPlaylist(file, logger, schema = PvanetPlaylistSchema) {
   try {
-    const parsed = PlaylistSchema.safeParse(JSON.parse(fs.readFileSync(file, 'utf8')));
+    const parsed = schema.safeParse(JSON.parse(fs.readFileSync(file, 'utf8')));
     if (!parsed.success) {
       logger.warn(`Playlist ${file} is invalid: ${parsed.error.issues.map((i) => i.message).join('; ')}`);
       return [];
@@ -42,6 +45,7 @@ const cspHost = (req) => {
 export function createGateway(overrides = {}) {
   const cfg = loadConfig(overrides);
   const log = makeLogger(cfg.LOG_LEVEL);
+  if (cfg.DB_MAX_MB) repairFullDisk(cfg.DB_PATH, log);
   const db = openDatabase(cfg.DB_PATH);
   const interrupted = db.markInterruptedRuns();
   if (interrupted) log.warn(`Marked ${interrupted} run(s) left "running" as interrupted`);
@@ -65,10 +69,14 @@ export function createGateway(overrides = {}) {
   const auth = createAuth({ cfg, db, log, io });
   io.use(auth.socketMiddleware);
 
-  const playlist = loadPlaylist(cfg.PLAYLIST_PATH, log);
+  const runOptions = cfg.RESEARCH_MODE ? OPTIONS : PVANET_OPTIONS;
+  const liveRunSchema = cfg.RESEARCH_MODE ? RunEntrySchema : PvanetRunEntrySchema;
+  const playlist = loadPlaylist(cfg.PLAYLIST_PATH, log, cfg.RESEARCH_MODE ? PlaylistSchema : PvanetPlaylistSchema);
   const live = new LiveChannel({ cfg, io, db, logger: log, playlist });
   live.attach({ accept: auth.onSocketConnected });
   auth.onCapacity((detail) => live.systemEvent('capacity_reached', detail));
+  // Prometheus metrics and actuator endpoints: an observer of the live channel (metrics.js)
+  const metrics = cfg.METRICS_ENABLED ? createMetrics({ cfg, live, db }) : null;
 
   // Event-loop lag: how late a 500 ms timer fires (0 when the loop is idle); last minute
   const lag = { samples: [], last: performance.now() };
@@ -86,21 +94,24 @@ export function createGateway(overrides = {}) {
     return { mean: r(s.reduce((a, b) => a + b, 0) / s.length), p99: r(s[Math.min(s.length - 1, Math.floor(0.99 * s.length))]), max: r(s.at(-1)) };
   };
 
-  // Housekeeping: telemetry retention (at start-up, then every six hours)
+  // Housekeeping: telemetry retention by age and by size (at start-up, then every ten minutes)
   const pruneTelemetry = () => {
     try {
       const n = db.pruneSamples(new Date(Date.now() - cfg.SAMPLE_RETENTION_DAYS * 86_400_000).toISOString());
       if (n) log.info(`Retention: deleted ${n} state samples older than ${cfg.SAMPLE_RETENTION_DAYS} days`);
+      const over = cfg.DB_MAX_MB ? db.pruneToSize(cfg.DB_MAX_MB * 1e6) : 0;
+      if (over) log.info(`Size limit: deleted the ${over} oldest state samples (limit ${cfg.DB_MAX_MB} MB)`);
     } catch (err) {
       log.warn('Telemetry retention failed:', err.message);
     }
   };
   pruneTelemetry();
-  const pruneTimer = setInterval(pruneTelemetry, 6 * 3_600_000);
+  const pruneTimer = setInterval(pruneTelemetry, 10 * 60_000);
   pruneTimer.unref();
 
   app.disable('x-powered-by');
   if (cfg.TRUST_PROXY) app.set('trust proxy', cfg.TRUST_PROXY);
+  if (metrics) app.use(metrics.httpMiddleware);
   app.use(helmet({
     contentSecurityPolicy: {
       useDefaults: false,
@@ -125,6 +136,8 @@ export function createGateway(overrides = {}) {
   app.use(compression({ threshold: 1024 }));
   app.use(cors(corsOptions));
   app.use(express.json({ limit: '10kb' }));
+  // Monitoring: outside /api (no session; METRICS_TOKEN can protect it). Before the SPA fallback.
+  if (metrics) mountMetrics(app, metrics, cfg);
   app.use('/api', auth.apiLimiter, auth.authenticate, auth.csrfProtect);
 
   const { requireAuth, requireRole } = auth;
@@ -168,7 +181,7 @@ export function createGateway(overrides = {}) {
 
   app.get('/api/live/playlist', requireAuth, (_req, res) => res.json({ loop: cfg.LIVE_LOOP, playlist: live.playlist }));
 
-  app.get('/api/options', requireAuth, (_req, res) => res.json({ ...OPTIONS, playlist: live.playlist, mock: cfg.USE_MOCK }));
+  app.get('/api/options', requireAuth, (_req, res) => res.json({ ...runOptions, playlist: live.playlist, mock: cfg.USE_MOCK }));
   // Share the forecast cache across all dashboard requests on this gateway.
   const getWeather = createWeatherService();
   app.get('/api/weather', requireAuth, async (_req, res) => {
@@ -254,7 +267,7 @@ export function createGateway(overrides = {}) {
 
   // ---- live run control (ADMIN, RESEARCHER) ----------------------------------
   app.post('/api/live/start', requireRole('ADMIN', 'RESEARCHER'), guarded(async (req, res) => {
-    const parsed = RunEntrySchema.safeParse(req.body ?? {});
+    const parsed = liveRunSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid run options', code: 'invalid',
         issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
@@ -320,6 +333,9 @@ export function createGateway(overrides = {}) {
       return res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid roads', code: 'invalid' });
     }
     if (!ownsRun(req, 'ambulance')) return notOwner(res);
+    if (live.current?.entry?.controller === 'level_vanet') {
+      return res.status(409).json({ error: 'Ambulance dispatch is reserved for research runs.', code: 'future_work' });
+    }
     const cmd = { cmd: 'ambulance', ...parsed.data };
     try {
       live.playbackCommand(cmd);
@@ -344,6 +360,11 @@ export function createGateway(overrides = {}) {
     return res.status(202).json({ run_id: runId, entry: live.current?.entry });
   }));
 
+  if (!cfg.RESEARCH_MODE) {
+    app.use('/api/reports', requireAuth, (_req, res) => {
+      res.status(404).json({ error: 'Incident reporting is reserved for research.', code: 'future_work' });
+    });
+  }
   registerUserRoutes(app, { db, live, auth, requireAuth, requireRole });
 
   // ---- SUMO-GUI window (opens on the computer running the gateway; ADMIN) -------
@@ -422,12 +443,12 @@ export function createGateway(overrides = {}) {
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '365d', index: false, fallthrough: false }));
     // Installable app: the service worker and manifest must always be checked for updates
     app.get(['/sw.js', '/manifest.webmanifest'], (req, res, next) => {
-      res.set('Cache-Control', 'no-cache');
+      res.set('Cache-Control', 'no-store');
       res.sendFile(path.join(dist, req.path.slice(1)), (err) => err && next());
     });
     app.use(express.static(dist, { maxAge: '1h', index: false }));
     app.get(/^\/(?!api\/|socket\.io\/).*/, (_req, res) => {
-      res.set('Cache-Control', 'no-cache');
+      res.set('Cache-Control', 'no-store');
       res.sendFile(path.join(dist, 'index.html'));
     });
   }
@@ -450,6 +471,7 @@ export function createGateway(overrides = {}) {
     clearInterval(lagTimer);
     clearInterval(pruneTimer);
     await live.close();
+    metrics?.close();
     await new Promise((resolve) => io.close(() => resolve()));
     if (server.listening) await new Promise((resolve) => server.close(() => resolve()));
     db.close();
@@ -462,5 +484,5 @@ export function createGateway(overrides = {}) {
     });
   }
 
-  return { cfg, log, app, server, io, db, live, auth, listen, close };
+  return { cfg, log, app, server, io, db, live, auth, metrics, listen, close };
 }

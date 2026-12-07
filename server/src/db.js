@@ -236,6 +236,7 @@ export function openDatabase(dbPath) {
     closeOpenTrips: db.prepare(`UPDATE driver_trips SET status = 'released', reason = 'run_ended', ended_at = ? WHERE status = 'driving'`),
     countRuns: db.prepare('SELECT COUNT(*) AS n FROM runs'),
     pruneSamples: db.prepare('DELETE FROM state_samples WHERE created_at < ?'),
+    pruneOldest: db.prepare('DELETE FROM state_samples WHERE id IN (SELECT id FROM state_samples ORDER BY id LIMIT ?)'),
     countAllSamples: db.prepare('SELECT COUNT(*) AS n FROM state_samples'),
     // ---- accounts
     insertUser: db.prepare(`INSERT INTO users (email, name, password_hash, role, status, created_at, updated_at)
@@ -348,6 +349,19 @@ export function openDatabase(dbPath) {
     countRuns: () => stmts.countRuns.get().n,
     /** Retention of high-volume telemetry: delete state samples stored before the given time. */
     pruneSamples: (beforeIso) => stmts.pruneSamples.run(beforeIso).changes,
+    /** Size limit: above maxBytes of used pages, delete the oldest samples until 10% is free again. */
+    pruneToSize: (maxBytes) => {
+      const used = () => (db.pragma('page_count', { simple: true }) - db.pragma('freelist_count', { simple: true }))
+        * db.pragma('page_size', { simple: true });
+      let deleted = 0;
+      if (used() <= maxBytes) return deleted;
+      while (used() > 0.9 * maxBytes) {
+        const n = stmts.pruneOldest.run(500).changes;
+        if (!n) break;
+        deleted += n;
+      }
+      return deleted;
+    },
     countSamples: () => stmts.countAllSamples.get().n,
     /** Consistent copy of the whole database into a new file while the gateway keeps running. */
     backup: (file) => db.backup(file),

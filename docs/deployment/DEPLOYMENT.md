@@ -99,6 +99,7 @@ production values and comments. Settings that matter most:
 | `MAX_CONNECTIONS` | `1000` | hard cap on live connections; more are refused with a clear message |
 | `DB_PATH` | `/var/lib/itsc/gateway.db` | outside the code folder, so deployments never touch it |
 | `SAMPLE_RETENTION_DAYS` / `AUDIT_RETENTION_DAYS` | `14` / `180` | telemetry and audit log retention; runs, results and events are kept |
+| `DB_MAX_MB` | `0` (off) | size limit of the database; set `250` on a 500 MB Railway disk, which otherwise fills in about a day |
 | `PYTHON_BIN`, `SUMO_HOME` | the venv's python, `/usr/share/sumo` | the simulation process |
 | `LIVE_LOOP` | `true` | play the playlist continuously |
 

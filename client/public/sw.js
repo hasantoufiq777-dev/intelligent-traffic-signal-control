@@ -4,7 +4,7 @@
 //   when there is no connection.
 // - Never stores live data: /api and /socket.io always go to the network, so the app shows the
 //   real simulation or nothing.
-const VERSION = 'itsc-app-v1';
+const VERSION = 'itsc-app-v2';
 const SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 // Install: keep the app shell
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
   // Pages: the newest from the network; offline, the stored page, or the offline notice
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((res) => keep('/', res))
         .catch(() => caches.match('/').then((page) => page || caches.match('/offline.html'))),
     );

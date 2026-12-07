@@ -3,5 +3,12 @@
 # WebSockets (the live map) pass through reverse_proxy without extra settings.
 {$DOMAIN} {
 	encode gzip
+	# Monitoring stays inside: Prometheus scrapes itsc:4000/metrics on the Docker network. The public
+	# gets only the up/down probes, not the metrics or the actuator details.
+	@internal {
+		path /metrics /actuator /actuator/*
+		not path /actuator/health/liveness /actuator/health/readiness
+	}
+	respond @internal 404
 	reverse_proxy itsc:4000
 }

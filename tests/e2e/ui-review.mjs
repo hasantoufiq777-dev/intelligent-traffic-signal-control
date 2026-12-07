@@ -31,7 +31,7 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true,
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-const routes = ['/', '/live', '/signals', '/vanet', '/emergency', '/navigation', '/incidents', '/work-zone', '/eco', '/glosa', '/events', '/results', '/ga', '/runs', '/docs', '/demo', '/admin', '/administration', '/account', '/drive', '/trips', '/report', '/profile', '/drivers'];
+const routes = ['/', '/live', '/signals', '/vanet', '/eco', '/glosa', '/events', '/results', '/ga', '/runs', '/docs', '/future-work', '/demo', '/admin', '/administration', '/account', '/drive', '/trips', '/profile', '/drivers'];
 const checks = [];
 try {
   await page.addInitScript(() => { if (!localStorage.getItem('itsc-theme')) localStorage.setItem('itsc-theme', 'light'); });

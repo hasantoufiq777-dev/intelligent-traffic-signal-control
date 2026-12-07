@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--params", type=str, default=None, help="Path to custom parameters YAML file")
     parser.add_argument("--run-id", type=str, default="r1", help="Identifier for this run")
     parser.add_argument("--live", action="store_true", help="Enable live streaming mode")
+    parser.add_argument("--no-emergency", action="store_true",
+                        help="Disable scheduled and on-demand emergency vehicles for this run")
     parser.add_argument("--max-steps", type=int, default=None, help="Override maximum simulation steps")
 
     # Module 4b / v2 CLI additions
@@ -152,6 +154,7 @@ def main() -> None:
             ev_routing=(args.ev_routing == "on"),
             driver=args.driver,
             demand=min(2.0, max(0.25, args.demand)),
+            emergency_enabled=not args.no_emergency,
         )
 
         # In non-live mode, output result at the end as JSON on stdout

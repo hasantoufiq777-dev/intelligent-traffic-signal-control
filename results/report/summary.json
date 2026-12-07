@@ -1,0 +1,2887 @@
+{
+ "meta": {
+  "network": "grid2x2",
+  "max_steps": 1000,
+  "generated_at": "2026-12-06T22:42:05"
+ },
+ "results": {
+  "signals|normal|fixed|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "normal",
+   "controller": "fixed",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 19.391,
+    "sd": 0.8494
+   },
+   "avg_travel_time": {
+    "mean": 100.449,
+    "sd": 1.361
+   },
+   "avg_time_loss": {
+    "mean": 34.473,
+    "sd": 1.2138
+   },
+   "stops_per_vehicle": {
+    "mean": 1.4478,
+    "sd": 0.0574
+   },
+   "idle_s_per_vehicle": {
+    "mean": 19.391,
+    "sd": 0.8494
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1145.88,
+    "sd": 74.9217
+   },
+   "trips_completed": {
+    "mean": 318.3,
+    "sd": 20.8116
+   },
+   "avg_queue": {
+    "mean": 1.657,
+    "sd": 0.1653
+   },
+   "max_queue": {
+    "mean": 8.6,
+    "sd": 0.8433
+   },
+   "queue_veh_h": {
+    "mean": 1.843,
+    "sd": 0.1832
+   },
+   "co2_g_per_km": {
+    "mean": 253.912,
+    "sd": 2.3546
+   },
+   "fuel_l_per_100km": {
+    "mean": 11.0489,
+    "sd": 0.1023
+   },
+   "co2_total_kg": {
+    "mean": 71.9328,
+    "sd": 5.275
+   },
+   "fuel_total_l": {
+    "mean": 31.3018,
+    "sd": 2.2955
+   },
+   "nav_avg_travel_time": {
+    "mean": 101.071,
+    "sd": 2.954
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 100.372,
+    "sd": 1.4683
+   },
+   "edge_load_cv": {
+    "mean": 0.7462,
+    "sd": 0.0398
+   },
+   "max_edge_load": {
+    "mean": 12.7,
+    "sd": 2.1108
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|normal|adaptive|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "normal",
+   "controller": "adaptive",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 12.106,
+    "sd": 0.7074
+   },
+   "avg_travel_time": {
+    "mean": 93.205,
+    "sd": 1.6019
+   },
+   "avg_time_loss": {
+    "mean": 27.229,
+    "sd": 1.3049
+   },
+   "stops_per_vehicle": {
+    "mean": 1.5554,
+    "sd": 0.0802
+   },
+   "idle_s_per_vehicle": {
+    "mean": 12.106,
+    "sd": 0.7074
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1154.16,
+    "sd": 78.1236
+   },
+   "trips_completed": {
+    "mean": 320.6,
+    "sd": 21.701
+   },
+   "avg_queue": {
+    "mean": 1.026,
+    "sd": 0.1086
+   },
+   "max_queue": {
+    "mean": 6.5,
+    "sd": 1.0801
+   },
+   "queue_veh_h": {
+    "mean": 1.138,
+    "sd": 0.1233
+   },
+   "co2_g_per_km": {
+    "mean": 242.488,
+    "sd": 3.5403
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.5519,
+    "sd": 0.154
+   },
+   "co2_total_kg": {
+    "mean": 69.225,
+    "sd": 5.4492
+   },
+   "fuel_total_l": {
+    "mean": 30.1232,
+    "sd": 2.3713
+   },
+   "nav_avg_travel_time": {
+    "mean": 93.329,
+    "sd": 3.5554
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 93.186,
+    "sd": 1.4813
+   },
+   "edge_load_cv": {
+    "mean": 0.6828,
+    "sd": 0.0345
+   },
+   "max_edge_load": {
+    "mean": 11.2,
+    "sd": 1.4757
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|normal|level|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "normal",
+   "controller": "level",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 7.342,
+    "sd": 1.1786
+   },
+   "avg_travel_time": {
+    "mean": 86.076,
+    "sd": 1.883
+   },
+   "avg_time_loss": {
+    "mean": 20.044,
+    "sd": 1.8113
+   },
+   "stops_per_vehicle": {
+    "mean": 1.0894,
+    "sd": 0.1038
+   },
+   "idle_s_per_vehicle": {
+    "mean": 7.342,
+    "sd": 1.1786
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1160.28,
+    "sd": 78.2313
+   },
+   "trips_completed": {
+    "mean": 322.3,
+    "sd": 21.7309
+   },
+   "avg_queue": {
+    "mean": 0.638,
+    "sd": 0.1369
+   },
+   "max_queue": {
+    "mean": 5.9,
+    "sd": 0.9944
+   },
+   "queue_veh_h": {
+    "mean": 0.705,
+    "sd": 0.1542
+   },
+   "co2_g_per_km": {
+    "mean": 224.696,
+    "sd": 4.5742
+   },
+   "fuel_l_per_100km": {
+    "mean": 9.7777,
+    "sd": 0.1988
+   },
+   "co2_total_kg": {
+    "mean": 64.5554,
+    "sd": 5.458
+   },
+   "fuel_total_l": {
+    "mean": 28.0913,
+    "sd": 2.3751
+   },
+   "nav_avg_travel_time": {
+    "mean": 87.21,
+    "sd": 4.2764
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 85.89,
+    "sd": 1.6282
+   },
+   "edge_load_cv": {
+    "mean": 0.6372,
+    "sd": 0.0241
+   },
+   "max_edge_load": {
+    "mean": 9.1,
+    "sd": 1.1005
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|normal|level_vanet|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 14.294,
+    "sd": 1.3816
+   },
+   "avg_travel_time": {
+    "mean": 95.606,
+    "sd": 1.9572
+   },
+   "avg_time_loss": {
+    "mean": 29.638,
+    "sd": 1.9488
+   },
+   "stops_per_vehicle": {
+    "mean": 1.6223,
+    "sd": 0.0857
+   },
+   "idle_s_per_vehicle": {
+    "mean": 14.294,
+    "sd": 1.3816
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1157.4,
+    "sd": 76.4288
+   },
+   "trips_completed": {
+    "mean": 321.5,
+    "sd": 21.2302
+   },
+   "avg_queue": {
+    "mean": 1.226,
+    "sd": 0.1909
+   },
+   "max_queue": {
+    "mean": 6.3,
+    "sd": 1.1595
+   },
+   "queue_veh_h": {
+    "mean": 1.363,
+    "sd": 0.2136
+   },
+   "co2_g_per_km": {
+    "mean": 248.342,
+    "sd": 4.8959
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.8066,
+    "sd": 0.2131
+   },
+   "co2_total_kg": {
+    "mean": 71.1394,
+    "sd": 5.9192
+   },
+   "fuel_total_l": {
+    "mean": 30.9564,
+    "sd": 2.5758
+   },
+   "queue_estimate_mae": {
+    "mean": 0.2755,
+    "sd": 0.0313
+   },
+   "pdr": {
+    "mean": 0.9054,
+    "sd": 0.0008
+   },
+   "nav_avg_travel_time": {
+    "mean": 90.52,
+    "sd": 4.1022
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 96.525,
+    "sd": 1.6152
+   },
+   "edge_load_cv": {
+    "mean": 0.6548,
+    "sd": 0.0369
+   },
+   "max_edge_load": {
+    "mean": 11.0,
+    "sd": 1.633
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|congested|fixed|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "congested",
+   "controller": "fixed",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 37.439,
+    "sd": 5.3935
+   },
+   "avg_travel_time": {
+    "mean": 130.794,
+    "sd": 7.7903
+   },
+   "avg_time_loss": {
+    "mean": 65.642,
+    "sd": 7.9775
+   },
+   "stops_per_vehicle": {
+    "mean": 2.335,
+    "sd": 0.3383
+   },
+   "idle_s_per_vehicle": {
+    "mean": 37.439,
+    "sd": 5.3935
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2140.2,
+    "sd": 110.1029
+   },
+   "trips_completed": {
+    "mean": 594.5,
+    "sd": 30.5841
+   },
+   "avg_queue": {
+    "mean": 8.29,
+    "sd": 2.8331
+   },
+   "max_queue": {
+    "mean": 36.1,
+    "sd": 9.4921
+   },
+   "queue_veh_h": {
+    "mean": 9.211,
+    "sd": 3.1476
+   },
+   "co2_g_per_km": {
+    "mean": 314.2,
+    "sd": 14.5518
+   },
+   "fuel_l_per_100km": {
+    "mean": 13.6725,
+    "sd": 0.6335
+   },
+   "co2_total_kg": {
+    "mean": 164.0004,
+    "sd": 9.2362
+   },
+   "fuel_total_l": {
+    "mean": 71.365,
+    "sd": 4.0192
+   },
+   "nav_avg_travel_time": {
+    "mean": 130.298,
+    "sd": 9.4615
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 130.846,
+    "sd": 7.6103
+   },
+   "edge_load_cv": {
+    "mean": 1.1705,
+    "sd": 0.101
+   },
+   "max_edge_load": {
+    "mean": 41.5,
+    "sd": 6.3988
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|congested|adaptive|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "congested",
+   "controller": "adaptive",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 26.902,
+    "sd": 2.9699
+   },
+   "avg_travel_time": {
+    "mean": 124.205,
+    "sd": 6.5676
+   },
+   "avg_time_loss": {
+    "mean": 58.512,
+    "sd": 6.5176
+   },
+   "stops_per_vehicle": {
+    "mean": 2.9175,
+    "sd": 0.2882
+   },
+   "idle_s_per_vehicle": {
+    "mean": 26.902,
+    "sd": 2.9699
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2295.0,
+    "sd": 74.2886
+   },
+   "trips_completed": {
+    "mean": 637.5,
+    "sd": 20.6357
+   },
+   "avg_queue": {
+    "mean": 4.691,
+    "sd": 0.659
+   },
+   "max_queue": {
+    "mean": 17.1,
+    "sd": 1.6633
+   },
+   "queue_veh_h": {
+    "mean": 5.211,
+    "sd": 0.7322
+   },
+   "co2_g_per_km": {
+    "mean": 305.822,
+    "sd": 12.3541
+   },
+   "fuel_l_per_100km": {
+    "mean": 13.3078,
+    "sd": 0.5375
+   },
+   "co2_total_kg": {
+    "mean": 172.7908,
+    "sd": 11.6566
+   },
+   "fuel_total_l": {
+    "mean": 75.19,
+    "sd": 5.0722
+   },
+   "nav_avg_travel_time": {
+    "mean": 124.345,
+    "sd": 7.7494
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 124.128,
+    "sd": 6.5552
+   },
+   "edge_load_cv": {
+    "mean": 1.0073,
+    "sd": 0.0449
+   },
+   "max_edge_load": {
+    "mean": 24.9,
+    "sd": 2.2828
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|congested|level|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "congested",
+   "controller": "level",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 25.424,
+    "sd": 4.122
+   },
+   "avg_travel_time": {
+    "mean": 115.037,
+    "sd": 6.3716
+   },
+   "avg_time_loss": {
+    "mean": 49.187,
+    "sd": 6.3201
+   },
+   "stops_per_vehicle": {
+    "mean": 2.2791,
+    "sd": 0.2513
+   },
+   "idle_s_per_vehicle": {
+    "mean": 25.424,
+    "sd": 4.122
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2343.24,
+    "sd": 84.7246
+   },
+   "trips_completed": {
+    "mean": 650.9,
+    "sd": 23.5346
+   },
+   "avg_queue": {
+    "mean": 4.462,
+    "sd": 0.8639
+   },
+   "max_queue": {
+    "mean": 15.0,
+    "sd": 2.2608
+   },
+   "queue_veh_h": {
+    "mean": 4.957,
+    "sd": 0.9575
+   },
+   "co2_g_per_km": {
+    "mean": 293.525,
+    "sd": 13.3087
+   },
+   "fuel_l_per_100km": {
+    "mean": 12.7727,
+    "sd": 0.579
+   },
+   "co2_total_kg": {
+    "mean": 169.7976,
+    "sd": 12.7637
+   },
+   "fuel_total_l": {
+    "mean": 73.8875,
+    "sd": 5.554
+   },
+   "nav_avg_travel_time": {
+    "mean": 115.918,
+    "sd": 7.3881
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 114.856,
+    "sd": 6.31
+   },
+   "edge_load_cv": {
+    "mean": 0.7805,
+    "sd": 0.0215
+   },
+   "max_edge_load": {
+    "mean": 21.2,
+    "sd": 1.9322
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "signals|congested|level_vanet|0.5|none|0.0|0.0": {
+   "group": "signals",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 32.646,
+    "sd": 3.3257
+   },
+   "avg_travel_time": {
+    "mean": 126.682,
+    "sd": 5.6655
+   },
+   "avg_time_loss": {
+    "mean": 60.902,
+    "sd": 5.6622
+   },
+   "stops_per_vehicle": {
+    "mean": 2.8718,
+    "sd": 0.241
+   },
+   "idle_s_per_vehicle": {
+    "mean": 32.646,
+    "sd": 3.3257
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2291.76,
+    "sd": 81.1789
+   },
+   "trips_completed": {
+    "mean": 636.6,
+    "sd": 22.5497
+   },
+   "avg_queue": {
+    "mean": 5.732,
+    "sd": 0.7825
+   },
+   "max_queue": {
+    "mean": 15.8,
+    "sd": 1.1353
+   },
+   "queue_veh_h": {
+    "mean": 6.369,
+    "sd": 0.8711
+   },
+   "co2_g_per_km": {
+    "mean": 318.577,
+    "sd": 11.731
+   },
+   "fuel_l_per_100km": {
+    "mean": 13.863,
+    "sd": 0.5105
+   },
+   "co2_total_kg": {
+    "mean": 179.986,
+    "sd": 11.4287
+   },
+   "fuel_total_l": {
+    "mean": 78.3209,
+    "sd": 4.9733
+   },
+   "queue_estimate_mae": {
+    "mean": 0.8736,
+    "sd": 0.0791
+   },
+   "pdr": {
+    "mean": 0.906,
+    "sd": 0.0007
+   },
+   "nav_avg_travel_time": {
+    "mean": 121.389,
+    "sd": 7.6139
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 127.599,
+    "sd": 5.3682
+   },
+   "edge_load_cv": {
+    "mean": 0.8302,
+    "sd": 0.0291
+   },
+   "max_edge_load": {
+    "mean": 22.8,
+    "sd": 1.6865
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|normal|level_vanet|0.1|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.1,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 16.94,
+    "sd": 2.4165
+   },
+   "avg_travel_time": {
+    "mean": 100.054,
+    "sd": 3.756
+   },
+   "avg_time_loss": {
+    "mean": 34.436,
+    "sd": 3.8885
+   },
+   "stops_per_vehicle": {
+    "mean": 2.1238,
+    "sd": 0.2306
+   },
+   "idle_s_per_vehicle": {
+    "mean": 16.94,
+    "sd": 2.4165
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1126.08,
+    "sd": 102.2172
+   },
+   "trips_completed": {
+    "mean": 312.8,
+    "sd": 28.3937
+   },
+   "avg_queue": {
+    "mean": 1.454,
+    "sd": 0.2957
+   },
+   "max_queue": {
+    "mean": 6.4,
+    "sd": 0.5477
+   },
+   "queue_veh_h": {
+    "mean": 1.614,
+    "sd": 0.3288
+   },
+   "co2_g_per_km": {
+    "mean": 260.73,
+    "sd": 9.4635
+   },
+   "fuel_l_per_100km": {
+    "mean": 11.3456,
+    "sd": 0.4118
+   },
+   "co2_total_kg": {
+    "mean": 72.4224,
+    "sd": 8.8561
+   },
+   "fuel_total_l": {
+    "mean": 31.5148,
+    "sd": 3.854
+   },
+   "queue_estimate_mae": {
+    "mean": 0.5224,
+    "sd": 0.0966
+   },
+   "pdr": {
+    "mean": 0.9064,
+    "sd": 0.0038
+   },
+   "nav_avg_travel_time": {
+    "mean": 86.97,
+    "sd": 8.5277
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 100.516,
+    "sd": 3.8716
+   },
+   "edge_load_cv": {
+    "mean": 0.674,
+    "sd": 0.0417
+   },
+   "max_edge_load": {
+    "mean": 10.8,
+    "sd": 2.2804
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|normal|level_vanet|0.3|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.3,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 15.756,
+    "sd": 1.6569
+   },
+   "avg_travel_time": {
+    "mean": 97.394,
+    "sd": 2.001
+   },
+   "avg_time_loss": {
+    "mean": 31.68,
+    "sd": 2.2178
+   },
+   "stops_per_vehicle": {
+    "mean": 1.8158,
+    "sd": 0.0823
+   },
+   "idle_s_per_vehicle": {
+    "mean": 15.756,
+    "sd": 1.6569
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1126.08,
+    "sd": 98.6032
+   },
+   "trips_completed": {
+    "mean": 312.8,
+    "sd": 27.3898
+   },
+   "avg_queue": {
+    "mean": 1.352,
+    "sd": 0.2606
+   },
+   "max_queue": {
+    "mean": 6.2,
+    "sd": 1.6432
+   },
+   "queue_veh_h": {
+    "mean": 1.502,
+    "sd": 0.2913
+   },
+   "co2_g_per_km": {
+    "mean": 253.562,
+    "sd": 5.2998
+   },
+   "fuel_l_per_100km": {
+    "mean": 11.0338,
+    "sd": 0.2306
+   },
+   "co2_total_kg": {
+    "mean": 70.4234,
+    "sd": 7.3455
+   },
+   "fuel_total_l": {
+    "mean": 30.6448,
+    "sd": 3.1962
+   },
+   "queue_estimate_mae": {
+    "mean": 0.3702,
+    "sd": 0.063
+   },
+   "pdr": {
+    "mean": 0.9054,
+    "sd": 0.0018
+   },
+   "nav_avg_travel_time": {
+    "mean": 89.424,
+    "sd": 3.8058
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 98.242,
+    "sd": 1.8394
+   },
+   "edge_load_cv": {
+    "mean": 0.6544,
+    "sd": 0.0327
+   },
+   "max_edge_load": {
+    "mean": 10.4,
+    "sd": 1.3416
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|normal|level_vanet|0.5|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 14.22,
+    "sd": 1.8363
+   },
+   "avg_travel_time": {
+    "mean": 95.124,
+    "sd": 2.5988
+   },
+   "avg_time_loss": {
+    "mean": 29.406,
+    "sd": 2.6274
+   },
+   "stops_per_vehicle": {
+    "mean": 1.5998,
+    "sd": 0.0984
+   },
+   "idle_s_per_vehicle": {
+    "mean": 14.22,
+    "sd": 1.8363
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1141.2,
+    "sd": 99.6361
+   },
+   "trips_completed": {
+    "mean": 317.0,
+    "sd": 27.6767
+   },
+   "avg_queue": {
+    "mean": 1.212,
+    "sd": 0.265
+   },
+   "max_queue": {
+    "mean": 6.2,
+    "sd": 1.6432
+   },
+   "queue_veh_h": {
+    "mean": 1.35,
+    "sd": 0.2961
+   },
+   "co2_g_per_km": {
+    "mean": 247.648,
+    "sd": 6.3906
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.7764,
+    "sd": 0.2782
+   },
+   "co2_total_kg": {
+    "mean": 69.7276,
+    "sd": 7.6915
+   },
+   "fuel_total_l": {
+    "mean": 30.342,
+    "sd": 3.3469
+   },
+   "queue_estimate_mae": {
+    "mean": 0.2734,
+    "sd": 0.0424
+   },
+   "pdr": {
+    "mean": 0.9054,
+    "sd": 0.0009
+   },
+   "nav_avg_travel_time": {
+    "mean": 89.298,
+    "sd": 4.7044
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 96.252,
+    "sd": 2.263
+   },
+   "edge_load_cv": {
+    "mean": 0.66,
+    "sd": 0.048
+   },
+   "max_edge_load": {
+    "mean": 11.8,
+    "sd": 1.6432
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|normal|level_vanet|0.7|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.7,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 12.498,
+    "sd": 2.0337
+   },
+   "avg_travel_time": {
+    "mean": 92.99,
+    "sd": 2.3622
+   },
+   "avg_time_loss": {
+    "mean": 27.29,
+    "sd": 2.6456
+   },
+   "stops_per_vehicle": {
+    "mean": 1.498,
+    "sd": 0.1297
+   },
+   "idle_s_per_vehicle": {
+    "mean": 12.498,
+    "sd": 2.0337
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1136.88,
+    "sd": 105.6464
+   },
+   "trips_completed": {
+    "mean": 315.8,
+    "sd": 29.3462
+   },
+   "avg_queue": {
+    "mean": 1.076,
+    "sd": 0.246
+   },
+   "max_queue": {
+    "mean": 6.2,
+    "sd": 1.0954
+   },
+   "queue_veh_h": {
+    "mean": 1.196,
+    "sd": 0.2733
+   },
+   "co2_g_per_km": {
+    "mean": 243.216,
+    "sd": 6.5722
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.5836,
+    "sd": 0.2861
+   },
+   "co2_total_kg": {
+    "mean": 68.205,
+    "sd": 7.8147
+   },
+   "fuel_total_l": {
+    "mean": 29.6794,
+    "sd": 3.4006
+   },
+   "queue_estimate_mae": {
+    "mean": 0.1632,
+    "sd": 0.027
+   },
+   "pdr": {
+    "mean": 0.905,
+    "sd": 0.0014
+   },
+   "nav_avg_travel_time": {
+    "mean": 90.062,
+    "sd": 3.8847
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 93.78,
+    "sd": 2.2651
+   },
+   "edge_load_cv": {
+    "mean": 0.661,
+    "sd": 0.0336
+   },
+   "max_edge_load": {
+    "mean": 10.6,
+    "sd": 1.5166
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|normal|level_vanet|0.9|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.9,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 11.422,
+    "sd": 2.0158
+   },
+   "avg_travel_time": {
+    "mean": 91.452,
+    "sd": 2.7243
+   },
+   "avg_time_loss": {
+    "mean": 25.688,
+    "sd": 2.904
+   },
+   "stops_per_vehicle": {
+    "mean": 1.4006,
+    "sd": 0.1497
+   },
+   "idle_s_per_vehicle": {
+    "mean": 11.422,
+    "sd": 2.0158
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1137.6,
+    "sd": 104.586
+   },
+   "trips_completed": {
+    "mean": 316.0,
+    "sd": 29.0517
+   },
+   "avg_queue": {
+    "mean": 0.98,
+    "sd": 0.2445
+   },
+   "max_queue": {
+    "mean": 5.6,
+    "sd": 0.8944
+   },
+   "queue_veh_h": {
+    "mean": 1.088,
+    "sd": 0.2679
+   },
+   "co2_g_per_km": {
+    "mean": 239.18,
+    "sd": 7.4014
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.4078,
+    "sd": 0.3222
+   },
+   "co2_total_kg": {
+    "mean": 67.1922,
+    "sd": 8.0283
+   },
+   "fuel_total_l": {
+    "mean": 29.2386,
+    "sd": 3.4935
+   },
+   "queue_estimate_mae": {
+    "mean": 0.0862,
+    "sd": 0.0168
+   },
+   "pdr": {
+    "mean": 0.9048,
+    "sd": 0.0008
+   },
+   "nav_avg_travel_time": {
+    "mean": 91.222,
+    "sd": 2.3945
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 91.518,
+    "sd": 2.9395
+   },
+   "edge_load_cv": {
+    "mean": 0.656,
+    "sd": 0.0334
+   },
+   "max_edge_load": {
+    "mean": 10.6,
+    "sd": 1.3416
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|congested|level_vanet|0.1|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.1,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 45.8,
+    "sd": 5.6693
+   },
+   "avg_travel_time": {
+    "mean": 145.89,
+    "sd": 9.3263
+   },
+   "avg_time_loss": {
+    "mean": 80.2,
+    "sd": 9.1776
+   },
+   "stops_per_vehicle": {
+    "mean": 3.851,
+    "sd": 0.2908
+   },
+   "idle_s_per_vehicle": {
+    "mean": 45.8,
+    "sd": 5.6693
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2225.52,
+    "sd": 86.3775
+   },
+   "trips_completed": {
+    "mean": 618.2,
+    "sd": 23.9937
+   },
+   "avg_queue": {
+    "mean": 7.936,
+    "sd": 1.2411
+   },
+   "max_queue": {
+    "mean": 19.8,
+    "sd": 3.8987
+   },
+   "queue_veh_h": {
+    "mean": 8.82,
+    "sd": 1.3825
+   },
+   "co2_g_per_km": {
+    "mean": 357.058,
+    "sd": 16.9763
+   },
+   "fuel_l_per_100km": {
+    "mean": 15.5376,
+    "sd": 0.7388
+   },
+   "co2_total_kg": {
+    "mean": 195.7804,
+    "sd": 16.8903
+   },
+   "fuel_total_l": {
+    "mean": 85.1942,
+    "sd": 7.3501
+   },
+   "queue_estimate_mae": {
+    "mean": 2.3144,
+    "sd": 0.1767
+   },
+   "pdr": {
+    "mean": 0.9064,
+    "sd": 0.0024
+   },
+   "nav_avg_travel_time": {
+    "mean": 122.634,
+    "sd": 15.5803
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 146.596,
+    "sd": 9.1882
+   },
+   "edge_load_cv": {
+    "mean": 0.873,
+    "sd": 0.0474
+   },
+   "max_edge_load": {
+    "mean": 27.2,
+    "sd": 4.8683
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|congested|level_vanet|0.3|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.3,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 39.602,
+    "sd": 7.4791
+   },
+   "avg_travel_time": {
+    "mean": 135.928,
+    "sd": 11.4109
+   },
+   "avg_time_loss": {
+    "mean": 70.186,
+    "sd": 11.2776
+   },
+   "stops_per_vehicle": {
+    "mean": 3.221,
+    "sd": 0.3952
+   },
+   "idle_s_per_vehicle": {
+    "mean": 39.602,
+    "sd": 7.4791
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2237.04,
+    "sd": 84.8333
+   },
+   "trips_completed": {
+    "mean": 621.4,
+    "sd": 23.5648
+   },
+   "avg_queue": {
+    "mean": 7.004,
+    "sd": 1.6868
+   },
+   "max_queue": {
+    "mean": 17.4,
+    "sd": 2.3022
+   },
+   "queue_veh_h": {
+    "mean": 7.786,
+    "sd": 1.8772
+   },
+   "co2_g_per_km": {
+    "mean": 336.97,
+    "sd": 21.4312
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.6632,
+    "sd": 0.9322
+   },
+   "co2_total_kg": {
+    "mean": 185.809,
+    "sd": 16.8798
+   },
+   "fuel_total_l": {
+    "mean": 80.8548,
+    "sd": 7.3455
+   },
+   "queue_estimate_mae": {
+    "mean": 1.3368,
+    "sd": 0.2156
+   },
+   "pdr": {
+    "mean": 0.906,
+    "sd": 0.0007
+   },
+   "nav_avg_travel_time": {
+    "mean": 123.036,
+    "sd": 14.7642
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 137.172,
+    "sd": 11.0275
+   },
+   "edge_load_cv": {
+    "mean": 0.8476,
+    "sd": 0.0179
+   },
+   "max_edge_load": {
+    "mean": 25.6,
+    "sd": 2.7019
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|congested|level_vanet|0.5|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 33.85,
+    "sd": 4.142
+   },
+   "avg_travel_time": {
+    "mean": 128.454,
+    "sd": 7.6086
+   },
+   "avg_time_loss": {
+    "mean": 62.672,
+    "sd": 7.5649
+   },
+   "stops_per_vehicle": {
+    "mean": 2.953,
+    "sd": 0.3274
+   },
+   "idle_s_per_vehicle": {
+    "mean": 33.85,
+    "sd": 4.142
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2278.08,
+    "sd": 90.6957
+   },
+   "trips_completed": {
+    "mean": 632.8,
+    "sd": 25.1933
+   },
+   "avg_queue": {
+    "mean": 5.946,
+    "sd": 1.0197
+   },
+   "max_queue": {
+    "mean": 16.6,
+    "sd": 1.1402
+   },
+   "queue_veh_h": {
+    "mean": 6.608,
+    "sd": 1.1336
+   },
+   "co2_g_per_km": {
+    "mean": 322.18,
+    "sd": 15.64
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.0198,
+    "sd": 0.6806
+   },
+   "co2_total_kg": {
+    "mean": 181.08,
+    "sd": 15.4872
+   },
+   "fuel_total_l": {
+    "mean": 78.797,
+    "sd": 6.7393
+   },
+   "queue_estimate_mae": {
+    "mean": 0.8768,
+    "sd": 0.1075
+   },
+   "pdr": {
+    "mean": 0.906,
+    "sd": 0.0007
+   },
+   "nav_avg_travel_time": {
+    "mean": 123.242,
+    "sd": 10.475
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 129.368,
+    "sd": 7.1542
+   },
+   "edge_load_cv": {
+    "mean": 0.8364,
+    "sd": 0.037
+   },
+   "max_edge_load": {
+    "mean": 23.2,
+    "sd": 1.9235
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|congested|level_vanet|0.7|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.7,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 30.522,
+    "sd": 4.0639
+   },
+   "avg_travel_time": {
+    "mean": 123.566,
+    "sd": 7.4117
+   },
+   "avg_time_loss": {
+    "mean": 57.74,
+    "sd": 7.3546
+   },
+   "stops_per_vehicle": {
+    "mean": 2.7254,
+    "sd": 0.3021
+   },
+   "idle_s_per_vehicle": {
+    "mean": 30.522,
+    "sd": 4.0639
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2306.88,
+    "sd": 109.1162
+   },
+   "trips_completed": {
+    "mean": 640.8,
+    "sd": 30.3101
+   },
+   "avg_queue": {
+    "mean": 5.366,
+    "sd": 0.9844
+   },
+   "max_queue": {
+    "mean": 14.8,
+    "sd": 1.4832
+   },
+   "queue_veh_h": {
+    "mean": 5.96,
+    "sd": 1.0935
+   },
+   "co2_g_per_km": {
+    "mean": 312.392,
+    "sd": 14.5297
+   },
+   "fuel_l_per_100km": {
+    "mean": 13.5936,
+    "sd": 0.6321
+   },
+   "co2_total_kg": {
+    "mean": 177.903,
+    "sd": 16.3749
+   },
+   "fuel_total_l": {
+    "mean": 77.4146,
+    "sd": 7.1254
+   },
+   "queue_estimate_mae": {
+    "mean": 0.5978,
+    "sd": 0.0854
+   },
+   "pdr": {
+    "mean": 0.9058,
+    "sd": 0.0004
+   },
+   "nav_avg_travel_time": {
+    "mean": 122.552,
+    "sd": 9.3426
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 123.832,
+    "sd": 6.9305
+   },
+   "edge_load_cv": {
+    "mean": 0.8142,
+    "sd": 0.0431
+   },
+   "max_edge_load": {
+    "mean": 21.4,
+    "sd": 2.9665
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "penetration|congested|level_vanet|0.9|none|0.0|0.0": {
+   "group": "penetration",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.9,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 5,
+   "avg_waiting_time": {
+    "mean": 34.132,
+    "sd": 7.0605
+   },
+   "avg_travel_time": {
+    "mean": 128.654,
+    "sd": 12.2199
+   },
+   "avg_time_loss": {
+    "mean": 62.888,
+    "sd": 12.0988
+   },
+   "stops_per_vehicle": {
+    "mean": 2.9128,
+    "sd": 0.5119
+   },
+   "idle_s_per_vehicle": {
+    "mean": 34.132,
+    "sd": 7.0605
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2280.24,
+    "sd": 60.7537
+   },
+   "trips_completed": {
+    "mean": 633.4,
+    "sd": 16.876
+   },
+   "avg_queue": {
+    "mean": 6.022,
+    "sd": 1.6183
+   },
+   "max_queue": {
+    "mean": 16.0,
+    "sd": 2.1213
+   },
+   "queue_veh_h": {
+    "mean": 6.69,
+    "sd": 1.7972
+   },
+   "co2_g_per_km": {
+    "mean": 322.328,
+    "sd": 24.3321
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.026,
+    "sd": 1.059
+   },
+   "co2_total_kg": {
+    "mean": 181.3088,
+    "sd": 18.0867
+   },
+   "fuel_total_l": {
+    "mean": 78.8966,
+    "sd": 7.8704
+   },
+   "queue_estimate_mae": {
+    "mean": 0.4366,
+    "sd": 0.1162
+   },
+   "pdr": {
+    "mean": 0.9056,
+    "sd": 0.0005
+   },
+   "nav_avg_travel_time": {
+    "mean": 128.94,
+    "sd": 12.0705
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 128.602,
+    "sd": 12.3349
+   },
+   "edge_load_cv": {
+    "mean": 0.8192,
+    "sd": 0.0479
+   },
+   "max_edge_load": {
+    "mean": 22.2,
+    "sd": 3.2711
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "nav|congested|level_vanet|0.5|none|0.0|0.0": {
+   "group": "nav",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 32.646,
+    "sd": 3.3257
+   },
+   "avg_travel_time": {
+    "mean": 126.682,
+    "sd": 5.6655
+   },
+   "avg_time_loss": {
+    "mean": 60.902,
+    "sd": 5.6622
+   },
+   "stops_per_vehicle": {
+    "mean": 2.8718,
+    "sd": 0.241
+   },
+   "idle_s_per_vehicle": {
+    "mean": 32.646,
+    "sd": 3.3257
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2291.76,
+    "sd": 81.1789
+   },
+   "trips_completed": {
+    "mean": 636.6,
+    "sd": 22.5497
+   },
+   "avg_queue": {
+    "mean": 5.732,
+    "sd": 0.7825
+   },
+   "max_queue": {
+    "mean": 15.8,
+    "sd": 1.1353
+   },
+   "queue_veh_h": {
+    "mean": 6.369,
+    "sd": 0.8711
+   },
+   "co2_g_per_km": {
+    "mean": 318.577,
+    "sd": 11.731
+   },
+   "fuel_l_per_100km": {
+    "mean": 13.863,
+    "sd": 0.5105
+   },
+   "co2_total_kg": {
+    "mean": 179.986,
+    "sd": 11.4287
+   },
+   "fuel_total_l": {
+    "mean": 78.3209,
+    "sd": 4.9733
+   },
+   "queue_estimate_mae": {
+    "mean": 0.8736,
+    "sd": 0.0791
+   },
+   "pdr": {
+    "mean": 0.906,
+    "sd": 0.0007
+   },
+   "nav_avg_travel_time": {
+    "mean": 121.389,
+    "sd": 7.6139
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 127.599,
+    "sd": 5.3682
+   },
+   "edge_load_cv": {
+    "mean": 0.8302,
+    "sd": 0.0291
+   },
+   "max_edge_load": {
+    "mean": 22.8,
+    "sd": 1.6865
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "nav|congested|level_vanet|0.5|astar|0.0|0.0": {
+   "group": "nav",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "astar",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 35.747,
+    "sd": 4.5328
+   },
+   "avg_travel_time": {
+    "mean": 129.443,
+    "sd": 7.0979
+   },
+   "avg_time_loss": {
+    "mean": 63.684,
+    "sd": 7.0829
+   },
+   "stops_per_vehicle": {
+    "mean": 3.022,
+    "sd": 0.2584
+   },
+   "idle_s_per_vehicle": {
+    "mean": 35.747,
+    "sd": 4.5328
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2285.28,
+    "sd": 67.8992
+   },
+   "trips_completed": {
+    "mean": 634.8,
+    "sd": 18.8609
+   },
+   "avg_queue": {
+    "mean": 6.258,
+    "sd": 1.0233
+   },
+   "max_queue": {
+    "mean": 16.1,
+    "sd": 1.7288
+   },
+   "queue_veh_h": {
+    "mean": 6.954,
+    "sd": 1.1349
+   },
+   "co2_g_per_km": {
+    "mean": 323.6,
+    "sd": 13.8651
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.0816,
+    "sd": 0.6034
+   },
+   "co2_total_kg": {
+    "mean": 182.2353,
+    "sd": 12.0929
+   },
+   "fuel_total_l": {
+    "mean": 79.2998,
+    "sd": 5.2623
+   },
+   "queue_estimate_mae": {
+    "mean": 0.9418,
+    "sd": 0.1096
+   },
+   "pdr": {
+    "mean": 0.906,
+    "sd": 0.0008
+   },
+   "nav_avg_travel_time": {
+    "mean": 120.035,
+    "sd": 6.392
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 131.11,
+    "sd": 7.5504
+   },
+   "edge_load_cv": {
+    "mean": 0.8338,
+    "sd": 0.0251
+   },
+   "max_edge_load": {
+    "mean": 22.3,
+    "sd": 1.567
+   },
+   "route_search_ms": {
+    "mean": 408.24,
+    "sd": 65.7825
+   },
+   "route_search_expansions": {
+    "mean": 28967.6,
+    "sd": 6148.4437
+   },
+   "reroute_count": {
+    "mean": 56.0,
+    "sd": 10.6562
+   },
+   "collisions": {
+    "mean": 0.1,
+    "sd": 0.3162
+   }
+  },
+  "nav|congested|level_vanet|0.5|aco|0.0|0.0": {
+   "group": "nav",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "aco",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 36.205,
+    "sd": 4.5284
+   },
+   "avg_travel_time": {
+    "mean": 130.227,
+    "sd": 7.0309
+   },
+   "avg_time_loss": {
+    "mean": 64.5,
+    "sd": 7.075
+   },
+   "stops_per_vehicle": {
+    "mean": 3.0911,
+    "sd": 0.2918
+   },
+   "idle_s_per_vehicle": {
+    "mean": 36.205,
+    "sd": 4.5284
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2275.92,
+    "sd": 73.7351
+   },
+   "trips_completed": {
+    "mean": 632.2,
+    "sd": 20.482
+   },
+   "avg_queue": {
+    "mean": 6.356,
+    "sd": 0.9953
+   },
+   "max_queue": {
+    "mean": 17.1,
+    "sd": 1.1005
+   },
+   "queue_veh_h": {
+    "mean": 7.065,
+    "sd": 1.1049
+   },
+   "co2_g_per_km": {
+    "mean": 324.952,
+    "sd": 14.1107
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.1402,
+    "sd": 0.614
+   },
+   "co2_total_kg": {
+    "mean": 182.2325,
+    "sd": 12.8719
+   },
+   "fuel_total_l": {
+    "mean": 79.2987,
+    "sd": 5.6012
+   },
+   "queue_estimate_mae": {
+    "mean": 0.9445,
+    "sd": 0.0936
+   },
+   "pdr": {
+    "mean": 0.9064,
+    "sd": 0.0014
+   },
+   "nav_avg_travel_time": {
+    "mean": 121.016,
+    "sd": 6.6479
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 131.854,
+    "sd": 7.2765
+   },
+   "edge_load_cv": {
+    "mean": 0.8421,
+    "sd": 0.0225
+   },
+   "max_edge_load": {
+    "mean": 21.9,
+    "sd": 1.1972
+   },
+   "route_search_ms": {
+    "mean": 13464.81,
+    "sd": 1814.222
+   },
+   "route_search_expansions": {
+    "mean": 843450.0,
+    "sd": 107340.8615
+   },
+   "reroute_count": {
+    "mean": 54.8,
+    "sd": 7.6129
+   },
+   "collisions": {
+    "mean": 0.1,
+    "sd": 0.3162
+   }
+  },
+  "nav|congested|level_vanet|0.5|aco_tuned|0.0|0.0": {
+   "group": "nav",
+   "scenario": "congested",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "aco_tuned",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 35.621,
+    "sd": 4.0405
+   },
+   "avg_travel_time": {
+    "mean": 129.223,
+    "sd": 6.0683
+   },
+   "avg_time_loss": {
+    "mean": 63.498,
+    "sd": 6.0511
+   },
+   "stops_per_vehicle": {
+    "mean": 3.0208,
+    "sd": 0.2059
+   },
+   "idle_s_per_vehicle": {
+    "mean": 35.621,
+    "sd": 4.0405
+   },
+   "throughput_veh_per_hr": {
+    "mean": 2274.84,
+    "sd": 77.9991
+   },
+   "trips_completed": {
+    "mean": 631.9,
+    "sd": 21.6664
+   },
+   "avg_queue": {
+    "mean": 6.246,
+    "sd": 0.8935
+   },
+   "max_queue": {
+    "mean": 16.6,
+    "sd": 2.0111
+   },
+   "queue_veh_h": {
+    "mean": 6.941,
+    "sd": 0.9949
+   },
+   "co2_g_per_km": {
+    "mean": 323.184,
+    "sd": 11.7252
+   },
+   "fuel_l_per_100km": {
+    "mean": 14.0634,
+    "sd": 0.5102
+   },
+   "co2_total_kg": {
+    "mean": 181.0909,
+    "sd": 11.3351
+   },
+   "fuel_total_l": {
+    "mean": 78.8018,
+    "sd": 4.9325
+   },
+   "queue_estimate_mae": {
+    "mean": 0.9299,
+    "sd": 0.0935
+   },
+   "pdr": {
+    "mean": 0.9063,
+    "sd": 0.0011
+   },
+   "nav_avg_travel_time": {
+    "mean": 120.509,
+    "sd": 6.4114
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 130.785,
+    "sd": 6.5182
+   },
+   "edge_load_cv": {
+    "mean": 0.8388,
+    "sd": 0.0182
+   },
+   "max_edge_load": {
+    "mean": 22.1,
+    "sd": 2.0248
+   },
+   "route_search_ms": {
+    "mean": 4098.3,
+    "sd": 650.2514
+   },
+   "route_search_expansions": {
+    "mean": 152319.6,
+    "sd": 23245.4942
+   },
+   "reroute_count": {
+    "mean": 51.8,
+    "sd": 11.5547
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "eco|normal|level_vanet|0.5|none|0.0|0.0": {
+   "group": "eco",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 14.294,
+    "sd": 1.3816
+   },
+   "avg_travel_time": {
+    "mean": 95.606,
+    "sd": 1.9572
+   },
+   "avg_time_loss": {
+    "mean": 29.638,
+    "sd": 1.9488
+   },
+   "stops_per_vehicle": {
+    "mean": 1.6223,
+    "sd": 0.0857
+   },
+   "idle_s_per_vehicle": {
+    "mean": 14.294,
+    "sd": 1.3816
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1157.4,
+    "sd": 76.4288
+   },
+   "trips_completed": {
+    "mean": 321.5,
+    "sd": 21.2302
+   },
+   "avg_queue": {
+    "mean": 1.226,
+    "sd": 0.1909
+   },
+   "max_queue": {
+    "mean": 6.3,
+    "sd": 1.1595
+   },
+   "queue_veh_h": {
+    "mean": 1.363,
+    "sd": 0.2136
+   },
+   "co2_g_per_km": {
+    "mean": 248.342,
+    "sd": 4.8959
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.8066,
+    "sd": 0.2131
+   },
+   "co2_total_kg": {
+    "mean": 71.1394,
+    "sd": 5.9192
+   },
+   "fuel_total_l": {
+    "mean": 30.9564,
+    "sd": 2.5758
+   },
+   "queue_estimate_mae": {
+    "mean": 0.2755,
+    "sd": 0.0313
+   },
+   "pdr": {
+    "mean": 0.9054,
+    "sd": 0.0008
+   },
+   "nav_avg_travel_time": {
+    "mean": 90.52,
+    "sd": 4.1022
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 96.525,
+    "sd": 1.6152
+   },
+   "edge_load_cv": {
+    "mean": 0.6548,
+    "sd": 0.0369
+   },
+   "max_edge_load": {
+    "mean": 11.0,
+    "sd": 1.633
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "eco|normal|level_vanet|0.5|none|0.5|0.0": {
+   "group": "eco",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.5,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 14.253,
+    "sd": 1.1653
+   },
+   "avg_travel_time": {
+    "mean": 95.715,
+    "sd": 1.8974
+   },
+   "avg_time_loss": {
+    "mean": 29.709,
+    "sd": 1.7753
+   },
+   "stops_per_vehicle": {
+    "mean": 1.6351,
+    "sd": 0.0878
+   },
+   "idle_s_per_vehicle": {
+    "mean": 14.253,
+    "sd": 1.1653
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1156.32,
+    "sd": 76.2505
+   },
+   "trips_completed": {
+    "mean": 321.2,
+    "sd": 21.1807
+   },
+   "avg_queue": {
+    "mean": 1.226,
+    "sd": 0.1634
+   },
+   "max_queue": {
+    "mean": 6.2,
+    "sd": 1.3166
+   },
+   "queue_veh_h": {
+    "mean": 1.363,
+    "sd": 0.1799
+   },
+   "co2_g_per_km": {
+    "mean": 248.479,
+    "sd": 4.9202
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.8126,
+    "sd": 0.2143
+   },
+   "co2_total_kg": {
+    "mean": 71.133,
+    "sd": 5.893
+   },
+   "fuel_total_l": {
+    "mean": 30.9536,
+    "sd": 2.5644
+   },
+   "queue_estimate_mae": {
+    "mean": 0.2734,
+    "sd": 0.0272
+   },
+   "pdr": {
+    "mean": 0.9046,
+    "sd": 0.0013
+   },
+   "nav_avg_travel_time": {
+    "mean": 90.517,
+    "sd": 3.6391
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 96.661,
+    "sd": 1.6675
+   },
+   "edge_load_cv": {
+    "mean": 0.651,
+    "sd": 0.0301
+   },
+   "max_edge_load": {
+    "mean": 10.8,
+    "sd": 1.3984
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "co2_g_per_km_eco": {
+    "mean": 235.37,
+    "sd": 6.6093
+   },
+   "co2_g_per_km_non": {
+    "mean": 253.241,
+    "sd": 4.9422
+   },
+   "stops_per_vehicle_eco": {
+    "mean": 1.2648,
+    "sd": 0.1369
+   },
+   "stops_per_vehicle_non": {
+    "mean": 1.7709,
+    "sd": 0.0886
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "eco|normal|level_vanet|0.5|none|1.0|0.0": {
+   "group": "eco",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 1.0,
+   "eco_commit": 0.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 14.266,
+    "sd": 1.5995
+   },
+   "avg_travel_time": {
+    "mean": 95.66,
+    "sd": 2.5021
+   },
+   "avg_time_loss": {
+    "mean": 29.691,
+    "sd": 2.3447
+   },
+   "stops_per_vehicle": {
+    "mean": 1.6534,
+    "sd": 0.1218
+   },
+   "idle_s_per_vehicle": {
+    "mean": 14.266,
+    "sd": 1.5995
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1153.08,
+    "sd": 83.8636
+   },
+   "trips_completed": {
+    "mean": 320.3,
+    "sd": 23.2954
+   },
+   "avg_queue": {
+    "mean": 1.229,
+    "sd": 0.1949
+   },
+   "max_queue": {
+    "mean": 6.7,
+    "sd": 1.1595
+   },
+   "queue_veh_h": {
+    "mean": 1.369,
+    "sd": 0.2172
+   },
+   "co2_g_per_km": {
+    "mean": 248.576,
+    "sd": 6.0773
+   },
+   "fuel_l_per_100km": {
+    "mean": 10.8167,
+    "sd": 0.2645
+   },
+   "co2_total_kg": {
+    "mean": 70.9655,
+    "sd": 6.6897
+   },
+   "fuel_total_l": {
+    "mean": 30.8806,
+    "sd": 2.911
+   },
+   "queue_estimate_mae": {
+    "mean": 0.2748,
+    "sd": 0.0395
+   },
+   "pdr": {
+    "mean": 0.9046,
+    "sd": 0.0008
+   },
+   "nav_avg_travel_time": {
+    "mean": 90.703,
+    "sd": 3.9003
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 96.551,
+    "sd": 2.2917
+   },
+   "edge_load_cv": {
+    "mean": 0.6526,
+    "sd": 0.0246
+   },
+   "max_edge_load": {
+    "mean": 10.5,
+    "sd": 1.2693
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "co2_g_per_km_eco": {
+    "mean": 235.603,
+    "sd": 5.7029
+   },
+   "co2_g_per_km_non": {
+    "mean": 261.941,
+    "sd": 6.8144
+   },
+   "stops_per_vehicle_eco": {
+    "mean": 1.33,
+    "sd": 0.1277
+   },
+   "stops_per_vehicle_non": {
+    "mean": 1.9874,
+    "sd": 0.1241
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "eco|normal|level_vanet|0.5|none|0.5|8.0": {
+   "group": "eco",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 0.5,
+   "eco_commit": 8.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 20.401,
+    "sd": 1.1215
+   },
+   "avg_travel_time": {
+    "mean": 103.505,
+    "sd": 1.8546
+   },
+   "avg_time_loss": {
+    "mean": 37.551,
+    "sd": 1.8084
+   },
+   "stops_per_vehicle": {
+    "mean": 1.8299,
+    "sd": 0.0976
+   },
+   "idle_s_per_vehicle": {
+    "mean": 20.401,
+    "sd": 1.1215
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1139.4,
+    "sd": 77.6809
+   },
+   "trips_completed": {
+    "mean": 316.5,
+    "sd": 21.578
+   },
+   "avg_queue": {
+    "mean": 1.74,
+    "sd": 0.1848
+   },
+   "max_queue": {
+    "mean": 7.6,
+    "sd": 1.2649
+   },
+   "queue_veh_h": {
+    "mean": 1.934,
+    "sd": 0.2084
+   },
+   "co2_g_per_km": {
+    "mean": 265.738,
+    "sd": 4.2463
+   },
+   "fuel_l_per_100km": {
+    "mean": 11.5635,
+    "sd": 0.1848
+   },
+   "co2_total_kg": {
+    "mean": 74.8802,
+    "sd": 6.0225
+   },
+   "fuel_total_l": {
+    "mean": 32.5841,
+    "sd": 2.6207
+   },
+   "queue_estimate_mae": {
+    "mean": 0.3373,
+    "sd": 0.0274
+   },
+   "pdr": {
+    "mean": 0.905,
+    "sd": 0.0005
+   },
+   "nav_avg_travel_time": {
+    "mean": 101.984,
+    "sd": 4.7696
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 103.742,
+    "sd": 1.5571
+   },
+   "edge_load_cv": {
+    "mean": 0.6936,
+    "sd": 0.0213
+   },
+   "max_edge_load": {
+    "mean": 12.3,
+    "sd": 1.4944
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "co2_g_per_km_eco": {
+    "mean": 259.907,
+    "sd": 4.4909
+   },
+   "co2_g_per_km_non": {
+    "mean": 267.785,
+    "sd": 4.4199
+   },
+   "stops_per_vehicle_eco": {
+    "mean": 1.6411,
+    "sd": 0.125
+   },
+   "stops_per_vehicle_non": {
+    "mean": 1.8957,
+    "sd": 0.0976
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  },
+  "eco|normal|level_vanet|0.5|none|1.0|8.0": {
+   "group": "eco",
+   "scenario": "normal",
+   "controller": "level_vanet",
+   "penetration": 0.5,
+   "nav": "none",
+   "eco_fraction": 1.0,
+   "eco_commit": 8.0,
+   "n": 10,
+   "avg_waiting_time": {
+    "mean": 19.961,
+    "sd": 1.6203
+   },
+   "avg_travel_time": {
+    "mean": 102.975,
+    "sd": 2.259
+   },
+   "avg_time_loss": {
+    "mean": 36.989,
+    "sd": 2.2808
+   },
+   "stops_per_vehicle": {
+    "mean": 1.7537,
+    "sd": 0.1013
+   },
+   "idle_s_per_vehicle": {
+    "mean": 19.961,
+    "sd": 1.6203
+   },
+   "throughput_veh_per_hr": {
+    "mean": 1143.72,
+    "sd": 79.8888
+   },
+   "trips_completed": {
+    "mean": 317.7,
+    "sd": 22.1913
+   },
+   "avg_queue": {
+    "mean": 1.709,
+    "sd": 0.2298
+   },
+   "max_queue": {
+    "mean": 8.1,
+    "sd": 1.1972
+   },
+   "queue_veh_h": {
+    "mean": 1.899,
+    "sd": 0.2526
+   },
+   "co2_g_per_km": {
+    "mean": 264.135,
+    "sd": 5.6728
+   },
+   "fuel_l_per_100km": {
+    "mean": 11.4938,
+    "sd": 0.2469
+   },
+   "co2_total_kg": {
+    "mean": 74.7863,
+    "sd": 6.5662
+   },
+   "fuel_total_l": {
+    "mean": 32.5432,
+    "sd": 2.8574
+   },
+   "queue_estimate_mae": {
+    "mean": 0.3309,
+    "sd": 0.0338
+   },
+   "pdr": {
+    "mean": 0.9058,
+    "sd": 0.0006
+   },
+   "nav_avg_travel_time": {
+    "mean": 100.682,
+    "sd": 4.8221
+   },
+   "nonnav_avg_travel_time": {
+    "mean": 103.456,
+    "sd": 2.0331
+   },
+   "edge_load_cv": {
+    "mean": 0.688,
+    "sd": 0.0283
+   },
+   "max_edge_load": {
+    "mean": 11.9,
+    "sd": 2.1318
+   },
+   "route_search_ms": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "route_search_expansions": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "reroute_count": {
+    "mean": 0.0,
+    "sd": 0.0
+   },
+   "co2_g_per_km_eco": {
+    "mean": 258.674,
+    "sd": 6.5509
+   },
+   "co2_g_per_km_non": {
+    "mean": 269.762,
+    "sd": 5.3942
+   },
+   "stops_per_vehicle_eco": {
+    "mean": 1.5905,
+    "sd": 0.1501
+   },
+   "stops_per_vehicle_non": {
+    "mean": 1.921,
+    "sd": 0.0806
+   },
+   "collisions": {
+    "mean": 0.0,
+    "sd": 0.0
+   }
+  }
+ }
+}
