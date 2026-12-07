@@ -51,7 +51,7 @@ describe('simulation failures', () => {
     try {
       const res = await admin.post('/api/live/start').send(ENTRY).expect(202);
       await waitFor(() => gw.live.lifecycle === 'RUNNING' && gw.live.states.length > 3);
-      gw.live.proc.child.kill(); // the worker dies without a word (not a requested stop)
+      gw.live.proc.child.kill('SIGKILL'); // the worker dies without a word (Linux: SIGTERM would be a clean stop)
       await waitFor(() => gw.live.lifecycle === 'FAILED');
       expect(gw.live.proc).toBeNull();
       expect(gw.db.getRun(res.body.run_id).run.status).toBe('error');
