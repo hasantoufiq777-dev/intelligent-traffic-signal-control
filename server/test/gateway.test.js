@@ -60,6 +60,30 @@ describe('protocol line parsing', () => {
   });
 });
 
+it('uses only partial VANET in the public gateway', async () => {
+  const gw = createGateway({ ...baseOverrides, RESEARCH_MODE: 'false', MOCK_MAX_STEPS: '5' });
+  try {
+    const admin = await adminSession(gw);
+    const { body } = await admin.get('/api/options').expect(200);
+    expect(body.controllers).toEqual(['level_vanet']);
+    expect(body.scenarios).toEqual(['normal', 'congested', 'city']);
+    expect(body.penetration).toMatchObject({ min: 0.1, max: 0.9 });
+    const entry = { scenario: 'normal', controller: 'level_vanet' };
+    for (const penetration of [0, 1]) {
+      const rejected = await admin.post('/api/live/start').send({ ...entry, penetration }).expect(400);
+      expect(rejected.body.issues[0].path).toBe('penetration');
+    }
+    await admin.post('/api/live/start').send({ ...entry, controller: 'fixed' }).expect(400);
+    await admin.post('/api/live/start').send({ ...entry, relay: 'on' }).expect(400);
+    expect(body.nav).toEqual(['none', 'astar', 'aco', 'aco_tuned']); // route guidance stays a live choice
+    const accepted = await admin.post('/api/live/start').send({ ...entry, penetration: 0.5 }).expect(202);
+    expect(accepted.body.entry.penetration).toBe(0.5);
+    await waitFor(() => gw.live.lifecycle === 'STOPPED');
+  } finally {
+    await gw.close();
+  }
+});
+
 describe('gateway with mock simulation', () => {
   let gw;
   let url;

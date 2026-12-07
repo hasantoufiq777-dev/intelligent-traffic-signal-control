@@ -219,7 +219,7 @@ main:focus { outline: none; }
 .map-svg:active { cursor: grabbing; }
 .map-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
 .map-legend svg { vertical-align: middle; margin-right: 4px; }
-.car-g { cursor: pointer; transition: transform var(--vehicle-frame-duration, 1060ms) linear; }
+.car-g { cursor: pointer; } /* moved every animation frame by TrafficMap, no CSS transition */
 .car-g:hover rect, .car-g:focus rect { stroke: var(--text-primary); stroke-width: 0.8; }
 
 /* ---------- My car ---------- */
@@ -451,7 +451,6 @@ label.field input, label.field select {
 .link-btn { border: 0; background: none; color: var(--link); cursor: pointer; padding: 0 2px; text-decoration: underline; font: inherit; }
 .side-panel .tabs { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .car-g { transition: none; }
   .ev-route path { animation: none; }
   .sidebar { transition: none; }
 }

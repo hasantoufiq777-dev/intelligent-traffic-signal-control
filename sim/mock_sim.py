@@ -115,6 +115,7 @@ def main() -> None:
     parser.add_argument("--params", type=str, default=None, help="Path to params YAML")
     parser.add_argument("--run-id", type=str, default="r1", help="Run identifier")
     parser.add_argument("--live", action="store_true", help="Stream live JSON protocol")
+    parser.add_argument("--no-emergency", action="store_true", help="Disable emergency vehicles for this run")
     parser.add_argument("--network", type=str, default=None, help="Network type (single | grid2x2)")
     parser.add_argument("--max-steps", type=int, default=60, help="Simulation duration in steps")
     parser.add_argument("--step-delay", type=float, default=0.02, help="Real-world delay per step in seconds")
@@ -162,6 +163,7 @@ def main() -> None:
         })
         sys.exit(1)
 
+    with_emergency = not args.no_emergency and args.scenario in ("emergency", "incident")
     rng = random.Random(args.seed)
 
     # Determine network type
@@ -189,7 +191,7 @@ def main() -> None:
     except ImportError:  # run as a script from sim/
         from mock_traffic import MockTraffic, mock_spat  # type: ignore
     traffic = MockTraffic(network, random.Random(args.seed + 7), args.penetration, args.eco_fraction, args.nav,
-                          with_ev=args.scenario in ("emergency", "incident"))
+                          with_ev=with_emergency)
     commands = None
     playback = None  # pause / resume / speed from the dashboard (wall-clock only)
     if args.driver and args.live:
@@ -199,6 +201,11 @@ def main() -> None:
             from commands import CommandReader, Playback  # type: ignore
         commands = CommandReader(sys.stdin)
         playback = Playback(args.step_delay, emit_json, args.run_id)
+    try:
+        from sim.commands import Pacer
+    except ImportError:  # run as a script from sim/
+        from commands import Pacer  # type: ignore
+    pacer = Pacer()  # live pacing on a fixed beat (no-op when step_delay is 0)
     ambulances = MockAmbulances(tls_ids, args.controller)
 
     if args.live:
@@ -276,7 +283,7 @@ def main() -> None:
             q_est_w = max(0, q_w + (rng.choice([-1, 0, 1]) if rng.random() > 0.7 else 0))
 
             ev_list: List[Dict[str, Any]] = []
-            if args.scenario in ("emergency", "incident") and (10 <= t <= 35) and not ev_cleared:
+            if with_emergency and (10 <= t <= 35) and not ev_cleared:
                 ev_speed = 15.0
                 dist_remaining = max(0.0, 300.0 - (t - 10) * ev_speed)
                 ev_eta = round(dist_remaining / max(ev_speed, 0.1), 1)
@@ -350,7 +357,8 @@ def main() -> None:
                 amb_events: List[Any] = []
                 for cmd in playback.split(commands.poll(), t):
                     if cmd.get("cmd") == "ambulance":
-                        amb_events += ambulances.handle(cmd, t)
+                        if not args.no_emergency:
+                            amb_events += ambulances.handle(cmd, t)
                     elif cmd.get("cmd") in ("incident", "incident_clear"):
                         start = cmd.get("cmd") == "incident"
                         emit_json({"type": "event", "run_id": args.run_id, "t": t,
@@ -438,10 +446,10 @@ def main() -> None:
                     emit_json(drv_msg)
 
             delay = playback.step_delay if playback is not None else args.step_delay
-            if delay > 0:
-                time.sleep(delay)
+            pacer.wait(delay)
             if playback is not None and playback.paused:
                 playback.wait_while_paused(commands, t, lambda: _STOP_REQUESTED)
+                pacer.restart()
 
     finally:
         pass
@@ -455,7 +463,7 @@ def main() -> None:
         "avg_waiting_time": round(float(9.5 + rng.random() * 2), 2),
         "avg_time_loss": round(float(16.0 + rng.random() * 2), 2),
         "avg_travel_time": round(float(52.0 + rng.random() * 4), 2),
-        "ev_travel_time": 22.5 if args.scenario in ("emergency", "incident") else 0.0,
+        "ev_travel_time": 22.5 if with_emergency else 0.0,
         "max_queue": float(max_queue_recorded or 8.0),
         "throughput_veh_per_hr": round(float(1150.0 + rng.randint(0, 100)), 2),
         "seed": args.seed,
@@ -465,7 +473,7 @@ def main() -> None:
         "avg_latency_ms": 16.4,
         "avg_hops": 1.0,
         "missed_preemptions": 0,
-        "ev_alert_delivery_time": 0.45 if args.scenario in ("emergency", "incident") else None,
+        "ev_alert_delivery_time": 0.45 if with_emergency else None,
         "queue_estimate_mae": 0.65,
         "nav_mode": args.nav,
         "nav_avg_travel_time": 48.2 if args.nav != "none" else None,

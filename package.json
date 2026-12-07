@@ -10,11 +10,15 @@
     "dev:mock": "concurrently -n server,client -c blue,green \"npm --prefix server run dev:mock\" \"npm --prefix client run dev\"",
     "build": "npm --prefix client run build",
     "start": "npm --prefix client run build && npm --prefix server start",
-    "test": "npm run test:py && npm run test:server && npm run test:client",
+    "test": "npm run test:py && npm run test:server && npm run test:client && npm run test:js",
     "test:py": "node scripts/py.mjs -m pytest -q",
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",
+    "test:js": "vitest run --config tests/vitest.config.js",
+    "test:unit": "vitest run --config tests/vitest.config.js unit && node scripts/py.mjs -m pytest -q tests/unit",
+    "test:integration": "vitest run --config tests/vitest.config.js integration && node scripts/py.mjs -m pytest -q tests/integration",
     "test:system": "node tests/system/system.mjs",
+    "test:system:local": "node tests/system/run-local.mjs",
     "test:e2e": "cross-env E2E_REAL=1 npm --prefix server test -- test/e2e.real.test.js",
     "sim:experiments": "node scripts/py.mjs sim/analytics/evaluate.py --suite all",
     "sim:experiments:quick": "node scripts/py.mjs sim/analytics/evaluate.py --suite all --quick",
@@ -25,6 +29,9 @@
     "axe-core": "^4.14.0",
     "concurrently": "^9.1.0",
     "cross-env": "^7.0.3",
-    "playwright-core": "^1.65.0"
+    "playwright-core": "^1.65.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

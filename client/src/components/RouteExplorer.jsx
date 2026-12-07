@@ -6,8 +6,7 @@ import { fmt, isNum } from '../lib/format.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { ROUTE_COLORS } from './TrafficMap.jsx';
 
-const VCLASSES = [['passenger', 'Car'], ['motorcycle', 'Motorcycle'], ['bus', 'Bus'], ['truck', 'Truck'],
-  ['emergency', 'Ambulance']];
+const VCLASSES = [['passenger', 'Car'], ['motorcycle', 'Motorcycle'], ['bus', 'Bus'], ['truck', 'Truck']];
 
 function roadLabel(e) {
   return `${e.from} → ${e.to}${e.type && e.type !== 'grid' ? ` (${e.type.replace('_', ' ')})` : ''}`;
@@ -24,11 +23,12 @@ export default function RouteExplorer({ live, result, onResult, selected, onSele
   }, [roads]);
   const [from, setFrom] = usePersistentState('routes-from', '');
   const [to, setTo] = usePersistentState('routes-to', '');
-  const [vclass, setVclass] = usePersistentState('routes-class', 'passenger');
+  const [savedClass, setVclass] = usePersistentState('routes-class', 'passenger');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const a = from || defaults[0];
   const b = to || defaults[1];
+  const vclass = VCLASSES.some(([value]) => value === savedClass) ? savedClass : 'passenger';
   const running = Boolean(live.nowPlaying?.running);
 
   async function search() {

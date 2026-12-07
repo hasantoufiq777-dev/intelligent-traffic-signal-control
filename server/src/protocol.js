@@ -32,6 +32,28 @@ export const SCENARIO_NETWORKS = {
 };
 OPTIONS.scenario_networks = SCENARIO_NETWORKS;
 
+const PVANET_SCENARIOS = ['normal', 'congested', 'city'];
+const PVANET_NETWORKS = ['single', 'grid2x2', 'grid2x2_city'];
+const PVANET_PENETRATION = { min: 0.1, max: 0.9, step: 0.1 };
+// Route guidance (A*, ACO, ACO tuned by the genetic algorithm) stays selectable in live runs.
+const PVANET_SETTINGS = { controller: 'level_vanet', relay: 'off', eco_routing: 'off', ev_routing: 'off' };
+
+/** Advertise the supported live settings. The general options describe archived experiments. */
+export const PVANET_OPTIONS = {
+  ...OPTIONS,
+  scenarios: PVANET_SCENARIOS,
+  networks: PVANET_NETWORKS,
+  scenario_networks: Object.fromEntries(PVANET_SCENARIOS.map((scenario) => [scenario,
+    SCENARIO_NETWORKS[scenario].filter((network) => PVANET_NETWORKS.includes(network)),
+  ])),
+  controllers: [PVANET_SETTINGS.controller],
+  nav: OPTIONS.nav,
+  relay: [PVANET_SETTINGS.relay],
+  ev_routing: [PVANET_SETTINGS.ev_routing],
+  penetration: PVANET_PENETRATION,
+  defaults: { ...OPTIONS.defaults, ...PVANET_SETTINGS },
+};
+
 /** Why a scenario cannot run on a network, or null when it can (or no network is given). */
 export function networkProblem(scenario, network) {
   if (!network) return null;
@@ -66,6 +88,21 @@ export const RunEntrySchema = z
   });
 
 export const PlaylistSchema = z.array(RunEntrySchema).min(1);
+
+/** Apply the live policy equally to manual requests and automatic playlist entries. */
+export const PvanetRunEntrySchema = RunEntrySchema.superRefine((entry, ctx) => {
+  const reject = (key, message) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message });
+  if (!PVANET_SCENARIOS.includes(entry.scenario)) reject('scenario', 'Choose normal traffic, congested traffic or city traffic.');
+  if (entry.network && !PVANET_NETWORKS.includes(entry.network)) reject('network', 'That network is reserved for archived experiments.');
+  for (const [key, value] of Object.entries(PVANET_SETTINGS)) {
+    if (entry[key] !== value) reject(key, key === 'controller' ? 'Live runs require Queue levelling (PVANET).' : 'This feature is reserved for archived experiments.');
+  }
+  if (entry.penetration < PVANET_PENETRATION.min || entry.penetration > PVANET_PENETRATION.max) {
+    reject('penetration', 'Choose a partial connection rate between 10% and 90%.');
+  }
+});
+
+export const PvanetPlaylistSchema = z.array(PvanetRunEntrySchema).min(1);
 
 const MessageSchema = z.object({ type: z.enum(['status', 'state', 'event', 'result', 'network', 'vehicles', 'driver', 'playback', 'routes', 'eco_cars']) }).passthrough();
 
@@ -161,6 +198,8 @@ export function buildSimArgs(entry, runId, cfg, opts = {}) {
     '--live',
     '--driver', // read commands on stdin: one-driver mode and playback (pause, resume, speed)
   ];
+  // The current live controller keeps emergency experiments out of its traffic runs.
+  if (entry.controller === 'level_vanet') args.push('--no-emergency');
   if (entry.network) args.push('--network', entry.network);
   if (entry.demand != null && entry.demand !== 1) args.push('--demand', String(entry.demand));
   if (cfg.USE_MOCK) {

@@ -1,5 +1,7 @@
 // The one shared live simulation: process lifecycle, broadcast to all viewers, history, playlist loop.
 import crypto from 'node:crypto';
+import { EventBus } from '../../design_patterns/js/eventBus.js';
+import { StateMachine } from '../../design_patterns/js/stateMachine.js';
 import { DriverSeat } from './driver.js';
 import { SimProcess } from './simProcess.js';
 import { buildSimArgs, RouteQuerySchema, VehicleIdSchema } from './protocol.js';
@@ -27,6 +29,19 @@ export function historyRow(msg, runId = msg.run_id) {
 
 const MAX_ECO_CARS = 5000; // per-car eco comparisons kept for one run
 
+/**
+ * Simulation lifecycle (State pattern, design_patterns/js/stateMachine.js): which moves are legal.
+ * A stop can interrupt a start; an exit ends any live state; the playlist retries after a failure.
+ */
+export const LIFECYCLE = {
+  STOPPED: ['STARTING'],
+  STARTING: ['RUNNING', 'STOPPING', 'STOPPED', 'FAILED', 'RECOVERING'],
+  RUNNING: ['STOPPING', 'STOPPED', 'FAILED', 'RECOVERING'],
+  STOPPING: ['STOPPED', 'FAILED', 'RECOVERING', 'STARTING'],
+  FAILED: ['STARTING'],
+  RECOVERING: ['STARTING', 'STOPPED'],
+};
+
 export class LiveChannel {
   constructor({ cfg, io, db, logger, playlist }) {
     this.cfg = cfg;
@@ -44,9 +59,19 @@ export class LiveChannel {
     this.repeatForDrivers = false;
     this.continuing = false;
     this.current = null; // { run_id, entry, source, started_at, status, started_by }
+    // Observers of the shared simulation (Observer pattern): metrics, and anything else that must react
+    // to runs without the channel knowing it. Topics: lifecycle, run_started, run_ended, state, event,
+    // frame, viewers.
+    this.bus = new EventBus({ onError: (err, topic) => this.log.error(`A "${topic}" observer failed:`, err.message) });
     // Simulation lifecycle shown to every client: STOPPED -> STARTING -> RUNNING -> STOPPING -> STOPPED,
     // FAILED after an error, RECOVERING while the playlist waits to retry.
-    this.lifecycle = 'STOPPED';
+    this._lifecycle = new StateMachine('simulation lifecycle', 'STOPPED', LIFECYCLE, {
+      strict: false,
+      onInvalid: (from, to) => {
+        this.stats.lifecycle_invalid += 1;
+        this.log.warn(`Unexpected simulation lifecycle change ${from} -> ${to}`);
+      },
+    });
     // Pause and speed of the running simulation, as confirmed by it ('playback' messages)
     this.playback = { paused: false, speed: 1 };
     this.failures = 0; // consecutive failed runs
@@ -77,7 +102,7 @@ export class LiveChannel {
     this._lastViewerCount = -1;
 
     this.stats = { started_at: Date.now(), lines_in: 0, bad_lines: 0, states_in: 0, states_broadcast: 0,
-      events_broadcast: 0, bytes_broadcast: 0, runs_started: 0, persist_errors: 0 };
+      events_broadcast: 0, bytes_broadcast: 0, runs_started: 0, persist_errors: 0, lifecycle_invalid: 0 };
     this._lastPersistLog = 0;
     // One-driver mode: the only thing a viewer can control (one at a time)
     this.driver = new DriverSeat({ cfg, io, db, logger, live: this, room: ROOM });
@@ -90,6 +115,7 @@ export class LiveChannel {
    * At most one open query per viewer and one every 500 ms; 5 s timeout.
    */
   _routeQuery(socket, body, cb) {
+    if (!this.cfg.RESEARCH_MODE) return cb({ ok: false, error: 'Route guidance is reserved for research.', code: 'future_work' });
     const parsed = RouteQuerySchema.safeParse(body ?? {});
     if (!parsed.success) return cb({ ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid roads', code: 'invalid' });
     if (!this.proc || this.lifecycle !== 'RUNNING') return cb({ ok: false, error: 'No simulation is running', code: 'not_running' });
@@ -245,10 +271,16 @@ export class LiveChannel {
     }
   }
 
+  /** Current lifecycle state (read-only; changed through _setLifecycle). */
+  get lifecycle() {
+    return this._lifecycle.state;
+  }
+
   _setLifecycle(state) {
-    if (this.lifecycle === state) return;
-    this.lifecycle = state;
+    const from = this._lifecycle.state;
+    if (!this._lifecycle.to(state)) return;
     this.log.debug(`Simulation lifecycle: ${state}`);
+    this.bus.publish('lifecycle', from, state);
   }
 
   /** Start a run (stopping any current one). source: 'admin' | 'playlist'; user: who asked (admin starts). */
@@ -293,6 +325,7 @@ export class LiveChannel {
       eco_fraction: entry.eco_fraction ?? 0, ev_routing: entry.ev_routing ?? 'off', demand: entry.demand ?? 1, source,
       started_by: user?.id ?? null });
     this.stats.runs_started += 1;
+    this.bus.publish('run_started', { run_id: runId, scenario: entry.scenario, controller: entry.controller, source });
 
     const args = buildSimArgs(entry, runId, this.cfg, { gui: this.gui });
     this.log.info(`Starting live run ${runId} (${source}): ${this.cfg.PYTHON_BIN} ${args.join(' ')}`);
@@ -401,7 +434,13 @@ export class LiveChannel {
     if (this.closing || this.paused || !this.playlist.length) return;
     const entry = this.playlist[this.nextIndex % this.playlist.length];
     this.nextIndex = (this.nextIndex + 1) % this.playlist.length;
-    this.start(entry, 'playlist').catch((err) => this.log.error('Playlist start failed:', err.message));
+    this.start(entry, 'playlist').catch((err) => {
+      this.log.error('Playlist start failed:', err.message);
+      if (this.closing || this.paused || this.proc) return;
+      // For example a database error: try again, or the live view would stay empty until a restart
+      clearTimeout(this._loopTimer);
+      this._loopTimer = setTimeout(() => this._startNextFromPlaylist(), Math.max(this.cfg.CRASH_RETRY_MS, 100));
+    });
   }
 
   /**
@@ -433,6 +472,7 @@ export class LiveChannel {
           this.io.to(ROOM).emit('now_playing', this.nowPlaying());
         }
         this.stats.states_in += 1;
+        this.bus.publish('state', msg);
         this._recordState(runId, msg);
         this._broadcastState(msg);
         break;
@@ -443,6 +483,7 @@ export class LiveChannel {
         this._persist('an event', () => this.db.saveEvent(runId, ev));
         this._emitReliable('event', ev);
         this.stats.events_broadcast += 1;
+        this.bus.publish('event', ev);
         // A reported incident ended in the simulation (or could not be put on the road)
         const report = /^Reported incident #(\d+)/.exec(ev.detail ?? '');
         if (report && (ev.kind === 'incident_end' || ev.kind === 'report_rejected')) {
@@ -600,6 +641,7 @@ export class LiveChannel {
     this._lastVehiclesEmit = Date.now();
     const payload = { run_id: this.current?.run_id, t: msg.t, fields: MAP_FIELDS, rows: this._mapRows(msg), sent_at: this._lastVehiclesEmit };
     this.io.to(ROOM).volatile.emit('vehicles', payload);
+    this.bus.publish('frame', { t: msg.t, vehicles: payload.rows.length, sent_at: payload.sent_at });
     this.stats.bytes_broadcast += Buffer.byteLength(JSON.stringify(payload)) * this.viewers();
     // Detail rows only to the viewers following each car. Reliable (not volatile): they are small,
     // go only to followers, and would otherwise be dropped right after the volatile map frame.
@@ -650,6 +692,10 @@ export class LiveChannel {
       this.log.info('SUMO-GUI window was closed; continuing without the window');
     }
     this.log.info(`Live run ${run?.run_id} ended: ${status} (code ${code})`);
+    if (run) {
+      this.bus.publish('run_ended', { run_id: run.run_id, scenario: run.entry?.scenario, controller: run.entry?.controller,
+        status, seconds: (Date.now() - Date.parse(run.started_at)) / 1000 });
+    }
     if (run) this.systemEvent(status === 'finished' ? 'sim_finished' : status === 'stopped' ? 'sim_stopped' : 'sim_failed', message);
 
     // Bounded recovery: after MAX_SIM_FAILURES failed runs in a row the playlist stops retrying

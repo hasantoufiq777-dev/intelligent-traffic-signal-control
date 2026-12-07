@@ -18,6 +18,8 @@ describe('labels', () => {
   it('describes a run in one line', () => {
     expect(describeRun({ scenario: 'congested', controller: 'level_vanet', nav: 'none' }))
       .toBe('Congested traffic · Queue levelling (VANET)');
+    expect(describeRun({ scenario: 'normal', controller: 'level_vanet', penetration: 0.5 }))
+      .toBe('Normal traffic · Queue levelling (PVANET)');
     expect(describeRun({ scenario: 'normal', controller: 'fixed', nav: 'aco', eco_fraction: 0.6 }))
       .toBe('Normal traffic · Fixed-time · Ant colony (ACO) · 60 % eco cars');
     expect(describeRun(null)).toBeNull();

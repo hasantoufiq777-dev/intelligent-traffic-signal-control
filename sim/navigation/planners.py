@@ -19,8 +19,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import math
 import random
-from typing import Callable, Dict, List, Optional, Protocol, Set, Tuple
+from typing import Dict, List, Optional, Protocol, Set, Tuple
 
+from design_patterns.factory import Registry
 from sim.navigation.aco import AcoRouter
 from sim.eco_speed import eco_edge_cost, min_fuel_per_m
 from sim.navigation.astar import astar_search
@@ -128,13 +129,14 @@ class AcoPlanner:
                           alternatives=list(candidates), chosen=chosen)
 
 
-# Factory registry: navigation mode -> builder
-_REGISTRY: Dict[str, Callable[..., RoutePlanner]] = {
+# Factory registry: navigation mode -> builder (design_patterns/factory.py)
+PLANNERS: Registry[RoutePlanner] = Registry("navigation mode", {
     "astar": lambda graph, aco_router, rng, heuristic: AStarPlanner(graph, heuristic=heuristic),
     "distance": lambda graph, aco_router, rng, heuristic: AStarPlanner(graph, heuristic=heuristic, cost="distance"),
     "aco": lambda graph, aco_router, rng, heuristic: AcoPlanner(aco_router, rng),
     "aco_tuned": lambda graph, aco_router, rng, heuristic: AcoPlanner(aco_router, rng),
-}
+})
+_REGISTRY = PLANNERS  # former name, kept for callers
 
 
 def make_planner(mode: str, graph: EdgeGraph, aco_router: Optional[AcoRouter] = None,
@@ -143,8 +145,8 @@ def make_planner(mode: str, graph: EdgeGraph, aco_router: Optional[AcoRouter] = 
     mode = (mode or "none").lower()
     if mode == "none":
         return None
-    if mode not in _REGISTRY:
-        raise ValueError(f"Unknown navigation mode {mode!r} (known: none, {', '.join(_REGISTRY)})")
+    if mode not in PLANNERS:
+        raise ValueError(f"Unknown navigation mode {mode!r} (known: none, {', '.join(PLANNERS)})")
     if mode.startswith("aco") and aco_router is None:
         aco_router = AcoRouter(graph=graph)
-    return _REGISTRY[mode](graph, aco_router, rng or random.Random(0), heuristic)
+    return PLANNERS.create(mode, graph, aco_router, rng or random.Random(0), heuristic)

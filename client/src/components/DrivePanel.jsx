@@ -121,7 +121,7 @@ export function adviceText(a, hasLight) {
   if (a.advice === 'go') return { cls: 'go', head: 'Keep going: you will make the green' };
   if (a.advice === 'stop') return { cls: 'stop', head: `Prepare to stop${isNum(a.green_in) ? `: green in ${seconds(a.green_in)}` : ''}`, sub: 'The red is too long to reach the light on green.' };
   if (!hasLight) return { cls: 'none', head: 'No traffic light ahead' };
-  return { cls: 'none', head: 'No speed advice right now', sub: 'The light timing is not predictable (adaptive signals or an ambulance has priority), or it is still too far.' };
+  return { cls: 'none', head: 'No speed advice right now', sub: 'The next signal change is uncertain, or the junction is still too far away.' };
 }
 
 function TripReport({ report, ended, onAgain, onClose }) {
@@ -401,7 +401,7 @@ export default function DrivePanel({ live }) {
       <>
         <p className="muted" style={{ margin: 0 }}>
           Take a vehicle into the live traffic and drive it yourself: accelerate, brake, slow down, stop or set a speed.
-          You get signal advice, an estimated fuel-efficient speed with its reasons, ambulance warnings and a trip report.
+          You get signal advice, an estimated fuel-efficient speed with an explanation, and a trip report.
         </p>
         <div className="row"><button type="button" className="btn primary" onClick={() => setOpen(true)}>Drive</button></div>
       </>

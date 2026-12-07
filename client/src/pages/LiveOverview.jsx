@@ -2,7 +2,7 @@ import EventLog from '../components/EventLog.jsx';
 import JunctionCard from '../components/JunctionCard.jsx';
 import LiveCharts from '../components/LiveCharts.jsx';
 import NowPlaying from '../components/NowPlaying.jsx';
-import { NavPanel, VanetPanel } from '../components/VanetNavPanels.jsx';
+import { VanetPanel } from '../components/VanetNavPanels.jsx';
 import { useLive } from '../hooks/useLiveSocket.js';
 
 // Grid layout matches the map: J2 J3 on top (north), J0 J1 below
@@ -29,10 +29,7 @@ export default function LiveOverview() {
           <EventLog events={live.events} />
         </div>
         <LiveCharts states={live.states} />
-        <div className="overview-grid">
-          <VanetPanel comm={live.latest?.comm} states={live.states} />
-          <NavPanel nav={live.latest?.nav} states={live.states} />
-        </div>
+        <VanetPanel comm={live.latest?.comm} states={live.states} />
       </div>
     </>
   );

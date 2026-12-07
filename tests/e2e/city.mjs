@@ -1,5 +1,5 @@
 // Supervisor features in the browser, against a gateway with the REAL simulation: the city network
-// (ring, bus lanes, residential streets, mixed vehicles), 50 % VANET penetration, the A* route explorer,
+// (ring, bus lanes, residential streets, mixed vehicles), 50 % VANET penetration,
 // the traffic control view / driver perspective switch (3D), and driving a truck with the speed
 // controls and the estimated fuel-efficient speed.
 // Usage: node tests/e2e/city.mjs <url> <email> <password> [screenshot folder]
@@ -34,8 +34,6 @@ await step('Run control defaults to 50 % penetration and starts the city scenari
   const pen = page.getByLabel(/^Penetration rate/);
   if ((await pen.inputValue()) !== '0.5') throw new Error(`penetration default ${await pen.inputValue()}`);
   await page.getByLabel(/^Scenario/).selectOption('city');
-  await page.getByLabel(/^Signal control/).selectOption('adaptive_vanet');
-  await page.getByLabel(/^Route guidance/).selectOption('astar');
   await page.getByRole('button', { name: 'Start live run' }).click();
   await page.getByText(/Started run live-/).waitFor({ timeout: 20_000 });
 });
@@ -70,41 +68,6 @@ await step('eco vehicles all have the one eco colour', async () => {
     .map((g) => g.querySelector('rect,ellipse')?.getAttribute('fill')));
   if (!fills.length) throw new Error('no eco vehicle on the map yet');
   if (fills.some((f) => f !== 'var(--eco)')) throw new Error(`eco fills: ${[...new Set(fills)].join(', ')}`);
-});
-
-await step('the route explorer finds A* alternatives where the shortest is not the fastest', async () => {
-  await page.getByRole('tab', { name: 'Routes' }).click();
-  const rx = page.locator('section[aria-labelledby="routes-h"]');
-  await rx.getByLabel('From').selectOption('gEJ1');
-  await rx.locator('select').nth(1).selectOption('kcgS0');
-  await rx.getByRole('button', { name: 'Find routes' }).click();
-  const table = page.getByRole('region', { name: 'Route alternatives' });
-  await table.waitFor({ timeout: 15_000 });
-  const rows = await table.locator('tbody tr').count();
-  if (rows < 2) throw new Error(`${rows} routes`);
-  await page.getByText(/The shortest route .* is not the fastest now/).waitFor({ timeout: 3000 });
-  // a straight route line has a zero-height box, which Playwright counts as invisible: check it is drawn
-  await page.locator('svg [aria-label="Route alternatives"] path').first().waitFor({ state: 'attached', timeout: 5000 });
-  console.log(`     ${rows} routes; ${(await page.getByText(/The shortest route/).textContent()).trim()}`);
-  await shot('route-explorer');
-});
-
-await step('a truck gets only routes legal for trucks', async () => {
-  const rx = page.locator('section[aria-labelledby="routes-h"]');
-  await rx.getByLabel('Vehicle').selectOption('truck');
-  await page.waitForTimeout(700); // one search per 500 ms per viewer
-  await rx.getByRole('button', { name: 'Find routes' }).click();
-  // east to S0 has no truck route (it needs a left turn at a signal): the explorer says so
-  await rx.getByRole('alert').filter({ hasText: /No route/ }).waitFor({ timeout: 10_000 });
-  await page.waitForTimeout(700);
-  await rx.locator('select').nth(1).selectOption('kegN2');
-  await page.waitForTimeout(700);
-  await rx.getByRole('button', { name: 'Find routes' }).click();
-  await page.waitForTimeout(1500);
-  const paths = await rx.locator('table tbody tr').count();
-  const detail = await rx.getByText(/^Route 1:/).textContent();
-  if (/kakb|kbka|kckd|kdkc|kekf|kfke/.test(detail)) throw new Error(`truck sent through a local sub-road: ${detail}`);
-  console.log(`     ${paths} truck routes; ${detail.trim()}`);
 });
 
 await step('drive a truck: accelerate, brake, desired speed; the fuel-efficient speed advice appears', async () => {

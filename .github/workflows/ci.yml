@@ -1,0 +1,200 @@
+# CI/CD for the VANET traffic signal system.
+#
+#   CI (every push and pull request):
+#     python      simulation tests (pytest, real SUMO from PyPI): sim/tests, tests/unit, tests/integration
+#     node        gateway tests, dashboard tests + build, tests/ unit and integration suites (vitest)
+#     container   builds the Docker image, starts it, runs the system test against it (real SUMO),
+#                 checks the actuator and Prometheus endpoints, and validates the monitoring config
+#   CD (push to main, or a v* tag, after CI passed):
+#     publish     pushes the image to GitHub Container Registry: ghcr.io/<owner>/<repo>
+name: CI/CD
+
+on:
+  push:
+    branches: [main, nibir, saikat]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "24"
+  SUMO_VERSION: "1.28.0"
+
+jobs:
+  python:
+    name: Python simulation tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: sim/requirements.txt
+      - name: System libraries for SUMO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxml2 libgl1 libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1 libfontconfig1
+      - name: Install requirements and SUMO
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r sim/requirements.txt eclipse-sumo==${{ env.SUMO_VERSION }}
+          echo "SUMO_HOME=$(python -c 'import sumo, os; print(os.path.dirname(sumo.__file__))')" >> "$GITHUB_ENV"
+      - name: SUMO smoke test
+        run: python sim/smoke_test.py
+      - name: pytest (sim/tests, tests/unit, tests/integration)
+        run: python -m pytest -q --junitxml=pytest-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-report
+          path: pytest-report.xml
+
+  node:
+    name: Gateway, dashboard and cross-cutting JS tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+      - uses: actions/setup-python@v5 # the gateway tests stream the mock simulation (standard library only)
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix server ci --no-audit --no-fund
+          npm --prefix client ci --no-audit --no-fund
+      - name: Gateway tests (server/test)
+        run: npm run test:server
+        env:
+          PYTHON_BIN: python3
+      - name: Dashboard tests (client/src)
+        run: npm run test:client
+      - name: Unit and integration tests (tests/)
+        run: npm run test:js
+      - name: Build the dashboard
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-dist
+          path: client/dist
+          retention-days: 7
+
+  container:
+    name: Docker image + system test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [python, node]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: itsc-vanet:ci
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            REVISION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Validate compose files and monitoring configuration
+        run: |
+          cp .env.docker.example .env
+          docker compose config -q
+          DOMAIN=ci.example.org GRAFANA_ADMIN_PASSWORD=ci docker compose -f docker-compose.prod.yml config -q
+          # promtool checks the scrape config and, through rule_files, the alert rules
+          docker run --rm -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
+            check config /etc/prometheus/prometheus.yml
+          python3 -c "import json; json.load(open('monitoring/grafana/dashboards/itsc-gateway.json'))"
+      - name: Generate a throw-away administrator for the test
+        run: |
+          pw="$(openssl rand -base64 18)"
+          echo "::add-mask::$pw"
+          echo "ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
+          echo "ADMIN_EMAIL=ci-admin@itsc.local" >> "$GITHUB_ENV"
+      - name: Start the container
+        run: |
+          docker run -d --name itsc -p 4100:4000 \
+            -e ADMIN_EMAIL="$ADMIN_EMAIL" -e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+            -e COOKIE_SECURE=false -e LIVE_LOOP=false -e SIM_STEP_DELAY=0.5 itsc-vanet:ci
+          for i in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' itsc)" = healthy ] && break
+            curl -fsS http://127.0.0.1:4100/actuator/health/readiness >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4100/actuator/health
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: System test against the container (real SUMO)
+        run: |
+          npm --prefix server ci --no-audit --no-fund
+          SYSTEM_REPORT=system-report.json node tests/system/system.mjs http://127.0.0.1:4100 "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
+      - name: Prometheus endpoint answers in the exposition format
+        run: curl -fsS http://127.0.0.1:4100/metrics | grep -E '^itsc_sim_runs_started_total'
+      - name: Container logs
+        if: always()
+        run: docker logs itsc > container.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: system-test
+          path: |
+            system-report.json
+            container.log
+
+  publish:
+    name: Publish image (CD)
+    runs-on: ubuntu-24.04
+    needs: [container]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            REVISION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

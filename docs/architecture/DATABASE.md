@@ -122,7 +122,7 @@ add a test that opens a database from the previous version.
 
 | Job | When | What |
 |---|---|---|
-| Sample retention | start-up and every 6 h | delete `state_samples` older than `SAMPLE_RETENTION_DAYS` (14) |
+| Sample retention | start-up and every 10 min | delete `state_samples` older than `SAMPLE_RETENTION_DAYS` (14), and the oldest ones above `DB_MAX_MB` |
 | Session sweep | every 10 minutes | delete expired sessions |
 | Audit retention | every 10 minutes (same job) | delete `audit_logs` older than `AUDIT_RETENTION_DAYS` (180) |
 | Reset links | when used | expired or used links are refused; the rows stay as a record |

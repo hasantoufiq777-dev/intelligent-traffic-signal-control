@@ -7,6 +7,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createGateway } from '../src/app.js';
 import { openDatabase } from '../src/db.js';
+import { repairFullDisk } from '../src/storage.js';
 import { connect, createUser, PASSWORD, sessionFor, signIn, TEST_ENV } from './helpers.js';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gw-res-'));
@@ -370,6 +371,68 @@ describe('database maintenance', () => {
     const gw = createGateway({ ...base, DB_PATH: dbPath, SAMPLE_RETENTION_DAYS: '14' });
     try {
       expect(gw.db.countSamples()).toBe(1);
+    } finally {
+      await gw.close();
+    }
+  });
+
+  it('keeps the database under its size limit by deleting the oldest samples', () => {
+    const db = openDatabase(path.join(tmp, 'limit.db'));
+    try {
+      db.insertRun({ id: 'r1', scenario: 'normal', controller: 'fixed', nav: 'none', seed: 1, penetration: 1, loss: 0, relay: 'off', source: 'admin' });
+      db.raw.transaction(() => { for (let t = 0; t < 2000; t += 1) db.saveSample('r1', { t, p: 'x'.repeat(4000) }); })();
+      expect(db.pruneToSize(50e6)).toBe(0);
+      expect(db.pruneToSize(5e6)).toBeGreaterThan(0);
+      const left = db.countSamples();
+      expect(left).toBeGreaterThan(0);
+      expect(left).toBeLessThan(1250);
+      expect(db.raw.prepare('SELECT MAX(t) AS t FROM state_samples').get().t).toBe(1999); // the newest stay
+    } finally {
+      db.close();
+    }
+  });
+
+  it('rebuilds the database without its samples when the disk is full, and keeps everything else', () => {
+    const dbPath = path.join(tmp, 'full.db');
+    const log = { warn() {}, error() {} };
+    let db = openDatabase(dbPath);
+    const id = db.createUser({ email: 'kept@example.com', name: 'Kept', password_hash: 'h', role: 'ADMIN' });
+    db.insertRun({ id: 'r1', scenario: 'normal', controller: 'fixed', nav: 'none', seed: 1, penetration: 1, loss: 0, relay: 'off', source: 'admin' });
+    db.saveResult('r1', { avg_waiting_time: 2 });
+    db.saveEvent('r1', { t: 1, kind: 'alert_sent', tls: 'J0', detail: '' });
+    for (let t = 0; t < 50; t += 1) db.saveSample('r1', { t });
+    db.close();
+    expect(repairFullDisk(dbPath, log, 1e9)).toBe(false); // enough space: untouched
+    expect(repairFullDisk(dbPath, log, 0)).toBe(true);
+    expect(repairFullDisk(dbPath, log, 0)).toBe(false); // nothing left to free
+    db = openDatabase(dbPath);
+    try {
+      expect(db.countSamples()).toBe(0);
+      expect(db.getUserByEmail('kept@example.com').id).toBe(id);
+      expect(db.getRun('r1')).toMatchObject({ result: { metrics: { avg_waiting_time: 2 } }, events: [{ kind: 'alert_sent' }] });
+      db.saveSample('r1', { t: 51 });
+      expect(db.raw.prepare('SELECT MAX(id) AS id FROM state_samples').get().id).toBe(51); // ids go on
+      expect(db.raw.prepare('PRAGMA integrity_check').get().integrity_check).toBe('ok');
+    } finally {
+      db.close();
+    }
+  });
+
+  it('starts the playlist again after a start failed on a database error', async () => {
+    const playlist = path.join(tmp, 'retry.json');
+    fs.writeFileSync(playlist, JSON.stringify([{ scenario: 'normal', controller: 'level_vanet' }]));
+    const { gw } = await start({ LIVE_LOOP: 'true', PLAYLIST_PATH: playlist });
+    const insertRun = gw.db.insertRun;
+    let calls = 0;
+    gw.db.insertRun = (run) => {
+      calls += 1;
+      if (calls === 1) throw new Error('database or disk is full');
+      return insertRun(run);
+    };
+    try {
+      gw.live.startLoop();
+      await waitFor(() => gw.live.latestState !== null);
+      expect(calls).toBe(2);
     } finally {
       await gw.close();
     }

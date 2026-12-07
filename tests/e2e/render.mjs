@@ -15,7 +15,7 @@ await page.getByLabel('Password').fill(password);
 await page.getByRole('button', { name: 'Sign in' }).click();
 await page.locator('svg.map-svg').waitFor({ timeout: 30_000 });
 const out = {};
-for (const p of ['/', '/live', '/signals', '/vanet', '/navigation']) {
+for (const p of ['/', '/live', '/signals', '/vanet']) {
   await page.goto(url + p);
   await page.locator('main').waitFor();
   await page.waitForTimeout(2000); // settle (lazy chunks, first data)

@@ -12,7 +12,7 @@ export function VanetPanel({ comm, states }) {
       <section className="card stack" aria-labelledby="vanet-h">
         <div className="card-head">
           <h2 id="vanet-h">VANET</h2>
-          <span className="small muted">{unused ? 'not used in this run (signals read sensors directly)' : 'emulated V2V / V2I channel'}</span>
+          <span className="small muted">{unused ? 'Waiting for roadside-unit messages' : 'Vehicle-to-roadside radio channel'}</span>
         </div>
         <div>
           <div className="small muted">Packet delivery ratio</div>

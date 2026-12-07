@@ -64,6 +64,7 @@ dashboard.
 | "Invalid gateway configuration: X: ..." | a setting has an invalid value | the message names the variable; see `deploy/gateway.env.production.example` |
 | "Database is not available" (503 on *System*) | disk full, file permissions, or the file was removed | check `df -h` and the owner of `DB_PATH`; the gateway recovers without a restart once writes work again |
 | Database grows quickly | state samples: one complete state every 2 simulated seconds | they are deleted after `SAMPLE_RETENTION_DAYS` (14); lower it if disk is short |
+| `database or disk is full`, sign-in fails, no run starts | state samples filled the disk | set `DB_MAX_MB` to about half the disk size and restart: the state samples are removed, everything else is kept |
 | `persist_errors` above 0 on *System* | database writes failed during a run (the stream continued) | as for "Database is not available" |
 | First start after an update takes a few seconds | a migration is building an index on a large database (1.4 s on 1.6 GB) | wait; it happens once |
 

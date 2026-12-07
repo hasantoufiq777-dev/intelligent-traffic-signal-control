@@ -154,6 +154,7 @@ def run_simulation(
     driver: bool = False,
     driver_commands: Optional[Any] = None,
     demand: float = 1.0,
+    emergency_enabled: bool = True,
 ) -> Dict[str, Any]:
     """Run a single simulation run and return performance metrics.
 
@@ -229,6 +230,9 @@ def run_simulation(
         raise FileNotFoundError(f"Scenario file not found: {scenario}")
 
     scenario_cfg = load_scenario_config(scenario_path)
+    # Live queue levelling can use incident and navigation scenarios without their research ambulances.
+    if not emergency_enabled:
+        scenario_cfg["emergency"] = {"enabled": False}
     scenario_name = scenario_path.stem
     sim_duration = float(
         max_steps
@@ -529,6 +533,9 @@ def run_simulation(
         # One-driver mode: a dashboard viewer drives one car (live only)
         driver_mgr: Optional[Any] = None
         playback: Optional[Any] = None  # pause / resume / speed from the dashboard (wall-clock only)
+        from sim.commands import Pacer
+
+        pacer = Pacer()  # live pacing on a fixed beat (no-op when step_delay is 0)
         if driver and live:
             from sim.commands import Playback
             from sim.driver import CommandReader, DriverManager
@@ -550,7 +557,7 @@ def run_simulation(
             )
 
         # Ambulance on demand: sent from the dashboard at any moment (live only, sim/dispatch.py)
-        if driver and live:
+        if driver and live and emergency_enabled:
             from sim.dispatch import AmbulanceDispatcher, add_priority
 
             priority_params = dict(ctrl_params)
@@ -896,14 +903,12 @@ def run_simulation(
             delay = playback.step_delay if playback is not None else step_delay
             if driver_mgr is not None and driver_mgr.active_step_delay() is not None:
                 delay = float(driver_mgr.active_step_delay())  # slower pacing while someone drives
-            if delay > 0.0:
-                # Live demo pacing (wall-clock seconds per simulated second)
-                import time as _time
-
-                _time.sleep(delay)
+            # Live demo pacing (wall-clock seconds per simulated second), on a fixed beat
+            pacer.wait(delay)
             if playback is not None and playback.paused:
                 # Paused from the dashboard: SUMO is not stepped until resumed (or stopped)
                 playback.wait_while_paused(driver_commands, t, lambda: _STOP_REQUESTED)
+                pacer.restart()
 
             if t > 60.0 and sumo_api.simulation.getMinExpectedNumber() <= 0 and not finishing_live_drive():
                 break

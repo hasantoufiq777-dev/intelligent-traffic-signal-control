@@ -3,7 +3,7 @@ import request from 'supertest';
 import { io as ioc } from 'socket.io-client';
 
 // No rate limiting in tests (the limits have their own tests)
-export const TEST_ENV = { AUTH_RATE_LIMIT: '100000', RATE_LIMIT_PER_MIN: '1000000' };
+export const TEST_ENV = { AUTH_RATE_LIMIT: '100000', RATE_LIMIT_PER_MIN: '1000000', RESEARCH_MODE: 'true' };
 export const PASSWORD = 'correct-horse-battery';
 
 let counter = 0;

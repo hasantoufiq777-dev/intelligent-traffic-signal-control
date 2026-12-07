@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { roadChoices } from '../lib/roads.js';
 import NowPlaying from '../components/NowPlaying.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLive } from '../hooks/useLiveSocket.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
-import { restoreRunForm } from '../lib/runForm.js';
-import { controllerName, FIELD_LABEL, nameOf, scenarioName } from '../lib/labels.js';
+import { isActiveRun, liveRunEntry, liveRunOptions, penetrationChoices, restoreRunForm } from '../lib/runForm.js';
+import { FIELD_LABEL, nameOf, scenarioName } from '../lib/labels.js';
 
 const REASON = { finished: 'arrived', released: 'handed back', idle: 'idle', left: 'driver left', admin: 'admin',
   time_limit: 'time limit', run_ended: 'run ended', error: 'error' };
@@ -72,72 +71,7 @@ function DriverAdmin({ seat, network }) {
 }
 
 // The readable name of a select option of the run form
-const optionName = (field, v) => (field === 'scenario' ? scenarioName(v) : field === 'controller' ? controllerName(v)
-  : field === 'nav' || field === 'eco_select' || field === 'network' ? nameOf(field, v) : nameOf('switch', v));
-
-// Penetration rates offered by the run form, 0–100 % in steps of 10; a saved in-between value stays selectable
-const penetrationChoices = (current) => [...new Set([...Array.from({ length: 11 }, (_, i) => i / 10), Number(current)])]
-  .sort((a, b) => a - b);
-
-const AMB_KINDS =new Set(['ambulance_dispatched', 'ambulance_arrived', 'ambulance_rejected']);
-
-/** Send an ambulance into the running simulation at any moment; it gets priority at every junction. */
-function AmbulanceDispatch({ live, canSend, controller }) {
-  const choices = useMemo(() => roadChoices(live.network), [live.network]);
-  const [from, setFrom] = usePersistentState('ambulance-from', '');
-  const [to, setTo] = usePersistentState('ambulance-to', '');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
-  const runId = live.nowPlaying?.current?.run_id;
-  const recent = (live.events || []).filter((e) => AMB_KINDS.has(e.kind) && e.run_id === runId).slice(-3).reverse();
-  const ownPriority = String(controller || '').startsWith('adaptive_ev');
-
-  async function send() {
-    setBusy(true);
-    setMsg(null);
-    try {
-      await api.ambulance(from && to ? { from, to } : undefined);
-      setMsg({ text: 'Ambulance requested. Follow it on the live map; the result lists its trip.' });
-    } catch (err) {
-      setMsg({ error: true, text: err.message });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="stack" role="group" aria-labelledby="amb-h">
-      <h3 id="amb-h" style={{ margin: 0 }}>Ambulance</h3>
-      <p className="small muted" style={{ margin: 0 }}>
-        Every junction on the ambulance&apos;s way gives it a safe green.
-        {controller && !ownPriority ? ` Priority is added to ${controllerName(controller)} for the rest of this run.` : ''}
-      </p>
-      <div className="row" style={{ alignItems: 'flex-end' }}>
-        <label className="field">From
-          <select value={from} onChange={(e) => setFrom(e.target.value)} disabled={!canSend}>
-            <option value="">longest crossing</option>
-            {choices.starts.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
-        <label className="field">To
-          <select value={to} onChange={(e) => setTo(e.target.value)} disabled={!canSend || !from}>
-            <option value="">{from ? 'choose an exit' : 'automatic'}</option>
-            {choices.ends.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
-        <button type="button" className="btn primary" disabled={busy || !canSend || (Boolean(from) && !to)} onClick={send}>
-          Send an ambulance
-        </button>
-      </div>
-      {msg && <div className={`notice${msg.error ? ' error' : ''}`} role="status">{msg.text}</div>}
-      {recent.length > 0 && (
-        <ul className="small" aria-label="Ambulances sent in this run" style={{ margin: 0, paddingLeft: '1.2em' }}>
-          {recent.map((e, i) => <li key={`${e.t}-${i}`}>t={e.t}s · {e.detail}</li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
+const optionName = (field, value) => (field === 'scenario' ? scenarioName(value) : nameOf(field, value));
 
 /** Configure and control the shared simulation while respecting the signed-in user's permissions. */
 export default function Admin() {
@@ -150,7 +84,11 @@ export default function Admin() {
 
   useEffect(() => {
     api.options()
-      .then((o) => { setOptions(o); setForm((saved) => restoreRunForm(saved, o)); })
+      .then((response) => {
+        const available = liveRunOptions(response);
+        setOptions(available);
+        setForm((saved) => restoreRunForm(saved, available));
+      })
       .catch((e) => setMsg({ error: true, text: e.message }));
   }, [setForm]);
 
@@ -167,17 +105,7 @@ export default function Admin() {
     setBusy(true);
     setMsg(null);
     try {
-      const body = {
-        ...form,
-        seed: Number(form.seed),
-        penetration: Number(form.penetration),
-        loss: Number(form.loss),
-        eco_fraction: Number(form.eco_fraction),
-        eco_commit: Number(form.eco_commit ?? 0),
-        demand: Number(form.demand ?? 1),
-      };
-      if (!body.network) delete body.network;
-      const res = await api.start(body);
+      const res = await api.start(liveRunEntry(form, options));
       setMsg({ text: `Started run ${res.run_id}` });
     } catch (err) {
       const issues = err.body?.issues?.map((i) => `${i.path}: ${i.message}`).join('; ');
@@ -227,7 +155,7 @@ export default function Admin() {
   const paused = Boolean(np?.playback?.paused);
   const speed = np?.playback?.speed ?? 1;
   const canPlayback = running && lifecycle === 'RUNNING' && canStop;
-  const canRestart = Boolean(np?.current) && !transitional && (isAdmin || mine);
+  const canRestart = isActiveRun(np?.current?.entry) && !transitional && (isAdmin || mine);
 
   const sel = (k, list) => (
     <label className="field">{FIELD_LABEL[k] ?? k}
@@ -256,10 +184,10 @@ export default function Admin() {
           <form onSubmit={start} className="stack">
             <div className="form-grid">
               {sel('scenario', options.scenarios)}
-              {sel('controller', options.controllers)}
+              <label className="field">{FIELD_LABEL.controller}
+                <input value="Queue levelling (PVANET)" readOnly />
+              </label>
               {sel('nav', options.nav)}
-              {sel('relay', options.relay)}
-              {sel('ev_routing', options.ev_routing || ['off', 'on'])}
               <label className="field">{FIELD_LABEL.network}
                 <select value={form.network || ''} onChange={set('network')}>
                   <option value="">scenario default</option>
@@ -267,20 +195,23 @@ export default function Admin() {
                 </select>
               </label>
               {num('seed', { min: 0, step: 1 })}
-              <label className="field">{FIELD_LABEL.penetration}
-                <select value={String(Number(form.penetration))} onChange={set('penetration')}>
+              <label className="field" htmlFor="pvanet-penetration">{FIELD_LABEL.penetration} (partial VANET)
+                <select id="pvanet-penetration" value={String(Number(form.penetration))} onChange={set('penetration')}>
                   {penetrationChoices(form.penetration).map((v) => (
                     <option key={v} value={String(v)}>{Math.round(v * 100)} % of cars connected</option>
                   ))}
                 </select>
               </label>
-              {num('loss', { min: 0, max: 1, step: 0.05 })}
               {num('eco_fraction', { min: 0, max: 1, step: 0.1 })}
               {sel('eco_select', options.eco_select || ['data', 'random'])}
               {num('eco_commit', { min: 0, max: 15, step: 1, title: 'Eco runs with dynamic or level signals: announce a light change this many seconds ahead (0 = off, 8 = recommended test)' })}
-              {sel('eco_routing', ['off', 'on'])}
               {num('demand', { min: 0.25, max: 2, step: 0.25, title: 'Traffic demand: every flow of the scenario multiplied by this (1 = as defined)' })}
             </div>
+            <details>
+              <summary>Advanced VANET settings</summary>
+              {num('loss', { min: 0, max: 1, step: 0.05 })}
+              <p className="small muted">A value of 0.10 means a 10% base probability of losing a wireless message. Distance can increase it.</p>
+            </details>
             <div className="row">
               <button type="submit" className="btn primary" disabled={busy || transitional || !canStart}>Start live run</button>
               <button type="button" className="btn danger" disabled={busy || transitional || (!running && !np?.continuing) || !canStop} onClick={stop}>Stop</button>
@@ -300,7 +231,6 @@ export default function Admin() {
                 onClick={() => playback(api.restart, 'Restarted from the beginning with the same settings.')}>Restart from the beginning</button>
               <span className="small muted">Pause and speed change only how fast the run is shown; its simulated results stay the same.</span>
             </div>
-            <AmbulanceDispatch live={live} canSend={!busy && canPlayback} controller={np?.current?.entry?.controller} />
           </form>
         ) : (
           <p className="muted">Loading options…</p>
@@ -311,16 +241,16 @@ export default function Admin() {
       {isAdmin && <DriverAdmin seat={live.driverSeat} network={live.network} />}
 
       <section className="card" aria-labelledby="pl-h">
-        <div className="card-head"><h2 id="pl-h">Playlist</h2><span className="small muted">read-only · edit server/playlist.json</span></div>
+        <div className="card-head"><h2 id="pl-h">PVANET playlist</h2></div>
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
           <table className="data">
-            <thead><tr><th>#</th><th>Label</th><th>Scenario</th><th>Controller</th><th>Nav</th><th>Seed</th><th>Eco</th><th>Ambulance routing</th></tr></thead>
+            <thead><tr><th>Run</th><th>Connected cars</th><th>Eco share</th></tr></thead>
             <tbody>
-              {(options?.playlist || []).map((p, i) => (
+              {(options?.playlist || []).filter(isActiveRun).map((p, i) => (
                 <tr key={i}>
-                  <td>{i + 1}</td><td>{p.label || ''}</td><td>{scenarioName(p.scenario)}</td><td>{controllerName(p.controller)}</td>
-                  <td>{nameOf('nav', p.nav)}</td><td>{p.seed}</td><td>{p.eco_fraction ? `${Math.round(p.eco_fraction * 100)}%` : '–'}</td>
-                  <td>{p.ev_routing === 'on' ? 'On' : '–'}</td>
+                  <td>{p.label || scenarioName(p.scenario)}</td>
+                  <td>{Math.round(p.penetration * 100)}%</td>
+                  <td>{p.eco_fraction ? `${Math.round(p.eco_fraction * 100)}%` : '–'}</td>
                 </tr>
               ))}
             </tbody>
