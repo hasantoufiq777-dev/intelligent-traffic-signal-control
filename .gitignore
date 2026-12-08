@@ -44,6 +44,10 @@ build/
 .env.test.local
 .env.production.local
 
+# Sign-in details and account exports (secret)
+*.local.md
+*.accounts
+
 # SUMO outputs and temp files
 *.tripinfo.xml
 *.tripinfo.xml.gz

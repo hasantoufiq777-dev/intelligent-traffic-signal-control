@@ -174,12 +174,6 @@ table.data th, table.data td { padding: 12px 14px; }
 .work-zone-layout:not(.has-zone) .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
 .work-zone-layout:not(.has-zone) .rules > div { padding: 14px 0; }
 .work-zone-layout.has-zone { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.docs { gap: 28px; }
-.docs-body { max-width: 85ch; gap: 24px; }
-.docs-body section { scroll-margin-top: 92px; }
-.docs-body p, .docs-body li { line-height: 1.8; }
-.docs-toc { top: 96px; }
-.docs-toc ol { font-size: .875rem; gap: 10px; }
 .demo-layout { gap: 24px; }
 .demo-step { padding: 12px; }
 .profile-grid, .drive-plan, .cockpit { gap: 24px; }

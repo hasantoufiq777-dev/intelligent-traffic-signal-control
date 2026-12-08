@@ -591,7 +591,7 @@ A 13-step demo (`/demo`). Each step:
 
 ### Platform events
 
-The gateway adds these events to the event centre:
+The gateway adds these events to the event list on Live overview:
 - run started, finished, stopped and failed;
 - the playlist halted;
 - the connection limit reached.
@@ -659,7 +659,7 @@ The same ambulance **without** priority was slower (checked by a test).
 | `sim/tests/test_dispatch.py` | 10 | including "faster with priority" and "unchanged without a dispatch" |
 | `server/test/ambulance.test.js` | 5 | refusals, events in order, stored result, roles |
 | `e2e.real.test.js` | 1 | real SUMO |
-| `tests/e2e/ambulance.mjs` | 6 browser steps | the button, the map, arrival, the event centre |
+| `tests/e2e/ambulance.mjs` | 6 browser steps | the button, the map, arrival, the event list |
 
 ---
 
@@ -911,7 +911,7 @@ arrives on green instead of stopping: 15.9 mL instead of 36.6 mL, in the same ti
 | *Work zone* | accident work zone |
 | *GLOSA* | eco-driving |
 | *Results*, *GA tuning* | 11, 12 (stored research results) |
-| *Run history*, *Events* | stored runs, comparisons, the event centre |
+| *Run history* | stored runs, comparisons |
 | *Demo* | guided 13-step teacher demo |
 | *Run control* | start/stop, playback, **send an ambulance**, driver mode |
 | *Administration*, *Account* | users, sessions, audit, settings; own password and sessions |

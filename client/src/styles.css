@@ -459,7 +459,7 @@ label.field input, label.field select {
 .field { min-width: 0; }
 .field input, .field select, label.field input, label.field select { width: 100%; min-width: 0; max-width: 100%; }
 
-/* ---------- Module, research, documentation and demo pages ---------- */
+/* ---------- Module, research and demo pages ---------- */
 .page-lead { margin: 0 0 16px; color: var(--text-secondary); max-width: 90ch; }
 .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 @media (max-width: 1000px) { .module-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -482,37 +482,9 @@ table.data tr.selected td { background: var(--surface-2); }
 .rules { margin: 0; display: grid; gap: 10px; }
 .rules dt { font-weight: 600; font-size: 13px; }
 .rules dd { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.bell { position: relative; text-decoration: none; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; }
-.badge {
-  position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center; background: var(--sig-red); color: #fff;
-}
 .chip.muted { color: var(--text-muted); }
 td.good, .good { color: var(--good-text); }
 td.warn { color: var(--warn-text); }
-.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
-.docs-toc { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
-.docs-toc ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; }
-.docs-body { display: grid; gap: 16px; max-width: 95ch; }
-.docs-body section { scroll-margin-top: 72px; }
-.docs-body h2 { font-size: 17px; margin-bottom: 8px; }
-.docs-body p, .docs-body ul, .docs-body ol { margin: 8px 0; }
-.docs-body li { margin: 4px 0; }
-.formula { padding: 8px 12px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid var(--accent); }
-.formula code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
-.arch { display: grid; gap: 4px; justify-items: center; margin: 12px 0; }
-.arch-box { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); text-align: center; font-size: 13px; max-width: 320px; }
-.arch-box.wide { max-width: 640px; width: 100%; }
-.arch-arrow { font-size: 12px; color: var(--text-muted); text-align: center; padding: 2px 0; }
-.arch-arrow::before { content: "↕ "; }
-.arch-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 640px; }
-.arch-split > div { display: grid; gap: 4px; justify-items: center; align-content: start; }
-@media (max-width: 900px) {
-  .docs { grid-template-columns: minmax(0, 1fr); }
-  .docs-toc { position: static; max-height: none; }
-  .docs-toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 520px) { .arch-split { grid-template-columns: minmax(0, 1fr); } .docs-toc ol { grid-template-columns: minmax(0, 1fr); } }
 .demo-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
 .demo-steps { padding: 8px; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; }
 .demo-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -683,7 +655,7 @@ select { border: 1px solid var(--axis); border-radius: 8px; background: var(--su
 .card { transition: box-shadow 0.2s, border-color 0.2s; }
 .btn, .icon-btn, .seg-btn, .tabs button, .tab { transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s; }
 .btn:active:not(:disabled), .icon-btn:active, .map-btn:active:not(:disabled) { transform: scale(0.97); }
-.icon-btn:hover, .bell:hover { background: var(--surface-2); color: var(--text-primary); }
+.icon-btn:hover { background: var(--surface-2); color: var(--text-primary); }
 .nav-item { transition: background 0.15s, color 0.15s; }
 .nav-item.active svg { color: var(--accent); }
 .tabs button:hover, .tab:hover { color: var(--text-primary); }

@@ -8,8 +8,8 @@ import { chromium } from 'playwright-core';
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const [url, email, password, out] = process.argv.slice(2);
-const PAGES = ['/', '/live', '/signals', '/vanet', '/glosa', '/events',
-  '/demo', '/results', '/ga', '/runs', '/docs', '/future-work', '/admin', '/administration', '/account'];
+const PAGES = ['/', '/live', '/signals', '/vanet', '/glosa',
+  '/demo', '/results', '/ga', '/runs', '/admin', '/administration', '/account'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const browser = await chromium.launch({ channel: 'msedge', headless: true });

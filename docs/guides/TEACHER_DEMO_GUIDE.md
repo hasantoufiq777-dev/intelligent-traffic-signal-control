@@ -52,12 +52,12 @@ wall-clock second).
 
 | Question | Where the answer is |
 |---|---|
-| What problem does it solve? Why a VANET? | *Documentation → Problem and objectives*, *VANET*; [`docs/PROJECT_OVERVIEW.md`](../PROJECT_OVERVIEW.md) §1 |
-| How exactly does the adaptive controller decide? | *Documentation → Signal control* (formula); Signals page during step 5 |
-| How is the ambulance given green safely? | *Documentation → Ambulance priority*; the event log in step 7 |
-| How are the results calculated? Are they significant? | *Documentation → Evaluation*; *Results* (10 seeds, paired Wilcoxon tests); [`docs/method.md`](../method.md) |
+| What problem does it solve? Why a VANET? | [`DOCUMENTATION.md`](../../DOCUMENTATION.md) → *Problem and objectives*, *VANET*; [`docs/PROJECT_OVERVIEW.md`](../PROJECT_OVERVIEW.md) §1 |
+| How exactly does the adaptive controller decide? | [`DOCUMENTATION.md`](../../DOCUMENTATION.md) → *Signal control* (formula); Signals page during step 5 |
+| How is the ambulance given green safely? | [`FUTURE_WORK.md`](../../FUTURE_WORK.md) → *Ambulance priority and routing*; the event log in step 7 |
+| How are the results calculated? Are they significant? | *Results* (10 seeds, paired Wilcoxon tests); [`docs/method.md`](../method.md) |
 | Is the map real data or an animation? | Real: each car is drawn at the position SUMO reports, once per second; *Follow* a car and compare with SUMO-GUI |
-| What are the limitations? | *Documentation → Limitations*: emulated radio channel (no MAC layer), small grid, fuel and CO₂ from a model, results are simulation results, not field measurements |
+| What are the limitations? | [`DOCUMENTATION.md`](../../DOCUMENTATION.md) → *Limitations*: emulated radio channel (no MAC layer), small grid, fuel and CO₂ from a model, results are simulation results, not field measurements |
 | How many people can use it? | Up to 1,000 at once, load-tested ([load test report](../testing/LOAD_TEST_REPORT.md)) |
 | Is it secure? | Roles enforced on the server, sessions, CSRF and origin checks ([security report](../testing/SECURITY_TEST_REPORT.md)) |
 

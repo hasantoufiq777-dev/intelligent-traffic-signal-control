@@ -1,5 +1,5 @@
 // Live details against a gateway with the real simulation: measured VANET jitter, traffic demand and
-// simulation events in the event centre. Starts runs as the given administrator or researcher.
+// simulation events in the event list. Starts runs as the given administrator or researcher.
 // Usage: node tests/e2e/live-details.mjs <url> <email> <password>
 import { chromium } from 'playwright-core';
 
@@ -34,9 +34,9 @@ await step('run control starts a run with half the traffic demand', async () => 
   const entry = await page.evaluate(async () => (await (await fetch('/api/live/status')).json()).entry?.entry);
   if (entry?.demand !== 0.5 || entry?.nav !== 'none' || entry?.controller !== 'level_vanet') throw new Error(`entry ${JSON.stringify(entry)}`);
 });
-await step('the event centre lists the simulation start', async () => {
-  await page.goto(`${url}/events`);
-  await page.getByRole('cell', { name: 'sim started' }).first().waitFor({ timeout: 30_000 });
+await step('the event list on Live overview shows the simulation start', async () => {
+  await page.goto(`${url}/live`);
+  await page.locator('.events').getByText('Simulation started').first().waitFor({ timeout: 30_000 });
 });
 await step('the VANET page shows the measured jitter', async () => {
   await page.goto(`${url}/vanet`);

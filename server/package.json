@@ -15,6 +15,7 @@
     "test": "vitest run",
     "loadtest": "node loadtest/viewers.js",
     "create-admin": "node src/createAdmin.js",
+    "export-accounts": "node src/exportAccounts.js",
     "backup": "node src/backup.js"
   },
   "dependencies": {

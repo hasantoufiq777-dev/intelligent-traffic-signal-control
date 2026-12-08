@@ -2,7 +2,6 @@
 // with the page title, connection state and the user menu.
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IMPORTANT_EVENTS } from '../lib/events.js';
 import { ROLE_LABEL, useAuth } from '../hooks/useAuth.js';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
 import { useLive } from '../hooks/useLiveSocket.js';
@@ -87,7 +86,6 @@ export function navGroups({ isAdmin, canControl }) {
       { to: '/navigation', icon: 'route', label: 'Navigation' },
       { to: '/eco', icon: 'leaf', label: 'Eco driving' },
       { to: '/glosa', icon: 'car', label: 'Driving' },
-      { to: '/events', icon: 'bell', label: 'Events' },
     ] },
     // hidden: not in the sidebar, but the page still opens from a link (and keeps its title)
     { title: 'Research', items: [
@@ -95,8 +93,6 @@ export function navGroups({ isAdmin, canControl }) {
       { to: '/results', icon: 'chart', label: 'Results', hidden: true },
       { to: '/ga', icon: 'dna', label: 'GA optimisation' },
       { to: '/runs', icon: 'list', label: 'Run history', hidden: true },
-      { to: '/docs', icon: 'book', label: 'Documentation' },
-      { to: '/future-work', icon: 'list', label: 'Future Work' },
     ] },
     canControl && { title: 'Control', items: [{ to: '/admin', icon: 'play', label: 'Run control' }] },
     isAdmin && { title: 'System', items: [
@@ -120,17 +116,8 @@ export function PageSkeleton() {
 /** Coordinate navigation, breadcrumbs and connection status around the current page. */
 export default function AppShell({ children }) {
   const auth = useAuth();
-  const { connection, connectionNote, events, nowPlaying } = useLive();
+  const { connection, connectionNote } = useLive();
   const location = useLocation();
-  // Bell: important events of the current run that arrived since the Events page was last open
-  const runId = nowPlaying?.current?.run_id ?? null;
-  const important = events.filter((e) => IMPORTANT_EVENTS.has(e.kind)).length;
-  const [seen, setSeen] = useState({ run: null, n: 0 });
-  const onEvents = location.pathname === '/events';
-  useEffect(() => {
-    if (onEvents || seen.run !== runId) setSeen({ run: runId, n: onEvents ? important : 0 });
-  }, [onEvents, runId, important, seen.run]);
-  const unread = seen.run === runId ? Math.max(0, important - seen.n) : important;
   const [collapsed, setCollapsed] = useState(() => stored(SIDEBAR_KEY, 'open') === 'collapsed');
   const [drawer, setDrawer] = useState(false);
   const groups = navGroups(auth);
@@ -236,9 +223,6 @@ export default function AppShell({ children }) {
           <div className="topbar-right">
             <span className="only-desktop sumo-gui"><SumoGuiButton /></span>
             <ConnectionBadge connection={connection} />
-            <Link to="/events" className="icon-btn bell" aria-label={unread ? `${unread} new important events. Open the event centre` : 'Open the event centre'}>
-              <Icon name="bell" size={17} />{unread > 0 && <span className="badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
-            </Link>
             <UserMenu />
           </div>
         </header>

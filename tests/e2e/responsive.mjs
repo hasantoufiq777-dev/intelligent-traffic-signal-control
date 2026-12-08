@@ -4,8 +4,8 @@ import { chromium } from 'playwright-core';
 
 const [url, email, password, out] = process.argv.slice(2);
 const WIDTHS = [1920, 1440, 1024, 768, 390, 360];
-const PAGES = ['/', '/live', '/signals', '/vanet', '/glosa', '/events',
-  '/demo', '/results', '/ga', '/runs', '/docs', '/future-work', '/admin', '/administration', '/account'];
+const PAGES = ['/', '/live', '/signals', '/vanet', '/glosa',
+  '/demo', '/results', '/ga', '/runs', '/admin', '/administration', '/account'];
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const problems = [];
@@ -52,8 +52,8 @@ for (const w of WIDTHS) {
 await page.setViewportSize({ width: 390, height: 800 });
 await page.goto(url);
 await page.getByRole('button', { name: 'Open navigation' }).click();
-await page.getByRole('link', { name: 'Documentation' }).click();
-await page.waitForURL('**/docs');
+await page.getByRole('link', { name: 'Signals' }).click();
+await page.waitForURL('**/signals');
 await page.waitForTimeout(500); // the drawer slides out
 if (await page.evaluate(() => document.querySelector('.sidebar').getBoundingClientRect().right > 0)) problems.push('drawer stayed open after navigating');
 

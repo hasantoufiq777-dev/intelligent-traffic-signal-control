@@ -26,6 +26,7 @@ const EnvSchema = z.object({
   // First administrator, created at start-up when no admin account exists (or use: npm run create-admin)
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
+  ACCOUNTS_IMPORT: z.string().optional(), // one-time transfer of driver accounts (importAccounts.js)
   ALLOW_REGISTRATION: bool.default(false), // initial value; admins change it at run time (settings)
   SESSION_TTL_HOURS: z.coerce.number().positive().default(12),
   SESSIONS_PER_USER: z.coerce.number().int().positive().default(10),

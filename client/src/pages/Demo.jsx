@@ -14,9 +14,9 @@ const STEP_KEY = 'itsc-demo-queue-step';
 const gridRun = { controller: ACTIVE_CONTROLLER, network: 'grid2x2', nav: 'none', seed: 1 };
 
 export const STEPS = [
-  { title: 'Project overview', page: ['/docs', 'Open the documentation'],
+  { title: 'Project overview', page: ['/live', 'Open the live overview'],
     text: 'Partial VANET (PVANET) uses messages from connected vehicles to estimate traffic queues. SUMO simulates the traffic, and the dashboard shows it live.',
-    watch: ['The documentation covers the system architecture, queue levelling and the radio model.'] },
+    watch: ['The live overview shows each junction, the radio network and the traffic charts.'] },
   { title: 'The road network', page: ['/', 'Open the live map'],
     text: 'The grid has four signalised junctions. Each junction has a roadside unit that listens for messages from connected cars.',
     watch: ['Open Layers on the map to see each roadside unit?s radio range.', 'Select a junction to see its signals and queues.'] },

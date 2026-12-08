@@ -64,10 +64,10 @@ await step('it arrives with green at every junction (Run control panel)', async 
   await page.goto(`${url}/admin`);
   await amb().getByText(/Ambulance amb_dispatch_1 reached .+ green given at 3 of 3 junctions/).waitFor({ timeout: 120_000 });
 });
-await step('the event centre lists it in the Ambulance group', async () => {
-  await page.goto(`${url}/events`);
-  await page.getByRole('cell', { name: 'ambulance dispatched' }).first().waitFor({ timeout: 30_000 });
-  await page.getByRole('cell', { name: 'ambulance arrived' }).first().waitFor({ timeout: 30_000 });
+await step('the event list on Live overview shows it', async () => {
+  await page.goto(`${url}/live`);
+  await page.locator('.events').getByText('Ambulance sent').first().waitFor({ timeout: 30_000 });
+  await page.locator('.events').getByText('Ambulance arrived').first().waitFor({ timeout: 30_000 });
 });
 
 await browser.close();

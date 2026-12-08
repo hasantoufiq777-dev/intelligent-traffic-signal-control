@@ -151,16 +151,11 @@ turns green), **STOP**, or none when the timing can't be predicted. It shows:
   eco fraction, and the table says why each one was chosen. A fold-out shows the whole-network result
   of choosing by data, at random, or not at all, on the same traffic.
 
-### Events
-Everything the simulation reports, newest first: signal changes, preemptions, messages, incidents,
-route changes, the zone and run status. Filter by group, or show only the important events. The
-latest 200 are kept here; all events are also stored with their run.
-
 ---
 
 ## Research
 
-Only **GA optimisation** and **Documentation** appear in the sidebar. The Guided demo, Results and
+Only **GA optimisation** appears in the sidebar. The Guided demo, Results and
 Run history pages are hidden from the menu but still open by address (`/demo`, `/results`, `/runs`).
 
 ### GA optimisation

@@ -90,7 +90,6 @@ the speed limit, the light ahead and the efficient speed. Both show the same sim
 | Incidents | accidents, when they were detected and how traffic reacts |
 | Work zone | the shared lane: whose turn it is, queues at both ends, the ambulance's turn |
 | Eco-driving | speed advice (GLOSA), stops, CO₂ of eco cars against the others |
-| Events | all events, including when a simulation started, finished, was stopped or failed, and when the platform was full; the bell counts the important ones (not every start and finish) |
 | Guided demo | thirteen steps through the project ([teacher guide](TEACHER_DEMO_GUIDE.md)) |
 | Results | the stored experiment results over 10 seeds with statistics; CSV download |
 | GA optimisation | the genetic algorithm's convergence and its check on unseen seeds |

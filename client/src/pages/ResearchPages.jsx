@@ -1,13 +1,11 @@
-// Research pages backed by stored data: genetic-algorithm tuning (results/ga), the history of
-// runs on the shared simulation with a side-by-side comparison, and the event centre.
-import { controllerName, eventTitle, nameOf, readableText, scenarioName } from '../lib/labels.js';
-import { useEffect, useMemo, useState } from 'react';
+// Research pages backed by stored data: genetic-algorithm tuning (results/ga) and the history of
+// runs on the shared simulation with a side-by-side comparison.
+import { controllerName, nameOf, scenarioName } from '../lib/labels.js';
+import { useEffect, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api.js';
 import ChartTooltip from '../components/ChartTooltip.jsx';
 import { SERIES } from '../components/LiveCharts.jsx';
-import { useLive } from '../hooks/useLiveSocket.js';
-import { IMPORTANT_EVENTS, SYSTEM_EVENTS } from '../lib/events.js';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { fmt, fmtP, isNum } from '../lib/format.js';
 
@@ -282,76 +280,6 @@ export function Runs() {
           </p>
         </section>
       )}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- event centre
-export const EVENT_GROUPS = {
-  Incidents: ['incident_start', 'incident_detected', 'incident_end'],
-  'Accident zone': ['zone_activated', 'zone_switch', 'zone_guided', 'zone_ev_priority', 'zone_deactivated'],
-  Ambulance: ['ambulance_dispatched', 'preempt_start', 'preempt_end', 'ambulance_arrived', 'ambulance_rejected', 'ev_reroute',
-    'alert_sent', 'alert_delivered', 'alert_lost'],
-  Navigation: ['reroute'],
-  Driving: ['driver_start', 'driver_end'],
-  'Simulation and system': SYSTEM_EVENTS,
-};
-const SEVERITY = { incident_start: 'bad', alert_lost: 'bad', zone_activated: 'warn', incident_detected: 'warn', preempt_start: 'warn',
-  zone_ev_priority: 'warn', ambulance_dispatched: 'warn', ambulance_rejected: 'bad', ambulance_arrived: 'good', incident_end: 'good', zone_deactivated: 'good', preempt_end: 'good',
-  sim_failed: 'bad', sim_halted: 'bad', capacity_reached: 'warn', sim_stopped: 'warn', sim_finished: 'good' };
-
-/** Filter and inspect events received from the shared live simulation. */
-export function EventsPage() {
-  const live = useLive();
-  const [group, setGroup] = usePersistentState('events-group', 'all');
-  const [importantOnly, setImportantOnly] = usePersistentState('events-important', false);
-  const list = useMemo(() => live.events
-    .filter((e) => (group === 'all' || EVENT_GROUPS[group].includes(e.kind)) && (!importantOnly || IMPORTANT_EVENTS.has(e.kind)))
-    .slice().reverse(), [live.events, group, importantOnly]);
-  const st = live.status;
-  const np = live.nowPlaying;
-  return (
-    <div className="stack">
-      <p className="page-lead">Events of the current run as the simulation reports them (the latest 200 are kept; every event is also stored with its run).</p>
-      <section className="card stack" aria-labelledby="sysev-h">
-        <div className="card-head"><h2 id="sysev-h">Simulation</h2><span className={`chip${np?.lifecycle === 'FAILED' ? ' bad' : ''}`}>{(np?.lifecycle || 'unknown').toLowerCase()}</span></div>
-        <p style={{ margin: 0 }}>
-          {np?.current ? `${scenarioName(np.current.entry.scenario)} with ${controllerName(np.current.entry.controller)}, started ${when(np.current.started_at)}` : 'No run yet.'}
-          {np?.current?.started_by ? ` by ${np.current.started_by.name}` : np?.current ? ' from the playlist' : ''}.
-        </p>
-        {st?.message && <p className="small muted" style={{ margin: 0 }}>Last status: {st.status} — {readableText(st.message)}</p>}
-        {np?.failures > 0 && <div className="notice error" role="alert">{np.failures} run(s) failed in a row{np.lifecycle === 'FAILED' ? '; the playlist is paused until a run is started from Run control.' : '.'}</div>}
-        {live.connection !== 'connected' && <div className="notice error" role="alert">Not connected to the server: {live.connectionNote || live.connection}.</div>}
-      </section>
-      <section className="card stack" aria-labelledby="ev-h">
-        <div className="card-head">
-          <h2 id="ev-h">Events</h2>
-          <div className="row">
-            <label className="small">Category{' '}
-              <select value={group} onChange={(e) => setGroup(e.target.value)}>
-                <option value="all">all</option>
-                {Object.keys(EVENT_GROUPS).map((g) => <option key={g} value={g}>{g}</option>)}
-              </select>
-            </label>
-            <label className="small"><input type="checkbox" checked={importantOnly} onChange={(e) => setImportantOnly(e.target.checked)} /> important only</label>
-          </div>
-        </div>
-        {list.length === 0 ? <p className="muted small" style={{ margin: 0 }}>No events{group !== 'all' || importantOnly ? ' match the filter' : ' in this run yet'}.</p> : (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table (scrolls sideways on small screens)">
-            <table className="data left">
-              <thead><tr><th>Time</th><th>Where</th><th>Event</th><th>Detail</th></tr></thead>
-              <tbody>
-                {list.map((e, i) => (
-                  <tr key={`${e.t}-${i}-${e.kind}`}>
-                    <td className="num">{e.t} s</td><td>{e.tls || '–'}</td>
-                    <td className={SEVERITY[e.kind] || ''}>{eventTitle(e.kind)}</td><td className="wrap">{readableText(e.detail)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </div>
   );
 }

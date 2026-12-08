@@ -17,8 +17,6 @@ const MyTrips = lazy(() => import('./pages/MyTrips.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Drivers = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.Drivers })));
 const DriverDetail = lazy(() => import('./pages/Drivers.jsx').then((m) => ({ default: m.DriverDetail })));
-const Docs = lazy(() => import('./pages/Docs.jsx'));
-const FutureWork = lazy(() => import('./pages/FutureWork.jsx'));
 const Demo = lazy(() => import('./pages/Demo.jsx'));
 const modulePage = (name) => lazy(() => import('./pages/TrafficModules.jsx').then((m) => ({ default: m[name] })));
 const researchPage = (name) => lazy(() => import('./pages/ResearchPages.jsx').then((m) => ({ default: m[name] })));
@@ -29,7 +27,6 @@ const Glosa = modulePage('Glosa');
 const EcoDriving = modulePage('EcoDriving');
 const GaPage = researchPage('GaPage');
 const Runs = researchPage('Runs');
-const EventsPage = researchPage('EventsPage');
 
 /** Pages for a role the user does not have are not rendered (the gateway refuses the data anyway). */
 function Restricted({ allow, children }) {
@@ -51,16 +48,13 @@ function SignedIn() {
             <Route path="/navigation" element={<Navigation />} />
             <Route path="/eco" element={<EcoDriving />} />
             <Route path="/glosa" element={<Glosa />} />
-            <Route path="/events" element={<EventsPage />} />
             <Route path="/results" element={<Results />} />
             <Route path="/ga" element={<GaPage />} />
             <Route path="/runs" element={<Runs />} />
-            <Route path="/docs" element={<Docs />} />
-            <Route path="/future-work" element={<FutureWork />} />
-            <Route path="/emergency" element={<Navigate to="/future-work" replace />} />
-            <Route path="/work-zone" element={<Navigate to="/future-work" replace />} />
-            <Route path="/incidents" element={<Navigate to="/future-work" replace />} />
-            <Route path="/report" element={<Navigate to="/future-work" replace />} />
+            {/* Removed pages: old bookmarks open the live map */}
+            {['/docs', '/future-work', '/events', '/emergency', '/work-zone', '/incidents', '/report'].map((p) => (
+              <Route key={p} path={p} element={<Navigate to="/" replace />} />
+            ))}
             <Route path="/demo" element={<Demo />} />
             <Route path="/admin" element={<Restricted allow={canControl}><Admin /></Restricted>} />
             <Route path="/administration" element={<Restricted allow={isAdmin}><Administration /></Restricted>} />

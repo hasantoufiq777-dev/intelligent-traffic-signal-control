@@ -1,5 +1,6 @@
 // Gateway entry point: start HTTP + Socket.io, start the playlist if LIVE_LOOP, shut down cleanly.
 import { createGateway } from './app.js';
+import { importFromEnv } from './importAccounts.js';
 
 const gw = createGateway();
 const { cfg, log } = gw;
@@ -9,6 +10,7 @@ log.info(`Gateway listening on http://${addr.address}:${addr.port} (mock=${cfg.U
 if (process.env.ADMIN_TOKEN) log.warn('ADMIN_TOKEN is no longer used: sign in with an administrator account instead');
 if (cfg.NODE_ENV === 'production' && !cfg.COOKIE_SECURE) log.warn('COOKIE_SECURE is off in production: session cookies need HTTPS');
 await gw.auth.bootstrapAdmin();
+importFromEnv(gw.db, cfg.ACCOUNTS_IMPORT, log);
 if (cfg.LIVE_LOOP) gw.live.startLoop();
 
 let shuttingDown = false;
